@@ -40,14 +40,14 @@ const G = { mode: 'menu', demo: true, st: STAGES[0], plats: [], f: [], t: 0, ev:
 
 const Game = {
   music: null, on: () => G.mode === 'fight' && !G.demo,
-  floor: () => G.plats[0],
-  foes: f => G.f.filter(o => o !== f && o.stocks > 0 && !(o.dead > 0)),
+  floor: () => G.story ? Story.floorAt(G.cur ? G.cur.x : cam.x) : G.plats[0],
+  foes: f => G.story ? (f.en ? G.f.filter(o => !(o.dead > 0)) : S.en.filter(o => o.stocks > 0)) : G.f.filter(o => o !== f && o.stocks > 0 && !(o.dead > 0)),
   nearest(f) { let b = null, d = 1e9; for (const o of Game.foes(f)) { const q = Math.hypot(o.x - f.x, (o.y - f.y) * 1.2); if (q < d) { d = q; b = o; } } return b; },
   shake(n) { cam.sh = Math.max(cam.sh, n); },
   pop(x, y, s, c, big) { pops.push({ x, y, s, c, big, t: 0, r: rand(-0.16, 0.16) }); },
   spark(x, y, c, n, sp) { for (let i = 0; i < n; i++) { const a = rand(0, 6.28), v = rand(0.3, 1) * sp; fx.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, t: 0, life: rand(12, 28), r: rand(2, 5) }); } },
   blast(x, y, r, c) { fx.push({ k: 'boom', x, y, r, c, t: 0, life: 26 }); Game.spark(x, y, c, 26, 13); Game.spark(x, y, '#fff', 12, 9); Sound.boom(); },
-  gain(f, n) { if (f.pow) return; const was = f.meter; f.meter = Math.min(100, f.meter + n * (G.ev.meter || 1)); if (was < 100 && f.meter >= 100) { Game.pop(f.x, f.y - 150, 'POWER READY!', f.c.color); if (!f.cpu && !G.demo) Sound.full(); } },
+  gain(f, n) { if (f.pow || f.en) return; if (f.ride) n *= 1.6; const was = f.meter; f.meter = Math.min(100, f.meter + n * (G.ev.meter || 1)); if (was < 100 && f.meter >= 100 && !(G.story && f.cpu)) { Game.pop(f.x, f.y - 150, 'POWER READY!', f.c.color); if (!f.cpu && !G.demo) Sound.full(); } },
   // hit everyone in a circle. dir 0 = away from the centre. out = launch straight away from the centre
   area(by, x, y, r, dmg, base, gr, ang, dir, out) {
     let n = 0; for (const o of Game.foes(by)) { const s = o.size, dx = o.x - x, dy = o.y - 46 * s - y; if (Math.hypot(dx, dy) < r + 32 * s) { Game.hit(by, o, dmg, base, gr, out ? clamp(-dy / (Math.abs(dx) + 20) * 45 + 25, 15, 80) : ang, dir || Math.sign(dx) || 1); n++; } } return n;
@@ -55,16 +55,16 @@ const Game = {
   hit(by, o, dmg, base, gr, ang, dir) {
     if (o.inv > 0 || o.stocks <= 0 || o.dead > 0) return false;
     o.pct = Math.min(999, o.pct + dmg); by.dealt += dmg; o.last = by; o.lastT = G.t;
-    let v = (base + gr * o.pct) * by.c.pow / o.c.weight * TUNE.knockback * (G.ev.kb || 1);
+    let v = (base + gr * (G.story ? (o.en ? 55 : 18) : o.pct)) * by.c.pow / o.c.weight * TUNE.knockback * (G.ev.kb || 1);
     if (o.cpu !== by.cpu && !o.cpu && G.level === 0) v *= 0.72;   // easy: people get launched a bit less
     if (ang < 0 && o.ground) ang = 70;
     const a = ang * Math.PI / 180;
     if (gr || !o.pow) { o.vx = Math.cos(a) * v * dir; o.vy = -Math.sin(a) * v; o.stun = Math.round(6 + v * 1.35); o.launch = v > 10; o.atk = null; o.ledge = 0; if (o.vy < -1) o.ground = null; if (o.pow && !by.pow) o.vx = o.vy = o.stun = 0; }
     o.flash = 5; const x = o.x - dir * 14, y = o.y - 50 * o.size;
     Game.spark(x, y, by.c.color, 6 + dmg, 4 + v * 0.5); fx.push({ k: 'star', x, y, r: 18 + dmg * 2.4, a: rand(0, 6), t: 0, life: 9 });
-    if (v > 13) { Game.pop(x, y - 40, by.pow || G.t - (by.powT || -999) < 90 ? by.c.boom : pick(WORDS), '#ffe14d', v > 20); Game.shake(Math.min(20, v * 0.7)); }
-    G.stop = Math.max(G.stop, Math.min(9, Math.round(dmg * 0.45))); Sound.hit(dmg); if (!o.cpu) Input.rumble(o.slot, 60 + v * 8, Math.min(1, v / 22)); if (!by.cpu && dmg > 7) Input.rumble(by.slot, 50, 0.35);
-    if (!by.pow) Game.gain(by, dmg * TUNE.meterDeal + 1.5); Game.gain(o, dmg * TUNE.meterTake + 1);
+    if (v > 13 && !(G.story && by.cpu && !by.en && !by.pow)) { Game.pop(x, y - 40, by.pow || G.t - (by.powT || -999) < 90 ? by.c.boom : pick(WORDS), '#ffe14d', v > 20); Game.shake(Math.min(20, v * 0.7)); }
+    if (!G.story || !by.cpu || !o.cpu) G.stop = Math.max(G.stop, Math.min(9, Math.round(dmg * 0.45))); Sound.hit(dmg); if (!o.cpu) Input.rumble(o.slot, 60 + v * 8, Math.min(1, v / 22)); if (!by.cpu && dmg > 7) Input.rumble(by.slot, 50, 0.35);
+    if (!by.pow) Game.gain(by, dmg * TUNE.meterDeal + 1.5); Game.gain(o, dmg * TUNE.meterTake + 1); if (G.story) Story.onHit(by, o, dmg);
     return true;
   }
 };
@@ -74,7 +74,7 @@ function makeFighter(slot, id, cpu, x) {
     size: 1, pct: 0, meter: 0, stocks: G.stocks || 3, dead: 0, pow: null, walk: 0, dealt: 0, kos: 0, powers: 0, buf: {}, ai: { t: 0, x: 0 }, last: null, dropT: 0, coy: 0 };
 }
 function startMatch(slots, stage, opts) {
-  G.st = stage; G.stocks = opts.stocks; G.random = opts.random; G.level = opts.level; G.demo = !!opts.demo; G.style = opts.style || 0; G.theater = !!opts.theater;
+  G.story = false; G.cur = null; G.st = stage; G.stocks = opts.stocks; G.random = opts.random; G.level = opts.level; G.demo = !!opts.demo; G.style = opts.style || 0; G.theater = !!opts.theater;
   G.plats = stage.plats.map(p => ({ ...p, bx: p.x, dx: 0 })); fx = []; shots = []; pops = []; G.t = 0; G.ev = {}; G.evT = 0; G.roll = null; G.cut = null; G.over = 0; G.stop = 0; G.slow = 0; G.nextEv = TUNE.randomGap * 60;
   G.f = slots.map((s, i) => makeFighter(s.slot, s.id, s.cpu, slots.length === 1 ? 0 : lerp(-0.26, 0.26, i / (slots.length - 1)) * G.plats[0].w));
   if (opts.pets) G.f.forEach(f => { f.pet = Pets.make(f); });
@@ -85,15 +85,15 @@ function startMatch(slots, stage, opts) {
 function step() {
   if (G.mode !== 'fight') return;
   if (G.count > 0) { if (G.count % 50 === 20 && G.count > 30) Sound.tick(); if (--G.count === 20) Sound.power(); if (G.count > 20) { G.f.forEach(f => { Input.get(f.slot); }); return; } }
-  if (G.cut) { const c = ++G.cut.t; if (c === 45 || (G.style === 1 && c === 38) || (G.style === 3 && c === 36)) Sound.boom(); if (G.style === 2 && (c === 3 || c === 16 || c === 29)) Sound.hit(10); if (!G.theater && c > 24) for (const f of G.f) if (!f.cpu && Input.get(f.slot).atk) G.cut.t = CUT + 1; if (G.cut.t > CUT) { const f = G.cut.f; G.cut = null; f.pow = { t: 0 }; } return; }
+  if (G.cut) { const c = ++G.cut.t; const sty = styleOf(G.cut.f.c); if (c === 45 || (sty === 1 && c === 38) || (sty === 3 && c === 36)) Sound.boom(); if (sty === 2 && (c === 3 || c === 16 || c === 29)) Sound.hit(10); if (!G.theater && c > 24) for (const f of G.f) if (!f.cpu && Input.get(f.slot).atk) G.cut.t = CUT + 1; if (G.cut.t > CUT) { const f = G.cut.f; G.cut = null; f.pow = { t: 0 }; } return; }
   if (G.stop > 0) { G.stop--; bufferInputs(); return; }
   if (G.over > 0 && ++G.over % 3) return;          // slow motion after the last KO
   if (G.over > 150) { finish(); return; }
   G.t++; if (G.theater) theaterStep();
   for (const p of G.plats) if (p.mx) { const nx = p.bx + Math.sin(G.t * p.sp) * p.mx; p.dx = nx - p.x; p.x = nx; }
   randomizer();
-  for (const f of G.f) { stepFighter(f); if (f.stocks > 0 && !f.dead) Pets.step(f); }
-  stepShots();
+  for (const f of G.f) { G.cur = f; stepFighter(f); if (f.stocks > 0 && !f.dead) Pets.step(f); }
+  stepShots(); if (G.story) { Story.step(); return; }
   // gentle push so nobody stands inside anybody
   for (let i = 0; i < G.f.length; i++) for (let j = i + 1; j < G.f.length; j++) { const a = G.f[i], b = G.f[j]; if (a.dead || b.dead || !a.ground || !b.ground || a.dodge || b.dodge) continue; const d = b.x - a.x; if (Math.abs(d) < 34 && Math.abs(a.y - b.y) < 30) { const s = (d >= 0 ? 1 : -1) * 0.9; a.x -= s; b.x += s; } }
 }
@@ -106,20 +106,20 @@ function randomizer() {
 function bufferInputs() { for (const f of G.f) if (!f.cpu) { const i = Input.get(f.slot); for (const k of ['jump', 'atk', 'dodge', 'pow']) if (i[k]) f.buf[k] = 8; f.lastIn = i; } }
 
 function stepFighter(f) {
-  const m = G.plats[0], ev = G.ev, c = f.c;
+  const m = Game.floor(), ev = G.ev, c = f.c;
   if (f.stocks <= 0) return;
-  if (f.dead > 0) { if (!f.cpu) Input.get(f.slot); if (--f.dead === 0) Object.assign(f, { x: clamp((f.slot - 1.5) * 150, -m.w / 2 + 60, m.w / 2 - 60), y: -430, vx: 0, vy: 0, pct: 0, inv: 130, stun: 0, launch: false, ground: null, jumps: 1, rise: 1, airDodge: 1, atk: null, last: null }); return; }
-  const i = G.theater ? theaterInput(f) : f.cpu ? think(f) : Input.get(f.slot);
+  if (f.dead > 0) { if (!f.cpu) Input.get(f.slot); if (--f.dead === 0 && G.story) Story.back(f); else if (f.dead === 0) Object.assign(f, { x: clamp((f.slot - 1.5) * 150, -m.w / 2 + 60, m.w / 2 - 60), y: -430, vx: 0, vy: 0, pct: 0, inv: 130, stun: 0, launch: false, ground: null, jumps: 1, rise: 1, airDodge: 1, atk: null, last: null }); return; }
+  const i = G.theater ? theaterInput(f) : f.cpu ? (G.story ? Story.ally(f) : think(f)) : Input.get(f.slot);
   for (const k of ['jump', 'atk', 'dodge', 'pow']) { if (i[k]) f.buf[k] = 8; else if (f.buf[k] > 0) f.buf[k]--; }
   const want = k => f.buf[k] > 0, use = k => { f.buf[k] = 0; };
   f.size = lerp(f.size, ev.size || 1, 0.08); if (Math.abs(f.size - (ev.size || 1)) < 0.004) f.size = ev.size || 1;
   for (const k of ['inv', 'flash', 'dcd', 'noLedge']) if (f[k] > 0) f[k]--;
-  const spd = TUNE.run * c.speed * (ev.speed || 1), g = TUNE.gravity * G.st.grav * (ev.grav || 1); f.crouch = false;
+  const spd = TUNE.run * c.speed * (ev.speed || 1) * (f.ride ? 1.4 : 1), g = TUNE.gravity * G.st.grav * (ev.grav || 1); f.crouch = false;
 
   // --- POWER MOVE ---
   if (want('pow') && f.meter >= 100 && !f.pow && !(f.stun > 0) && !f.dodge && !G.over) {
     use('pow'); f.meter = 0; f.powT = G.t; f.powers++; f.atk = null; f.ledge = 0; const o = Game.nearest(f); if (o) f.face = o.x >= f.x ? 1 : -1; Sound.power();
-    if (G.demo) f.pow = { t: 0 }; else G.cut = { f, t: 0 }; if (G.cut) return;
+    f.ride = false; if (G.demo || (G.story && f.cpu)) f.pow = { t: 0 }; else G.cut = { f, t: 0 }; if (G.cut) return;
   }
   if (f.pow) { f.inv = Math.max(f.inv, 3); if (POWERS[c.move].step(f, ++f.pow.t)) { f.pow = null; f.powT = G.t; f.strs = null; f.beam = 0; f.fallThru = false; f.inv = 20; fx.aim = null; } }
   else if (f.stun > 0) {
@@ -138,6 +138,8 @@ function stepFighter(f) {
       f.alt = !f.alt; f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: f.alt }; f.dropT = 0;
       if (k === 'rise') { f.rise = 0; f.vy = -TUNE.rise * Math.sqrt(G.st.grav) * Math.sqrt(ev.grav ? 0.7 : 1); f.vx = f.vx * 0.5 + i.x * 5; }
       if (k === 'side' && f.ground) f.vx = f.face * 5.5;
+    } else if (G.story && down && f.ground && want('dodge') && Story.canRide(f)) {
+      use('dodge'); f.ride = !f.ride; f.dcd = 14; Sound.select(); Game.spark(f.x, f.y - 20, '#7fe3ff', 14, 7);
     } else if (want('dodge') && !f.dcd && !f.atk && (f.ground || f.airDodge)) {
       use('dodge'); f.dodge = 24; Sound.dodge(); const d = Math.abs(i.x) > 0.3 ? Math.sign(i.x) : f.ground ? -f.face * 0.7 : 0; f.vx = d * 10.5; if (!f.ground) { f.airDodge = 0; f.vy = i.y * 9; }
     } else if (want('jump') && !f.atk) {
@@ -182,6 +184,7 @@ function stepFighter(f) {
   // ledge: get close to the edge while falling and you pull yourself up
   const ex = Math.abs(f.x - m.x) - m.w / 2;
   if (!f.ground && !f.stun && !f.pow && !f.dodge && !f.noLedge && !f.ledge && f.vy > -1 && ex > -4 && ex < 40 && f.y > m.y + 24 && f.y < m.y + 132 && (i.x * (m.x - f.x) >= 0)) { f.ledge = 16; f.atk = null; f.face = Math.sign(m.x - f.x); f.x = m.x - f.face * (m.w / 2 + 14); f.y = m.y + 84; }
+  if (G.story) { if (f.y > 430) Story.fell(f); return; }
   // blast zones
   if (Math.abs(f.x - m.x) > m.w / 2 + 540 || f.y > 520 || f.y < -960) knockOut(f);
 }
@@ -201,9 +204,9 @@ function finish() {
 }
 function stepShots() {
   shots = shots.filter(s => {
-    s.t++; if (SHOT[s.k]) return SHOT[s.k](s);
+    s.t++; G.cur = s; if (SHOT[s.k]) return SHOT[s.k](s);
     if (s.k === 'ring') { s.r += s.big ? 13 : 11; for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(Math.hypot(o.x - s.x, o.y - 46 - s.y) - s.r) < 34) { s.hit.add(o); Game.hit(s.by, o, s.big ? 14 : 5, s.big ? 8.5 : 3, s.big ? 0.085 : 0, 40, Math.sign(o.x - s.x) || 1); } return s.r < s.max; }
-    if (s.k === 'pom') { s.vy += 0.3; s.y += s.vy; let pop = false; for (const o of Game.foes(s.by)) if (Math.hypot(o.x - s.x, o.y - 46 * o.size - s.y) < s.r + 28 * o.size) { Game.hit(s.by, o, 8, 5, 0.06, 72, Math.sign(o.x - s.x) || 1); pop = true; } if (G.plats[0].y < s.y && Math.abs(s.x - G.plats[0].x) < G.plats[0].w / 2) pop = true; if (pop) { fx.push({ k: 'boom', x: s.x, y: s.y, r: s.r * 1.6, c: s.c, t: 0, life: 14 }); Sound.tick(); } return !pop && s.y < 600; }
+    if (s.k === 'pom') { s.vy += 0.3; s.y += s.vy; let pop = false; for (const o of Game.foes(s.by)) if (Math.hypot(o.x - s.x, o.y - 46 * o.size - s.y) < s.r + 28 * o.size) { Game.hit(s.by, o, 8, 5, 0.06, 72, Math.sign(o.x - s.x) || 1); pop = true; } const m = Game.floor(); if (m.y < s.y && Math.abs(s.x - m.x) < m.w / 2) pop = true; if (pop) { fx.push({ k: 'boom', x: s.x, y: s.y, r: s.r * 1.6, c: s.c, t: 0, life: 14 }); Sound.tick(); } return !pop && s.y < 600; }
     return s.t < (s.k === 'column' ? 26 : 44);
   });
 }

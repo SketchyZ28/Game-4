@@ -6,7 +6,10 @@
 const CUT = 126;
 const ease3 = x => { x = clamp(x, 0, 1); return 1 - (1 - x) ** 3; };
 const popIn = x => { x = clamp(x, 0, 1); return x < 0.6 ? ease3(x / 0.6) * 1.25 : 1.25 - 0.25 * ease3((x - 0.6) / 0.4); };
-const STYLES = [{ id: 'cute', name: 'Cute' }, { id: 'dark', name: 'Dark' }, { id: 'comic', name: 'Comic' }, { id: 'anime', name: 'Anime' }];
+const STYLES = [{ id: 'cute', name: 'Cute' }, { id: 'dark', name: 'Dark' }, { id: 'comic', name: 'Comic' }, { id: 'anime', name: 'Anime' }, { id: 'mix', name: 'Mix' }];
+// Mix: everybody gets the look that suits them. 0 cute, 1 dark, 2 comic, 3 anime
+const LOOK = { inkwell: 2, cinderfist: 3, thief: 1, gilded: 3, marionette: 1, truce: 2, moonfeather: 0, amelia: 0, tommy: 2, buddy: 0, maniac: 1, hound: 2, beanie: 0, cube: 3, visor: 3 };
+const styleOf = c => G.style === 4 ? LOOK[c.id] : G.style || 0;
 const SF = { cute: '"Baloo 2"', dark: '"Pirata One"', comic: '"Bangers"', anime: '"Bowlby One"' };
 function words(s, x, y, size, max, fam, fill, edge, ew, align = 'center') { ctx.font = `${fam === SF.cute ? 800 : 400} ${size}px ${fam}, "Arial Black", sans-serif`; const w = ctx.measureText(s).width; if (w > max) { size *= max / w; ctx.font = `${fam === SF.cute ? 800 : 400} ${size}px ${fam}, "Arial Black", sans-serif`; } ctx.textAlign = align; ctx.lineJoin = 'round'; if (ew) { ctx.strokeStyle = edge; ctx.lineWidth = size * ew; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); return size; }
 // the fighter, whole, feet at (x, y)
@@ -71,6 +74,6 @@ const SCENE = {
 };
 function mist(k, w, h, a) { for (let i = 0; i < 7; i++) { const x = ((seeded(i) * w * 1.6 + k * (1.5 + i * 0.4)) % (w * 1.6)) - w * 0.3, y = h * (0.86 + seeded(i + 4) * 0.12), r = h * 0.28, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(200,195,225,${a})`); g.addColorStop(1, 'rgba(200,195,225,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); } }
 function cutIn(q, t, vh) {
-  const c = q.f.c, k = q.t, s = STYLES[G.style || 0].id; ctx.save(); ctx.lineCap = 'butt'; SCENE[s](c, t, W, vh, k); ctx.restore(); if (vh < H) { ctx.fillStyle = '#0a0a10'; ctx.fillRect(0, vh, W, H - vh); }
+  const c = q.f.c, k = q.t, s = STYLES[styleOf(c)].id; ctx.save(); ctx.lineCap = 'butt'; SCENE[s](c, t, W, vh, k); ctx.restore(); if (vh < H) { ctx.fillStyle = '#0a0a10'; ctx.fillRect(0, vh, W, H - vh); }
   if (s !== 'anime') flash((k - CUT + 9) / 9); if (s === 'cute') flash(0.9 - k * 0.2);
 }

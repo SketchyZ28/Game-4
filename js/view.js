@@ -8,16 +8,18 @@ function text(s, x, y, size, fill, edge = '#1a0f1e', ew = size * 0.22, align = '
 function render(t) {
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const vh = H > W && isTouch() && !G.demo ? H * 0.66 : H, m = G.plats[0]; if (!m) return;
+  if (G.story) Story.camera(vh); else {
   // --- camera: keep everyone in view ---
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const f of G.f) { if (f.stocks <= 0 || f.dead > 0) continue; const px = clamp(f.x, m.x - m.w / 2 - 330, m.x + m.w / 2 + 330), py = clamp(f.y, -560, 260); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py - 110); y1 = Math.max(y1, py + 20); }
   if (x0 > x1) { x0 = -300; x1 = 300; y0 = -200; y1 = 0; }
-  const zt = clamp(Math.min(W / (x1 - x0 + 400), vh / (y1 - y0 + 300)), Math.min(W / 1720, vh / 960), Math.min(W / 760, vh / 520)), hud = isTouch() ? 0 : 20;
+  const zt = clamp(Math.min(W / (x1 - x0 + 400), vh / (y1 - y0 + 300)), Math.min(W / 1720, vh / 960), Math.min(W / 760, vh / 520));
   cam.z = lerp(cam.z, zt, 0.06); cam.x = lerp(cam.x, (x0 + x1) / 2, 0.08); cam.y = lerp(cam.y, (y0 + y1) / 2 - 10, 0.08);
-  const sh = cam.sh; cam.sh = sh > 0.4 ? sh * 0.88 : 0; const jx = sh ? rand(-sh, sh) : 0, jy = sh ? rand(-sh, sh) : 0;
-  drawBg(G.st, cam, W, H);
+  }
+  const hud = isTouch() || G.story ? 0 : 20, sh = cam.sh; cam.sh = sh > 0.4 ? sh * 0.88 : 0; const jx = sh ? rand(-sh, sh) : 0, jy = sh ? rand(-sh, sh) : 0;
+  if (G.story) Story.bg(vh); else drawBg(G.st, cam, W, H);
   ctx.save(); ctx.translate(W / 2 + jx, vh / 2 + 14 - hud + jy); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
-  const ice = !!G.ev.ice; for (const p of G.plats) drawPlat(p, G.st, ice, t);
+  const ice = !!G.ev.ice; if (G.story) Story.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
   drawShots(t, true);
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) { shadow(f); Pets.draw(f, t); }
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) {
@@ -25,11 +27,11 @@ function render(t) {
     drawFighter(f, t); if (f.beam) beam(f, t); drawStrings(f, t); swoosh(f);
   }
   drawShots(t, false); drawFx();
-  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo) { const y = f.y - 142 * f.size - (f.c.head === 'maniac' ? 14 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
+  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 14 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
   pops = pops.filter(p => { p.t++; const k = p.t < 7 ? p.t / 7 * 1.25 : p.t < 11 ? 1.25 - (p.t - 7) * 0.06 : 1; ctx.save(); ctx.translate(p.x, p.y - p.t * 0.5); ctx.rotate(p.r); ctx.scale(k, k); ctx.globalAlpha = clamp((54 - p.t) / 12, 0, 1); if (p.big) burst(0, -12, 74, 50, '#fff', p.x); text(p.s, 0, 0, p.big ? 42 : 24, p.big ? '#ff4a3d' : p.c); ctx.restore(); return p.t < 54; });
   ctx.restore();
   if (G.demo) return;
-  if (!G.theater) { bubbles(vh); hudCards(t); } banner(t, vh); if (G.cut) cutIn(G.cut, t, vh);
+  if (G.story) Story.hud(t, vh); else if (!G.theater) { bubbles(vh); hudCards(t); } banner(t, vh); if (G.cut) cutIn(G.cut, t, vh);
   if (G.count > 0) { const n = Math.ceil((G.count - 20) / 50), k = ((G.count - 20) % 50) / 50, s = Math.min(W, vh) * 0.3; if (n > 0) text(n, W / 2, vh * 0.55, s * (0.8 + k * 0.5), '#ffe14d'); else text('SMASH!', W / 2, vh * 0.55, Math.min(W * 0.16, 130), '#ff5a4d'); }
   if (G.over) text('GAME!', W / 2, vh * 0.52, Math.min(W * 0.18, 160), '#ffe14d');
 }
@@ -49,7 +51,7 @@ function burst(x, y, rx, ry, c, seed) { ctx.fillStyle = c; ctx.strokeStyle = '#1
 
 function drawShots(t, behind) {
   for (const s of shots) {
-    if (behind !== (s.k === 'crystal' || s.k === 'geyser')) continue; ctx.save(); if (SHOTART[s.k]) { SHOTART[s.k](s, t); ctx.restore(); continue; }
+    if (behind !== (s.k === 'crystal' || s.k === 'geyser')) continue; ctx.save(); if (SHOTART[s.k]) { G.cur = s; SHOTART[s.k](s, t); ctx.restore(); continue; }
     if (s.k === 'ring') { ctx.globalAlpha = clamp((s.max - s.r) / 90, 0, 1); ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = s.big ? 26 : 15; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.283, r = s.r + Math.sin(a * 14 + t) * 6; ctx.lineTo(s.x + Math.cos(a) * r, s.y + 46 + Math.sin(a) * r); } ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth *= 0.35; ctx.stroke(); }
     else if (s.k === 'pom') { ctx.fillStyle = s.c; ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283 + t * 0.1, r = s.r * (i % 2 ? 0.86 : 1.06); ctx.lineTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.arc(s.x - s.r * 0.3, s.y - s.r * 0.35, s.r * 0.3, 0, 7); ctx.fill(); }
     else if (s.k === 'crystal') { const k = s.t < 5 ? s.t / 5 : clamp((44 - s.t) / 12, 0, 1), h = s.h * k, tl = s.s * 20; const g = ctx.createLinearGradient(s.x - 24, 0, s.x + 24, 0); g.addColorStop(0, '#d6fff0'); g.addColorStop(0.5, '#28d98a'); g.addColorStop(1, '#0a6b45'); ctx.fillStyle = g; ctx.strokeStyle = '#06452a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(s.x - 25, s.y + 4); ctx.lineTo(s.x - 15 + tl * 0.7, s.y - h * 0.72); ctx.lineTo(s.x + tl, s.y - h); ctx.lineTo(s.x + 17 + tl * 0.6, s.y - h * 0.66); ctx.lineTo(s.x + 25, s.y + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -66,6 +68,7 @@ function drawFx() {
     else if (p.k === 'smoke') { p.x += p.vx || 0; ctx.globalAlpha = (1 - k) * 0.6; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y - k * 9, p.r * (0.6 + k), 0, 7); ctx.fill(); }
     else if (p.k === 'star') { ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i < 12; i++) { const r = p.r * (0.7 + k * 0.6) * (i % 2 ? 0.42 : 1.1); ctx.lineTo(Math.cos(i * 0.5236) * r, Math.sin(i * 0.5236) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
     else if (p.k === 'boom') { ctx.globalAlpha = 1 - k; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * Math.min(1, 0.4 + k * 1.3), 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.65 * (1 - k), 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 9 * (1 - k); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.5 + k * 0.8), 0, 7); ctx.stroke(); }
+    else if (p.k === 'shred') { ctx.globalAlpha = 1 - k; for (let i = 0; i < 9; i++) { const a = i * 0.7, d = p.r * (0.4 + k * 3); ctx.save(); ctx.translate(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d * 0.7 + k * k * 90); ctx.rotate(a + k * 6); ctx.fillStyle = i % 2 ? '#fffdf5' : p.c; ctx.fillRect(-8, -6, 16, 12); ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 2; ctx.strokeRect(-8, -6, 16, 12); ctx.restore(); } }
     else if (p.k === 'halo') { ctx.globalAlpha = 1 - k; ctx.strokeStyle = p.c; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20 + k * 34, 5 + k * 7, 0, 0, 7); ctx.stroke(); }
     else if (p.k === 'slash') { ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = 1 - k; ctx.lineCap = 'round'; for (const q of [-18, 0, 18]) { ctx.strokeStyle = q ? p.c : '#fff'; ctx.lineWidth = 6 * (1 - k); ctx.beginPath(); ctx.moveTo(-62, q - 12); ctx.quadraticCurveTo(0, q + 12, 62, q - 12); ctx.stroke(); } }
     else if (p.k === 'swirl') { const r = p.r * (1 - k); ctx.globalAlpha = Math.min(1, k * 3); ctx.strokeStyle = p.c; ctx.lineWidth = 9 * (1 - k) + 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.7, 0, p.a + k * 5, p.a + k * 5 + 1.3); ctx.stroke(); }

@@ -5,7 +5,7 @@ Typed up from the handwritten design pages (Dec 24, 2026). This is the plan the 
 ## Gameplay
 - [x] A fighting game much like Super Smash Bros, except with something called a **power move**
 - [x] Hit people until your bar fills, then press a button to use your special move
-- [ ] Story mode: travel across the land with other characters, who can be CPUs or other players (up to 4 on the couch)
+- [~] Story mode (land 1 of 7 is playable): travel across the land with other characters, who can be CPUs or other players (up to 4 on the couch)
 - [ ] Customize the skins and the weapons how you like (looks, outfits, weapons)
 - [~] Pets aid you in battle; when they are old enough you can ride them
 - [x] The characters on the left page are the starters
@@ -24,12 +24,21 @@ Typed up from the handwritten design pages (Dec 24, 2026). This is the plan the 
 
 Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style is being decided: `js/scenes.js`.
 
+## The Land (names are suggestions; the kids can change them)
+1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
+2. Ember Peak (Cinderfist)
+3. Pickpocket Alley (The Hooded Thief)
+4. Goldgate Castle (The Gilded Guard)
+5. Clockwork Theater (Midnight Marionette)
+6. Truce Harbor (Captain Truce)
+7. Moonlit Lake (Moonfeather)
+
 ## Pets
 - [x] Babies can only help by hurting enemies
-- [ ] A baby is only as powerful as its level. Leveling it up makes it stronger and older
-- [ ] At a certain level you can ride it into battle. Riding makes you faster, especially on a fast pet
-- [ ] Speed makes your special move come back faster
-- [ ] 7 starter pets, one for each of the 7 characters. You get them through story mode
+- [x] A baby is only as powerful as its level. Leveling it up makes it stronger and older
+- [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
+- [x] Speed makes your special move come back faster
+- [~] 7 starter pets (1 made: Blot the ink pup), one for each of the 7 characters. You get them through story mode
 - [ ] After you collect all 7 starters, the pet gacha opens
 - [ ] Pets can wear armor. Armor boosts different stats
 
@@ -40,7 +49,7 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 | Pet | pets | about 1,000 gems | 5 for 5,000 |
 | Special event | special characters, pets, weapons, etc. | usually 100 event currency | 10 for 500 |
 
-Gems are found by playing story mode.
+Gems are found by playing story mode (they are saved up already; the gachas are not built yet).
 
 ## Special events
 - [ ] Either a collaboration with another thing, or seasonal. They last a few weeks, then the game goes back to normal

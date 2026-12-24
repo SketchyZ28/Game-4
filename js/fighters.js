@@ -58,9 +58,10 @@ function drawFighter(f, t) {
     else if (m === 'strings' || m === 'timeout' || m === 'spear' || m === 'ink' || m === 'lava') { const q = f.scene ? -1.95 : pt < 12 ? -2.2 : -1.62; sF = q + Math.sin(pt * 0.4) * 0.1; eF = -0.15; sB = f.scene ? 2.2 : 0.9; eB = f.scene ? 0.5 : -0.9; lean = f.scene ? -0.08 : pt < 12 ? -0.25 : 0.2; }
     else { sF = -2.05 + Math.sin(pt * 0.4) * 0.15; sB = 2.3; eF = -0.4; eB = 0.5; }
   }
+  if (f.ride && !stun) { h1 = -1.25; k1 = 1.35; h2 = -1; k2 = 1.2; bob = Math.abs(f.vx) > 1 ? Math.sin(t * 0.45) * 2 : 0; if (!a) { lean = 0.12; sB = -0.9; eB = -0.6; } }
   let hop = 0; if (f.win) { sF = -2.05 + Math.sin(t * 0.25) * 0.25; sB = 2.35 + Math.sin(t * 0.25) * 0.25; eF = -0.5; eB = 0.5; bob = 0; hop = -Math.abs(Math.sin(t * 0.13)) * 8; }
 
-  ctx.save(); ctx.translate(f.x, f.y + hop); ctx.scale(f.face * s, s); ctx.lineJoin = 'round';
+  ctx.save(); ctx.translate(f.x, f.y + hop - (f.ride ? 30 : 0)); ctx.scale(f.face * s, s); ctx.lineJoin = 'round';
   if (f.inv > 0 && !f.dodge && !f.pow && Math.floor(t / 4) % 2) ctx.globalAlpha = 0.5;
   if (spin) { ctx.translate(0, -46); ctx.rotate(spin); ctx.translate(0, 46); }
   const v = { speed: Math.abs(f.vx) * 1.3, air, airF: a || f.pow ? 40 : 0, a: stun ? 2 : 0, gas: run > 0.5 };

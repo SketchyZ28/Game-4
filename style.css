@@ -60,3 +60,20 @@ table{border-collapse:collapse}td,tbody th{padding:4px 10px;text-align:right;fon
 #show{inset:auto 0 0;background:none;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:center;z-index:5}#show b{font:400 18px "Bowlby One",sans-serif;background:var(--ink);padding:10px 14px;border-radius:12px;color:var(--sun);text-align:center}#show #sLook{background:var(--sun);color:var(--ink);font-weight:800}
 @media(max-width:620px){#show b{order:-1;width:100%}#tiles{gap:5px}.tile canvas{aspect-ratio:1.35}main{gap:8px}}
 @media(max-height:460px){.tile canvas{aspect-ratio:1.9}.tile span{min-height:1.9em;font-size:12px;padding:1px}#how{display:none}.big{min-height:44px;font-size:19px}#watch{min-height:44px}main{gap:5px}#tiles{gap:4px;width:min(760px,100%)}#slots button,#opts button{min-height:38px}.tile i b{font-size:11px;padding:2px 4px}}
+
+#map{justify-content:flex-start;gap:10px;background:rgba(26,15,30,.9)}#map>:first-child{margin-top:auto}#map>:last-child{margin-bottom:auto}#map h2{font-size:clamp(24px,5vmin,40px)}
+#mcv{width:min(970px,100%,150vh);height:auto;border:5px solid var(--ink);border-radius:16px;box-shadow:0 0 0 3px var(--cream);cursor:pointer}
+#mNote,#endS{text-align:center;text-wrap:balance;max-width:34em}
+#crew{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(640px,100%)}
+#map #crew .mate{min-height:0;padding:0 0 6px;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(var(--b) 62%,var(--ink) 62%);display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden}
+.mate canvas{width:100%;aspect-ratio:1.15;object-fit:contain}.mate small{font-weight:800;font-size:13px;color:var(--cream)}.mate span{font-weight:800;font-size:clamp(13px,1.5vw,15px);line-height:1.05;color:var(--c);min-height:2.1em;display:grid;place-items:center;padding:0 3px}.mate.out{opacity:.35}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}.row b{color:var(--sun)}
+#petBox{display:flex;gap:12px;align-items:center;background:var(--ink);border-radius:14px;padding:8px 16px 8px 8px}#petBox canvas{width:104px;background:#dff1ff;border-radius:10px}#petBox input{font:800 17px "Barlow Semi Condensed",sans-serif;width:8.5em;padding:7px 9px;border-radius:8px;border:2px solid var(--cream);background:var(--cream);color:var(--ink);user-select:text;-webkit-user-select:text}
+.bar{height:10px;border-radius:5px;background:#3a2c42;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#7fe3ff}
+#end table{font-size:20px}#story{background:#2f8fe0}
+@media(max-height:460px){#goes .big{padding:.32em 1.1em}#map{gap:7px}#mcv{width:min(560px,100%)}#map .mate canvas{aspect-ratio:1.8}}
+
+main>*,#map>*{flex-shrink:0}
+.mate span{font-size:clamp(10px,2.45vw,15px)}
+@media(min-width:700px){#map:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px 22px;align-content:center;align-items:center;justify-items:center;padding-inline:max(14px,calc((100vw - 1240px)/2))}#map .r1{grid-row:4}#map .r2{grid-row:5}#map h2{grid-column:1/-1;margin:0!important}#mcv{grid-column:1;grid-row:2/5;grid-column:1;width:100%}#mNote{grid-column:1;grid-row:5}#crew{grid-column:2;grid-row:2;width:100%}#petBox{grid-column:2;grid-row:3}#map .row{grid-column:2;margin:0!important}}
+@media(max-height:460px){#map h2{display:none}#map:not([hidden]){gap:7px 14px}#map .row{gap:6px}#map section button,#map .row button{min-height:40px;padding:0 11px}#petBox{padding:4px 10px 4px 4px}#petBox canvas{width:74px}#petBox p{font-size:14px}.mate span{font-size:10px;padding:0}.mate small{font-size:12px}}

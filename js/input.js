@@ -9,7 +9,7 @@ const Input = (() => {
   const touch = { x: 0, y: 0, atk: false, jump: false, dodge: false, pow: false };
   const KEY = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', Space: 'jump', KeyJ: 'atk', KeyF: 'atk', KeyZ: 'atk', KeyK: 'dodge', KeyG: 'dodge', KeyX: 'dodge', KeyL: 'pow', KeyE: 'pow', KeyC: 'pow' };
   addEventListener('keydown', e => {
-    Sound.init(); const k = KEY[e.code];
+    Sound.init(); if (/INPUT/.test(e.target.tagName)) return; const k = KEY[e.code];
     if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) onPause(); return; }
     if (k && Game.on()) { e.preventDefault(); if (!e.repeat) { keys[k + e.code] = 1; if (k.length > 1) pressed[k] = 1; } }
   });
