@@ -1,0 +1,61 @@
+# Ultimate Random Smashers: the notebook
+
+Typed up from the handwritten design pages (Dec 24, 2026). This is the plan the game is built from.
+
+## Gameplay
+- [x] A fighting game much like Super Smash Bros, except with something called a **power move**
+- [x] Hit people until your bar fills, then press a button to use your special move
+- [ ] Story mode: travel across the land with other characters, who can be CPUs or other players (up to 4 on the couch)
+- [ ] Customize the skins and the weapons how you like (looks, outfits, weapons)
+- [~] Pets aid you in battle; when they are old enough you can ride them
+- [x] The characters on the left page are the starters
+- [ ] You get more characters with the gacha
+
+## Starters (final names, original designs)
+| Notebook | In the game | Power move |
+|---|---|---|
+| Shadow Knight | Sir Inkwell | Ink Tidal Wave |
+| The Destroyer | Cinderfist | Volcano Knuckle |
+| The Hooded Thief | The Hooded Thief (crimson hood; not green, that looked like Link) | Four Knife Finale |
+| The Golden Knight | The Gilded Guard | Giant Gold Spear |
+| The Puppet King | Midnight Marionette (a girl: a clockwork doll with a wind-up key on her back) | No Strings Attached |
+| The Peacekeeper | Captain Truce | Everybody Time Out |
+| The Swan Fairy | Moonfeather | Midnight Featherfall |
+
+Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style is being decided: `js/scenes.js`.
+
+## Pets
+- [x] Babies can only help by hurting enemies
+- [ ] A baby is only as powerful as its level. Leveling it up makes it stronger and older
+- [ ] At a certain level you can ride it into battle. Riding makes you faster, especially on a fast pet
+- [ ] Speed makes your special move come back faster
+- [ ] 7 starter pets, one for each of the 7 characters. You get them through story mode
+- [ ] After you collect all 7 starters, the pet gacha opens
+- [ ] Pets can wear armor. Armor boosts different stats
+
+## Gachas
+| Gacha | Gets you | 1 pull | More pulls |
+|---|---|---|---|
+| Character | characters | 1,000 gems | 10 for 10,000 |
+| Pet | pets | about 1,000 gems | 5 for 5,000 |
+| Special event | special characters, pets, weapons, etc. | usually 100 event currency | 10 for 500 |
+
+Gems are found by playing story mode.
+
+## Special events
+- [ ] Either a collaboration with another thing, or seasonal. They last a few weeks, then the game goes back to normal
+- [ ] Each event has its own lobby: special story modes, gachas, arcade games, and things to buy (costumes, armor, weapons and more)
+- [ ] Event things can't be got in normal gameplay
+
+## Arcade
+A fun place to do other things besides story mode or the arena. Up to 4 players on the couch, unlimited online.
+- [ ] Dirt biking where you make other people crash with powers
+- [ ] Cooking with the weapons you have
+- [ ] 12 person race with friends
+- [ ] Putting on a theater show for other characters
+- [ ] Drop a beat with other players
+- [ ] ...and so much more
+
+## Added while building (not in the notebook, easy to remove)
+- **The Randomizer**: every so often the rules change for everybody (giants, low gravity, ice...). Fits the "Random" in the name. On/off switch in the menu.
+- The 8 Throttle Bots riders are playable guests.

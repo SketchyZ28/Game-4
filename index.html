@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ultimate Random Smashers</title>
+<meta name="claude:search" content="A four-player platform fighting game played in the browser. Pick from fifteen characters, among them a wind-up puppet, an ink knight and a swan fairy, knock the others off the stage, fill the power bar and set off a power move with a full-screen scene in a choice of four looks. Baby pets help out, and a Randomizer changes the rules mid-fight. Works with touch, keyboard and controllers.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas>
+<div id="touch"><div id="zone"></div><div id="stick"><div id="nub"></div></div>
+  <button data-b="pow" id="pw" aria-label="Power move">POWER</button><button data-b="dodge" id="bd">DODGE</button><button data-b="atk" id="ba">HIT</button><button data-b="jump" id="bj">JUMP</button></div>
+<button id="pbtn" aria-label="Pause"></button>
+<main id="menu">
+  <h1><span>Ultimate</span><em>Random</em><span>Smashers</span></h1>
+  <div id="tiles"></div><p id="tip"></p>
+  <div id="slots"><button></button><button></button><button></button><button></button></div>
+  <div id="opts"><button id="bStage">Stage <b id="oStage"></b></button><button id="bStocks">Lives <b id="oStocks"></b></button><button id="bLevel">CPUs <b id="oLevel"></b></button><button id="bRandom">Randomizer <b id="oRandom"></b></button><button id="bPets">Pets <b id="oPets"></b></button><button id="bStyle">Power style <b id="oStyle"></b></button></div>
+  <div id="goes"><button id="go" class="big">Fight!</button><button id="watch">Watch power moves</button></div>
+  <p id="how"><span class="kb">Keyboard: arrows or WASD move, Space jump, J hit, K dodge, L power.</span> <span class="pad">Controllers: press any button to join.</span> <span id="build"></span></p>
+</main>
+<section id="pause" hidden><h2>Paused</h2><ul><li>Hold a direction and hit for different attacks</li><li>Falling? Jump again, then up + hit</li><li>Down drops through thin platforms</li></ul><button id="resume" class="big">Keep fighting</button><button id="mute">Sound: on</button><button id="quit">Quit to menu</button></section>
+<section id="show" hidden><button id="sPrev" aria-label="Previous fighter">&#9664;</button><b id="sName"></b><button id="sNext" aria-label="Next fighter">&#9654;</button><button id="sLook"><span id="sStyle"></span></button><button id="sBack">Back</button></section>
+<section id="res" hidden><canvas id="rcv" width="420" height="400"></canvas><div><p>Winner</p><h2 id="rname"></h2><table><thead><tr><th></th><td>KOs</td><td>Damage</td><td>Powers</td></tr></thead><tbody id="rows"></tbody></table><button id="again" class="big">Rematch</button><button id="toMenu">Change fighters</button></div></section>
+<script src="js/music-songs.js"></script><script src="js/music.js"></script>
+<script src="js/core.js"></script><script src="js/art.js"></script><script src="js/fighters.js"></script><script src="js/stages.js"></script>
+<script src="js/input.js"></script><script src="js/powers.js"></script><script src="js/heroes.js"></script><script src="js/game.js"></script><script src="js/pets.js"></script><script src="js/view.js"></script><script src="js/scenes.js"></script><script src="js/menu.js"></script>
+</body></html>

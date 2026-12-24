@@ -1,1 +1,3 @@
-# Game-4
+# Ultimate Random Smashers
+A 4-player platform fighter for phone, computer and controllers. Open `index.html` to play.
+The plan from the notebook is in `DESIGN.md`. Feel and balance numbers are at the top of `js/game.js` (`TUNE`) and in `js/fighters.js`.
