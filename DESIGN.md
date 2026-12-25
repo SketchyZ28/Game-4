@@ -58,6 +58,8 @@ Gems are found by playing story mode (they are saved up already; the gachas are 
 
 ## Arcade
 A fun place to do other things besides story mode or the arena. Up to 4 players on the couch, unlimited online.
+
+Couch play works on several phones and tablets: one is the main screen, the others join with a code (`js/net.js`). True online play with strangers is not built.
 - [ ] Dirt biking where you make other people crash with powers
 - [ ] Cooking with the weapons you have
 - [ ] 12 person race with friends

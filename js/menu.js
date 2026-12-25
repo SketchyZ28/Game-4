@@ -18,14 +18,14 @@ const Menu = {
     show('res'); Sound.song(7); Sound.full(); padSel = 0;
   }
 };
-function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
+function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
 function demo() { const ids = FIGHTERS.map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }
   let st = opts.stage; if (st < 0) { do st = Math.floor(Math.random() * STAGES.length); while (st === lastStage); lastStage = st; }
   startMatch(on, STAGES[st], opts); show(null); if (document.activeElement) document.activeElement.blur();
 }
-function onPause() { if (G.theater) { Menu.open(); return; } if (G.demo) return; if (G.mode === 'fight') { G.mode = 'pause'; show('pause'); padSel = 0; } else if (G.mode === 'pause') { G.mode = 'fight'; show(null); } }
+function onPause() { if (Net.guest) { Net.me.b[4]++; return; } if (G.theater) { Menu.open(); return; } if (G.demo) return; if (G.mode === 'fight') { G.mode = 'pause'; show('pause'); padSel = 0; } else if (G.mode === 'pause') { G.mode = 'fight'; show(null); } }
 
 // ---- fighter tiles ----
 const tiles = $('tiles');
@@ -74,10 +74,10 @@ function padMenus(frame) {
 // ---- main loop: the world always runs at 60 steps a second, whatever the screen does ----
 let lastT = 0, acc = 0, ticks = 0;
 function loop(now) {
-  requestAnimationFrame(loop); const dt = Math.min(80, now - lastT); lastT = now;
+  requestAnimationFrame(loop); const dt = Math.min(80, now - lastT); lastT = now; if (Net.guest) { Net.loop(now, dt); return; }
   const fr = Input.poll(); if (fr.length && (G.demo || G.mode !== 'fight' || fr.some(p => p.hit('start')))) { padMenus(fr); if (G.mode === 'fight' && !G.demo) Input.used(); }
   acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { step(); Input.used(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
-  render(ticks);
+  render(ticks); Net.tick(now);
   if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true } : { slot: i }), ticks); }); });
   if (!$('map').hidden && ticks % 3 === 0) Story.drawMap(ticks);
   if (!$('res').hidden && Menu.w) toCanvas($('rcv'), () => { ctx.translate(210, 372); ctx.scale(2.35, 2.35); drawFighter(Menu.w, ticks); });

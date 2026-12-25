@@ -67,6 +67,7 @@ const Input = (() => {
         if (p.x || p.y) { o.x = p.x; o.y = p.y; }
         if (p.hit('a')) o.jump = true; if (p.hit('x')) o.atk = true; if (p.hit('b') || p.hit('lb')) o.dodge = true; if (p.hit('y') || p.hit('rt')) o.pow = true;
       }
+      if (Net.host) Net.fill(slot, o);
       return o;
     },
     used() { frame = frame.map(p => ({ ...p, hit: () => false })); },   // presses count once even if two steps run in a frame

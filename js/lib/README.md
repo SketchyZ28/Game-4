@@ -1,0 +1,2 @@
+- peerjs.min.js: PeerJS 1.5.5, MIT license, https://peerjs.com (connects the phones and tablets to each other)
+- qrcode.js: qrcode-generator 2.0.4 by Kazuhiko Arase, MIT license (draws the join code)

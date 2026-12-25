@@ -14,9 +14,12 @@
   <div id="tiles"></div><p id="tip"></p>
   <div id="slots"><button></button><button></button><button></button><button></button></div>
   <div id="opts"><button id="bStage">Stage <b id="oStage"></b></button><button id="bStocks">Lives <b id="oStocks"></b></button><button id="bLevel">CPUs <b id="oLevel"></b></button><button id="bRandom">Randomizer <b id="oRandom"></b></button><button id="bPets">Pets <b id="oPets"></b></button><button id="bStyle">Power style <b id="oStyle"></b></button></div>
-  <div id="goes"><button id="go" class="big">Fight!</button><button id="story" class="big">Story</button><button id="watch">Watch power moves</button></div>
+  <div id="goes"><button id="go" class="big">Fight!</button><button id="story" class="big">Story</button><button id="phones">Phones and iPads</button><button id="watch">Watch power moves</button></div>
   <p id="how"><span class="kb">Keyboard: arrows or WASD move, Space jump, J hit, K dodge, L power.</span> <span class="pad">Controllers: press any button to join.</span> <span id="build"></span></p>
 </main>
+<section id="net" hidden><h2>Phones and iPads</h2><div id="nBox"><canvas id="nQr" width="260" height="260" hidden role="img" aria-label="QR code to join this game"></canvas><div><p id="nMsg"></p><p id="nCode"></p><p id="nLink"></p><ul id="nList"></ul></div></div>
+  <button id="nGo" class="big">Back</button><div id="nJoin" class="row"><label for="nIn">Joining someone else? Type their code</label><input id="nIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="nJoinGo">Join</button></div></section>
+<section id="guest" hidden><h2 id="gYou">Joining</h2><p id="gMsg" role="status"></p><div id="gTiles"></div><button id="gLeave">Leave</button></section>
 <section id="map" hidden><h2>The Land</h2><canvas id="mcv" width="1455" height="525" role="img" aria-label="Map of seven lands. The Notebook is open."></canvas><p id="mNote">Tap The Notebook to begin. Tap a friend to swap them.</p><div id="crew"></div>
   <div id="petBox" hidden><canvas id="petCv" width="120" height="90"></canvas><div><label for="petName">Your pet</label> <input id="petName" maxlength="12" autocomplete="off"><p id="petLv"></p><div class="bar"><i id="petBar"></i></div></div></div>
   <div class="row r1"><button>Friends <b id="mFriends"></b></button><button>Doodles <b id="mLevel"></b></button><span>Gems <b id="mGems"></b></span><span>Lost pages <b id="mPages"></b></span></div>
@@ -27,5 +30,5 @@
 <section id="res" hidden><canvas id="rcv" width="420" height="400"></canvas><div><p>Winner</p><h2 id="rname"></h2><table><thead><tr><th></th><td>KOs</td><td>Damage</td><td>Powers</td></tr></thead><tbody id="rows"></tbody></table><button id="again" class="big">Rematch</button><button id="toMenu">Change fighters</button></div></section>
 <script src="js/music-songs.js"></script><script src="js/music.js"></script>
 <script src="js/core.js"></script><script src="js/art.js"></script><script src="js/fighters.js"></script><script src="js/stages.js"></script>
-<script src="js/input.js"></script><script src="js/powers.js"></script><script src="js/heroes.js"></script><script src="js/game.js"></script><script src="js/pets.js"></script><script src="js/view.js"></script><script src="js/scenes.js"></script><script src="js/menu.js"></script><script src="js/story.js"></script>
+<script src="js/input.js"></script><script src="js/powers.js"></script><script src="js/heroes.js"></script><script src="js/game.js"></script><script src="js/pets.js"></script><script src="js/view.js"></script><script src="js/scenes.js"></script><script src="js/menu.js"></script><script src="js/story.js"></script><script src="js/net.js"></script>
 </body></html>

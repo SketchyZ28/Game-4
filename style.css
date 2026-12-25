@@ -77,3 +77,12 @@ main>*,#map>*{flex-shrink:0}
 .mate span{font-size:clamp(10px,2.45vw,15px)}
 @media(min-width:700px){#map:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px 22px;align-content:center;align-items:center;justify-items:center;padding-inline:max(14px,calc((100vw - 1240px)/2))}#map .r1{grid-row:4}#map .r2{grid-row:5}#map h2{grid-column:1/-1;margin:0!important}#mcv{grid-column:1;grid-row:2/5;grid-column:1;width:100%}#mNote{grid-column:1;grid-row:5}#crew{grid-column:2;grid-row:2;width:100%}#petBox{grid-column:2;grid-row:3}#map .row{grid-column:2;margin:0!important}}
 @media(max-height:460px){#map h2{display:none}#map:not([hidden]){gap:7px 14px}#map .row{gap:6px}#map section button,#map .row button{min-height:40px;padding:0 11px}#petBox{padding:4px 10px 4px 4px}#petBox canvas{width:74px}#petBox p{font-size:14px}.mate span{font-size:10px;padding:0}.mate small{font-size:12px}}
+
+#phones{min-height:52px;padding:0 18px;border-radius:14px;background:#5ed0ff;color:var(--ink);font-weight:800;border:4px solid var(--ink)}
+#nBox{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 26px;max-width:760px}#nBox>div{flex:1 1 260px}#nQr{width:min(230px,56vw,52vh);height:auto;border-radius:12px}#nCode{font:400 clamp(40px,9vmin,68px)/1.1 "Bowlby One",sans-serif;color:var(--sun);letter-spacing:.08em}#nLink{font-size:15px;opacity:.8;overflow-wrap:anywhere}#nList{list-style:none;padding:0;margin-top:6px;font-size:18px;font-weight:800}
+#nIn{font:800 22px "Barlow Semi Condensed",sans-serif;width:5em;padding:8px 10px;text-transform:uppercase;text-align:center;border-radius:10px;border:3px solid var(--cream);background:var(--cream);color:var(--ink);user-select:text;-webkit-user-select:text}
+#net,#guest{justify-content:flex-start}#net>*,#guest>*{flex-shrink:0}#net>:first-child,#guest>:first-child{margin-top:auto}#net>:last-child,#guest>:last-child{margin-bottom:auto}
+#net h2,#guest h2{font-size:clamp(24px,6vmin,42px);text-align:center}#gMsg{text-align:center;text-wrap:balance;font-size:17px}
+#gTiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;width:min(900px,100%)}@media(max-width:620px){#gTiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:460px){#phones{min-height:44px;padding:0 13px}#watch{padding:0 13px}}
+#gTiles .tile{padding:0;min-height:0;background:var(--b);border:4px solid var(--ink)}#gTiles .tile.me{border-color:var(--sun)}#gTiles .tile span{padding:3px 1px;font-size:clamp(11px,1.6vw,15px)}
