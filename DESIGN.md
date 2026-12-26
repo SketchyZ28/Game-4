@@ -31,6 +31,7 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 ## Battle maps and the map maker
 - [x] Map maker (`js/editor.js`): ground, platforms, movers, springs, spikes, scenery, start spots; seven themes; share with a code or link
 - [x] Maps can scroll by themselves. Fall behind the left edge and you are out
+- [x] Asteroid field maps: meteors and space junk fall now and then, with a warning spot first (`SKYFALL` in `js/maps.js` sets how often)
 - [x] Ancient Ruins, Girder Dash (construction site), Meteor Drift (asteroids), Notebook Dash
 
 ## Next lands for story mode (ideas from the family)

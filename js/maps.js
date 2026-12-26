@@ -60,7 +60,7 @@ const Maps = {
   },
   // ---------------- while fighting ----------------
   begin(st) {
-    G.multi = !!st.multi; G.bits = G.multi ? st.bits.map(b => ({ ...b })) : []; if (!G.multi) { G.scroll = null; return; }
+    G.multi = !!st.multi; Maps.nextSky = SKYFALL.first * 60; G.bits = G.multi ? st.bits.map(b => ({ ...b })) : []; if (!G.multi) { G.scroll = null; return; }
     const S0 = Maps.spots(4), cx = S0.reduce((a, s) => a + s.x, 0) / 4; G.scroll = st.scroll ? { x: cx, v: st.scroll } : null; Maps.box = { l: Math.min(...st.plats.map(p => p.x - p.w / 2 - Math.abs(p.mx))), r: Math.max(...st.plats.map(p => p.x + p.w / 2 + Math.abs(p.mx))), t: Math.min(...st.plats.map(p => p.y - Math.abs(p.my))), b: Math.max(...st.plats.map(p => p.y + Math.abs(p.my))) };
     G.f.forEach((f, i) => { const s = Maps.spots(G.f.length)[i]; f.x = s.x; f.face = s.x <= cx ? 1 : -1; Maps.stand(f, s.y); if (f.pet) { f.pet.x = f.x; f.pet.y = f.y - 60; } }); cam.x = cx; cam.y = (G.f[0] ? G.f[0].y : 0) - 140;
   },
@@ -78,7 +78,12 @@ const Maps = {
     for (const p of G.plats) { const lap = s ? Math.max(0, Math.ceil((back - (p.bx + p.w / 2 + Math.abs(p.mx))) / st.len)) : 0, k = p.sp ? Math.sin(G.t * p.sp) : 0, nx = p.bx + lap * st.len + k * p.mx, ny = p.by - k * p.my; p.dx = Math.abs(nx - p.x) > 200 ? 0 : nx - p.x; p.dy = ny - p.y; p.x = nx; p.y = ny; }
     for (const b of G.bits) b.x = b.bx + (s ? Math.max(0, Math.ceil((back - b.bx - b.w / 2) / st.len)) * st.len : 0);
   },
-  step() { if (G.scroll && !G.over) G.scroll.x += G.scroll.v; Maps.place(); for (const b of G.bits) if (b.t > 0) b.t--; },
+  step() { if (G.scroll && !G.over) G.scroll.x += G.scroll.v; Maps.place(); if (G.st.th === 'space' && !G.over) Maps.sky(); for (const b of G.bits) if (b.t > 0) b.t--; },
+  sky() {   // asteroid field: every now and then something falls out of the sky
+    if (--Maps.nextSky > 0) return; Maps.nextSky = rand(SKYFALL.min, SKYFALL.max) * 60; const n = Math.random() < SKYFALL.shower ? 5 : 1 + Math.floor(Math.random() * 2), c = G.scroll ? G.scroll.x + 90 : cam.x, near = G.plats.filter(p => Math.abs(p.x - c) < 640 + p.w / 2); if (!near.length) return;
+    if (n === 5) Game.pop(c, cam.y - 170, 'METEOR SHOWER!', '#ff9a4a', true); if (!G.demo) Sound.power();
+    for (let i = 0; i < n; i++) { const p = pick(near), a = Math.max(p.x - p.w / 2 + 20, c - 620), b = Math.min(p.x + p.w / 2 - 20, c + 620), x = a < b ? rand(a, b) : p.x, d = Math.random() < 0.5 ? -1 : 1; shots.push({ k: 'meteor', by: Maps.env, x: x - d * 4.5 * 56, y: -9999, a: x, vx: d * 4.5, vy: 15, h: p.y, s: Math.floor(Math.random() * 4), t: -i * 16 }); }
+  },
   back(f) {   // a knocked out fighter drops in over solid ground
     let x, y; if (G.scroll) { const s = G.scroll.x + 260; let b = null, d = 1e9; for (const p of G.plats) { const q = Math.max(0, Math.abs(s - p.x) - p.w / 2 + 50) + Math.abs(p.sp ? 200 : 0); if (q < d) { d = q; b = p; } } x = clamp(s + (f.slot - 1.5) * 50, b.x - b.w / 2 + 40, b.x + b.w / 2 - 40); y = b.y; }
     else { const s = Maps.spots(4)[f.slot % 4]; x = s.x; y = s.y; } return { x, y: y - 430 };
@@ -119,6 +124,7 @@ const Maps = {
     let gx = e ? e.x : f.x, gy = e ? e.y : f.y, flee = false; if (s) { const lag = s.x - f.x; if (lag > 230 || (a.run && lag > -120)) { flee = true; a.run = 1; gx = s.x + 330; gy = f.y; } else a.run = 0; if (gx < s.x - 520) gx = s.x - 200; }
     const dx = gx - f.x, dy = gy - f.y, ad = Math.abs(dx), dir = Math.sign(dx) || f.face, spk = x => G.bits.some(b => b.k === 'k' && Math.abs(b.x - x) < b.w / 2 + 26 && Math.abs(b.y - sy) < 40);
     const has = (x, up = 30, dn = 430) => G.plats.some(p => Math.abs(x - p.x) < p.w / 2 - 6 && p.y > sy - up && p.y < sy + dn); if (ad > 52) o.x = dir * (L === 0 && !flee ? 0.78 : 1); if (a.back > 0 && !flee) { a.back--; o.x = -dir * 0.7; }
+    const w0 = L && f.ground && shots.find(q => q.k === 'meteor' && q.t > 14 && q.t < 116 && Math.abs(q.a - f.x) < 105 && Math.abs(q.h - f.y) < 90); if (w0) { const u = Math.sign(f.x - w0.a) || 1; o.x = has(f.x + u * 80) ? u : -u; }   // that spot is about to be hit
     const w = Math.sign(o.x);
     if (f.ground) {
       const wall = w && G.plats.some(p => p.solid && p !== f.ground && p.y < sy - 28 && p.y + p.d > sy - 70 && Math.abs(f.x + w * 56 - p.x) < p.w / 2 + 14);
@@ -252,6 +258,21 @@ const Maps = {
   }
 };
 BUILTIN.forEach((m, i) => STAGES.push(Maps.build(m, 'big' + i)));
+
+// ---- falling rocks and space junk (asteroid field maps only). Numbers are seconds; shower = chance of five at once ----
+const SKYFALL = { first: 6, min: 5, max: 11, shower: 0.16, dmg: 11 };
+SHOT.meteor = s => {   // 60 frames of warning, then it comes down
+  if (s.t < 60) return true; if (s.t === 60) s.y = s.h - 15 * 56; s.x += s.vx; s.y += s.vy; const at = Maps.env, smash = r => { at.x = s.x; for (const o of Game.foes(at)) if (Math.hypot(o.x - s.x, o.y - 46 * o.size - s.y) < r + 26 * o.size) { const l = o.last, lt = o.lastT; if (Game.hit(at, o, SKYFALL.dmg, 7.5, 0.045, 62, Math.sign(o.x - s.x) || 1)) { o.last = l; o.lastT = lt; } } };
+  const hit = Game.foes(at).some(o => !(o.inv > 0) && Math.hypot(o.x - s.x, o.y - 46 * o.size - s.y) < 30 + 26 * o.size), land = G.plats.some(p => Math.abs(s.x - p.x) < p.w / 2 && s.y >= p.y - 14 && s.y < p.y + 24); if (hit || land) { smash(74); Game.blast(s.x, s.y, 62, s.s % 2 ? '#8fd0ff' : '#ff8a3c'); fx.push({ k: 'shred', x: s.x, y: s.y, c: s.s % 2 ? '#c9d0dc' : '#8b6a72', r: 26, t: 0, life: 28 }); Game.shake(8); return false; } return s.y < 700;
+};
+SHOTART.meteor = (s, t) => {
+  if (s.t < 0) return; if (s.t < 118) { const k = Math.min(1, s.t / 60); ctx.save(); ctx.translate(s.a, s.h + 2); ctx.globalAlpha = 0.35 + 0.3 * Math.abs(Math.sin(t * 0.25)); ctx.fillStyle = '#ff3d2e'; ctx.beginPath(); ctx.ellipse(0, 0, 66 - 22 * k, 13 - 3 * k, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 66 - 22 * k, 13 - 3 * k, 0, 0, 7); ctx.stroke(); if (Math.floor(t / 9) % 2) text('!', 0, -26, 40, '#ffe14d'); ctx.restore(); }
+  if (s.t < 60 || s.y < -5000) return; const a = Math.atan2(s.vy, s.vx), K = '#1c1420'; ctx.translate(s.x, s.y); ctx.save(); ctx.rotate(a);
+  for (const [c, l, w] of s.s % 2 ? [['rgba(120,200,255,.35)', 110, 20], ['rgba(235,250,255,.7)', 62, 10]] : [['rgba(255,90,30,.45)', 170, 32], ['#ff9a2e', 120, 22], ['#ffe79a', 74, 12]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(8, -w); ctx.quadraticCurveTo(-l * 0.5, -w * 0.7, -l - Math.sin(t * 0.9) * 14, 0); ctx.quadraticCurveTo(-l * 0.5, w * 0.7, 8, w); ctx.fill(); } ctx.restore(); ctx.rotate(s.t * 0.13);
+  if (s.s % 2 === 0) { ctx.beginPath(); for (let i = 0; i < 9; i++) ctx.lineTo(Math.cos(i * 0.698) * 32 * (0.8 + seeded(i + s.s * 9) * 0.36), Math.sin(i * 0.698) * 32 * (0.8 + seeded(i + 4 + s.s * 9) * 0.36)); ctx.closePath(); ctx.fillStyle = '#6d4a55'; ctx.fill(); ctx.strokeStyle = K; ctx.lineWidth = 5; ctx.stroke(); dot(-9, -7, 8, '#3f2834'); dot(11, 8, 6, '#3f2834'); stroke([[-4, 14], [6, -2], [18, -12]], '#ff8a3c', 4); }
+  else if (s.s === 1) { ctx.fillStyle = '#d9dee8'; ctx.strokeStyle = K; ctx.lineWidth = 4; ctx.fillRect(-16, -16, 32, 32); ctx.strokeRect(-16, -16, 32, 32); ctx.fillStyle = '#2f6fd6'; ctx.fillRect(18, -13, 36, 26); ctx.strokeRect(18, -13, 36, 26); stroke([[36, -12], [36, 12]], '#8fc0ff', 2); stroke([[-16, 0], [-32, -12]], K, 5); dot(-2, 0, 6, '#ff5a4d', 3); }
+  else { shape([[-30, -18], [16, -18], [32, 0], [16, 18], [-30, 18]], '#c9d0dc', 5, K); shape([[-30, -10], [-44, -20], [-44, 20], [-30, 10]], '#6d7482', 4, K); ctx.fillStyle = '#ff5a4d'; ctx.fillRect(-14, -16, 9, 32); dot(9, 0, 7, '#6fd8ff', 3); }
+};
 
 // ---- maps the players made, saved on this device ----
 const MyMaps = {
