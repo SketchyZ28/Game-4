@@ -6,7 +6,7 @@ const isTouch = () => document.body.classList.contains('touch');
 function text(s, x, y, size, fill, edge = '#1a0f1e', ew = size * 0.22, align = 'center') { ctx.font = `${size}px ${FONT}`; ctx.textAlign = align; ctx.lineJoin = 'round'; if (ew) { ctx.strokeStyle = edge; ctx.lineWidth = ew; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); }
 
 function render(t) {
-  if (G.mode === 'edit') { Editor.draw(t); return; }
+  if (G.mode === 'edit') { Editor.draw(t); return; } if (G.mode === 'scene') { Plot.draw(t); return; }
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const vh = H > W && isTouch() && !G.demo ? H * 0.66 : H, m = G.plats[0]; if (!m) return;
   if (G.story) Story.camera(vh); else if (G.multi) Maps.camera(vh); else {

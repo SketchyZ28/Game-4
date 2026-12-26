@@ -18,7 +18,7 @@ const Menu = {
     $('toMenu').textContent = Editor.testing ? 'Back to the editor' : 'Change fighters'; show('res'); Sound.song(7); Sound.full(); padSel = 0;
   }
 };
-function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
+function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit', 'scene', 'plot']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
 function demo() { const ids = FIGHTERS.map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }
@@ -63,11 +63,12 @@ $('sBack').onclick = () => Menu.open(); $('watch').onclick = () => { T.i = FIGHT
 
 // ---- controllers in the menus ----
 function padMenus(frame) {
+  if (G.mode === 'scene') { for (const p of frame) if (p.slot === 0) { if (p.hit('a') || p.hit('start') || p.hit('x')) Plot.next(); else if (p.hit('b')) Plot.done(); } return; }
   for (const p of frame) {
     if (p.hit('start')) { if (!$('menu').hidden) { fight(); return; } if (!$('map').hidden) { Story.start(); return; } if (!$('end').hidden) { $('endGo').click(); return; } if (G.mode === 'over') { fight(); return; } onPause(); return; }
     if (!$('menu').hidden) { const s = slots[p.slot], i = FIGHTERS.findIndex(f => f.id === s.id); let n = i; if (p.hit('r')) n++; if (p.hit('l')) n--; const cols = getComputedStyle(tiles).gridTemplateColumns.split(' ').length; if (p.hit('d')) n += cols; if (p.hit('u')) n -= cols; if (n !== i) { s.id = FIGHTERS[(n + FIGHTERS.length) % FIGHTERS.length].id; Sound.select(); drawMenu(); } if (p.hit('a') && p.slot === 0) { fight(); return; } if (p.hit('b') && p.slot > 0) { /* stay in: put the controller down */ } }
     else if (!$('map').hidden) { if (p.slot === 0 && p.hit('d')) Story.turn(1); if (p.slot === 0 && p.hit('u')) Story.turn(-1); if (p.hit('r')) swap(slots[p.slot], 1); if (p.hit('l')) swap(slots[p.slot], -1); if (p.hit('a') && p.slot === 0) { Story.start(); return; } if (p.hit('b') && p.slot === 0) { Menu.open(); return; } }
-    else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : !$('stages').hidden ? $('stages') : null; if (!box) continue; const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent); if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
+    else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : !$('stages').hidden ? $('stages') : !$('plot').hidden ? $('plot') : null; if (!box) continue; const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent && !q.disabled); if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
   }
 }
 

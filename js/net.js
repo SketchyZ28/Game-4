@@ -47,7 +47,7 @@ const Net = {
     const w = Net.pack(); for (const r of on) { delete w.L; if (w.lk && r.lk !== w.lk) w.L = G.st.lv; w.you = r.on ? r.slot : -1; w.me = r.on ? slots[r.slot].id : null; try { r.c.send(w); } catch (e) {} } Net.evs = [];
   },
   pack() {
-    const r = v => Math.round(v * 10) / 10, w = { q: ++Net.seq }; if (G.demo || G.theater || G.mode === 'menu' || G.mode === 'edit') { w.m = 'menu'; return w; }
+    const r = v => Math.round(v * 10) / 10, w = { q: ++Net.seq }; if (G.mode === 'scene') { w.m = 'over'; w.tx = 'Story time! Watch the main screen.'; return w; } if (G.demo || G.theater || G.mode === 'menu' || G.mode === 'edit') { w.m = 'menu'; return w; }
     w.m = G.mode; if (G.mode === 'over') { w.tx = G.story ? $('endT').textContent : $('rname').textContent + ' wins!'; return w; }
     w.g = [G.t, G.count, G.over, G.evT, EVENTS.indexOf(G.ev), G.roll ? [G.roll.t, G.roll.i] : 0, G.cut ? [G.f.indexOf(G.cut.f), G.cut.t] : 0, STAGES.indexOf(G.st), G.story ? 1 : 0, G.style, r(cam.sh)];
     w.f = G.f.map(f => [f.slot, f.c.id, f.cpu ? 1 : 0, r(f.x), r(f.y), r(f.vx), r(f.vy), f.face, f.ground ? 1 : 0, f.atk ? [f.atk.k, f.atk.t, f.atk.alt ? 1 : 0] : 0, f.stun, f.launch ? 1 : 0, f.dodge, f.inv, f.flash, f.ledge, f.crouch ? 1 : 0, Math.round(f.size * 100) / 100, r(f.pct), r(f.meter), f.stocks, f.dead, f.pow ? f.pow.t : -1, r(f.walk), f.beam || 0, f.strs ? f.strs.filter(o => o.stocks > 0 && !(o.dead > 0)).map(o => [r(o.x), r(o.y), o.size]) : 0, f.ride ? 1 : 0, f.pet ? [r(f.pet.x), r(f.pet.y), r(f.pet.vx), f.pet.face, f.pet.dash, f.pet.level, f.pet.kind || 0] : 0, f.hp || 0, f.pal ? [r(f.pal.x), r(f.pal.y), r(f.pal.vx), f.pal.face, f.pal.dash, f.pal.level, f.pal.kind] : 0]);
@@ -98,7 +98,7 @@ const Net = {
   toMenu() { if (!G.demo) { demo(); } if ($('guest').hidden) show('guest'); },
   fromHost(w) {
     if (!w || !(w.q > (Net.last || 0))) return; Net.last = w.q; { const t = performance.now(); Net.gap = lerp(Net.gap, clamp(t - Net.at, 30, 120), 0.1); Net.at = t; } Net.slot = w.you; $('gYou').textContent = w.you < 0 ? 'All seats are full' : 'You are Player ' + (w.you + 1); if (w.me && !Net.me.pick) Net.mine(w.me);
-    const seated = w.f && w.f.some(f => f[0] === w.you); if (w.m === 'menu' || w.m === 'over' || !seated && !w.f) { Net.toMenu(); Net.panel(w.you < 0 ? 'Someone has to leave before you can play.' : w.m === 'over' ? w.tx + ' Pick a fighter for the next one.' : 'Pick your fighter. Player 1 starts the game on the main screen.'); return; }
+    const seated = w.f && w.f.some(f => f[0] === w.you); if (w.m === 'menu' || w.m === 'over' || !seated && !w.f) { Net.toMenu(); Net.panel(w.you < 0 ? 'Someone has to leave before you can play.' : w.m === 'over' ? w.tx + (w.tx.startsWith('Story time') ? '' : ' Pick a fighter for the next one.') : 'Pick your fighter. Player 1 starts the game on the main screen.'); return; }
     if (!$('guest').hidden) show(null); Net.unpack(w); G.wait = seated ? '' : 'You are in the next round!';
   },
   mine(id) { Net.me.pick = id; [...$('gTiles').children].forEach((b, i) => b.classList.toggle('me', FIGHTERS[i].id === id)); },

@@ -38,6 +38,21 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 - [x] Second land: The Lost Ruins (`js/ruins.js`)
 - [ ] A space land: hop across debris and chunks of meteor, collecting the important pieces of tech you need to get back to safe ground
 
+## The story: The First Draft
+All the words are in `js/plot.js`. Villain's name can still change.
+- The world is drawings in a notebook nobody has opened in years. Pages are going blank and what was on them is forgotten.
+- The villain is the First Draft, the first character ever drawn. He was crossed out and replaced. He wipes the book clean so nobody is ever thrown away again, and believes he is saving everyone.
+- The Randomizer is him rewriting the rules. The bosses were guarding pages from him. The lost pages and idols are his story.
+- Midnight Marionette is helping him. Nobody asks who winds her key. (Clues so far: the clicking, "from a book", the third idol.)
+1. The Notebook: the doodles are running away from something [x]
+2. The Lost Ruins: a carved hero nobody recognizes. He speaks for the first time, and the rest of the map goes blank [x]
+3. Ember Peak: Cinderfist finds out he was drawn to be a villain [ ]
+4. Goldgate Castle: the Gilded Guard has been protecting an empty throne [ ]
+5. Clockwork Theater: the Marionette's betrayal, and why [ ]
+6. Truce Harbor: Captain Truce once made a deal with him [ ]
+7. Moonlit Lake: Moonfeather is fading [ ]
+8. Finale, past the edge of the page: the space land. The tech pieces get the crew home. Choose: erase him, or finish his drawing and he joins as a fighter [ ]
+
 ## The Land (names are suggestions; the kids can change them)
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
 2. The Lost Ruins (The Hooded Thief), playable. Boss: Old Rumblestone. Pet: Pebble (took the place of Pickpocket Alley)

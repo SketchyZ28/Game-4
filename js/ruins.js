@@ -5,9 +5,9 @@
 const RUINS = {
   id: 'ruins', name: 'The Lost Ruins', end: 8600, art: 'ruins', song: 5, bossSong: 6, pet: 'pebble',
   boss: 'golem', bossName: 'OLD RUMBLESTONE', found: 'Golden idols', foundPop: 'GOLDEN IDOL', outPop: 'KNOCKED OUT!', boom: 'RUMBLE!!', winPop: 'ROCK BOTTOM!!',
-  intro: [['thief', 'The Lost Ruins! I was only going to borrow one tiny treasure...'], [['gilded', 'truce'], 'And you woke up every statue in the place. Stick together!']],
+  intro: [['thief', 'Left at the dead tree, past the big stone head. Like I said. Easy.'], [['gilded', 'truce'], 'And now every statue in the place is awake. Wonderful.']],
   bossSay: ['thief', 'Old Rumblestone! Make him roll into a wall, then hit the crystal in his chest!'],
-  won: 'The Lost Ruins are quiet again. The road to Ember Peak is still being drawn.', lost: 'The ruins got you this time. You keep every gem you found.',
+  won: 'He knows who you are now. Ember Peak has gone blank, for now.', lost: 'The ruins got you this time. You keep every gem you found.',
   ground: [[-400, 1320, 0], [1470, 2520, 0], [2700, 3140, -90], [3300, 4500, 0], [4680, 6300, 0], [7100, 8700, 0]],
   plats: [[560, -140, 190], [800, -255, 180], [1110, -150, 180], [1720, -140, 190], [2000, -250, 200], [2290, -140, 180], [2920, -235, 180], [3560, -140, 190], [3860, -255, 210], [4210, -140, 190], [7420, -150, 190], [8280, -150, 190]],
   lift: [], crumble: [[6420, -40, 150], [6610, -110, 150], [6800, -110, 150], [6985, -40, 140]],   // these drop a moment after you step on them
@@ -128,7 +128,7 @@ Object.assign(MOBS, {
       const kr = 25 + (open ? Math.sin(t * 0.3) * 4 + 6 : 0); ctx.globalAlpha = open ? 0.45 : 0.2; dot(14, -104 + br * 0.6, kr + 16, glow); ctx.globalAlpha = 1; ctx.save(); ctx.translate(14, -104 + br * 0.6); shape([[0, -kr], [kr * 0.8, -4], [0, kr], [-kr * 0.8, -4]], glow, 5, STONE); shape([[0, -kr + 7], [7, -5], [0, 4], [-7, -5]], '#fff', 0); if (!open) { stroke([[-26, -20], [-8, -30]], c2, 9); stroke([[24, 18], [10, 28]], c2, 9); } ctx.restore();
       ctx.save(); ctx.translate(22, -200 + br * 1.4); ctx.rotate(open ? 0.3 + Math.sin(t * 0.1) * 0.08 : 0); shape([[-46, 8], [-52, -46], [-30, -72], [38, -72], [58, -44], [52, 8]], c, 7, STONE); shape([[-60, -50], [-44, -84], [4, -98], [50, -84], [66, -50], [40, -60], [-34, -60]], M, 5, STONE); for (const x of [-12, 32]) { ctx.fillStyle = '#20131a'; ctx.fillRect(x - 13, -46, 27, 17); if (open) { stroke([[x - 7, -43], [x + 7, -32]], '#7fffd0', 4); stroke([[x + 7, -43], [x - 7, -32]], '#7fffd0', 4); } else { ctx.fillStyle = mad ? '#ff5a3d' : '#7fffd0'; ctx.fillRect(x - 4, -43, 12, 11); } } stroke([[-30, -56], [2, -48]], STONE, 8); stroke([[56, -54], [22, -48]], STONE, 8); shape([[-20, -16], [44, -16], [40, e.st === 'roar' ? 10 : -2], [-16, e.st === 'roar' ? 10 : -2]], '#20131a', 4, STONE); for (let i = 0; i < 4; i++) { ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-14 + i * 15, -15, 10, 8); } ctx.restore();
       arm(96, -0.2 - up * 2.5 + hit * 0.1);
-      if (open) for (let i = 0; i < 4; i++) { const a = t * 0.09 + i * 1.57; ctx.save(); ctx.translate(22 + Math.cos(a) * 80, -300 + Math.sin(a) * 16 + br); shape([[0, -11], [3, -3], [11, -3], [5, 3], [7, 11], [0, 6], [-7, 11], [-5, 3], [-11, -3], [-3, -3]], '#ffe14d', 3, STONE); ctx.restore(); }
+      if (open && !e.quiet) for (let i = 0; i < 4; i++) { const a = t * 0.09 + i * 1.57; ctx.save(); ctx.translate(22 + Math.cos(a) * 80, -300 + Math.sin(a) * 16 + br); shape([[0, -11], [3, -3], [11, -3], [5, 3], [7, 11], [0, 6], [-7, 11], [-5, 3], [-11, -3], [-3, -3]], '#ffe14d', 3, STONE); ctx.restore(); }
     }
   }
 });

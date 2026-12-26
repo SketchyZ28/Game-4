@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=1.0"></head><body>
+<link rel="stylesheet" href="style.css?v=1.1"></head><body>
 <canvas id="c"></canvas>
 <div id="touch"><div id="zone"></div><div id="stick"><div id="nub"></div></div>
   <button data-b="pow" id="pw" aria-label="Power move">POWER</button><button data-b="dodge" id="bd">DODGE</button><button data-b="atk" id="ba">HIT</button><button data-b="jump" id="bj">JUMP</button><button data-b="kick" id="bk">KICK</button></div>
@@ -37,12 +37,14 @@
 <section id="map" hidden><h2>The Land</h2><canvas id="mcv" width="1455" height="525" role="img" aria-label="Map of seven lands. The Notebook and The Lost Ruins are open."></canvas><p id="mNote"></p><div id="crew"></div>
   <div id="petBox" hidden><canvas id="petCv" width="120" height="90"></canvas><div><label for="petName">Your pet</label> <input id="petName" maxlength="12" autocomplete="off"><p id="petLv"></p><div class="bar"><i id="petBar"></i></div></div><button id="petSwap" hidden>Swap pet</button></div>
   <div class="row r1"><button>Friends <b id="mFriends"></b></button><button>Monsters <b id="mLevel"></b></button><span>Gems <b id="mGems"></b></span><span><span id="mFound">Lost pages</span> <b id="mPages"></b></span></div>
-  <div class="row r2"><button id="mGo" class="big">Start</button><button id="mBack">Back</button><button id="mReset" hidden></button></div></section>
+  <div class="row r2"><button id="mGo" class="big">Start</button><button id="mStory">Story so far</button><button id="mBack">Back</button><button id="mReset" hidden></button></div></section>
+<section id="scene" hidden><div class="row"><button id="scSkip">Skip</button><button id="scNext">Next</button></div></section>
+<section id="plot" hidden><h2>Story so far</h2><div id="plList"></div><button id="plBack" class="big">Back</button></section>
 <section id="end" hidden><h2 id="endT"></h2><p id="endS"></p><table><tbody id="endRows"></tbody></table><div class="row"><button id="endGo" class="big"></button><button id="endMap">Back to the map</button></div></section>
 <section id="pause" hidden><h2>Paused</h2><ul><li>Hold a direction with hit or kick for different attacks</li><li>Hit three times fast for a big shove</li><li>Falling? Jump again, then up + hit</li><li>Down drops through thin platforms</li></ul><button id="resume" class="big">Keep fighting</button><button id="mute">Sound: on</button><button id="quit">Quit to menu</button></section>
 <section id="show" hidden><button id="sPrev" aria-label="Previous fighter">&#9664;</button><b id="sName"></b><button id="sNext" aria-label="Next fighter">&#9654;</button><button id="sLook"><span id="sStyle"></span></button><button id="sBack">Back</button></section>
 <section id="res" hidden><canvas id="rcv" width="420" height="400"></canvas><div><p>Winner</p><h2 id="rname"></h2><table><thead><tr><th></th><td>KOs</td><td>Damage</td><td>Powers</td></tr></thead><tbody id="rows"></tbody></table><button id="again" class="big">Rematch</button><button id="toMenu">Change fighters</button></div></section>
-<script src="js/music-songs.js?v=1.0"></script><script src="js/music.js?v=1.0"></script>
-<script src="js/core.js?v=1.0"></script><script src="js/art.js?v=1.0"></script><script src="js/fighters.js?v=1.0"></script><script src="js/stages.js?v=1.0"></script>
-<script src="js/input.js?v=1.0"></script><script src="js/powers.js?v=1.0"></script><script src="js/heroes.js?v=1.0"></script><script src="js/maps.js?v=1.0"></script><script src="js/game.js?v=1.0"></script><script src="js/pets.js?v=1.0"></script><script src="js/view.js?v=1.0"></script><script src="js/scenes.js?v=1.0"></script><script src="js/menu.js?v=1.0"></script><script src="js/story.js?v=1.0"></script><script src="js/ruins.js?v=1.0"></script><script src="js/editor.js?v=1.0"></script><script src="js/net.js?v=1.0"></script><script src="js/app.js?v=1.0"></script>
+<script src="js/music-songs.js?v=1.1"></script><script src="js/music.js?v=1.1"></script>
+<script src="js/core.js?v=1.1"></script><script src="js/art.js?v=1.1"></script><script src="js/fighters.js?v=1.1"></script><script src="js/stages.js?v=1.1"></script>
+<script src="js/input.js?v=1.1"></script><script src="js/powers.js?v=1.1"></script><script src="js/heroes.js?v=1.1"></script><script src="js/maps.js?v=1.1"></script><script src="js/game.js?v=1.1"></script><script src="js/pets.js?v=1.1"></script><script src="js/view.js?v=1.1"></script><script src="js/scenes.js?v=1.1"></script><script src="js/menu.js?v=1.1"></script><script src="js/story.js?v=1.1"></script><script src="js/ruins.js?v=1.1"></script><script src="js/editor.js?v=1.1"></script><script src="js/plot.js?v=1.1"></script><script src="js/net.js?v=1.1"></script><script src="js/app.js?v=1.1"></script>
 </body></html>
