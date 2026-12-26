@@ -22,7 +22,7 @@ const Net = {
     if (Net.guest) return;
     const L = 'BCDFGHJKLMNPRSTVWXZ', code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(''), p = new Peer('ursmash-' + code.toLowerCase(), Net.cfg()); Net.peer = p;
     p.on('open', () => { if (Net.guest) return p.destroy(); Net.host = true; Net.code = code; $('nMsg').textContent = 'Scan this with each phone or iPad, or open the game there and type the code.'; $('nCode').textContent = code; Net.qr(location.origin + location.pathname + '?j=' + code); Net.list(); Net.awake(); });
-    p.on('connection', c => { c.on('data', d => Net.fromGuest(c, d)); c.on('close', () => { const r = Net.R.find(q => q.c === c); if (r) r.last = 0; }); });
+    p.on('connection', c => { setTimeout(() => { if (!c.open && !Net.R.some(r => r.on)) Net.fixBox('nFix'); }, 12000); c.on('open', () => { $('nFix').hidden = true; }); c.on('data', d => Net.fromGuest(c, d)); c.on('close', () => { const r = Net.R.find(q => q.c === c); if (r) r.last = 0; }); });
     p.on('disconnected', () => { if (!p.destroyed) setTimeout(() => { try { if (!p.destroyed) p.reconnect(); } catch (e) {} }, 1500); });
     p.on('error', e => { if (e.type === 'unavailable-id' && n < 4) { p.destroy(); Net.start(n + 1); } else if (!Net.host) $('nMsg').textContent = 'Could not get a code. Check the internet, then go back and try again.'; });
   },
@@ -70,15 +70,28 @@ const Net = {
   dial() {   // two steps: look the code up online, then link straight to the main screen. Either one can be blocked, so say which
     Net.hangUp(); const run = Net.run = {}, live = () => Net.run === run; let found = false;
     const again = (m, ms = 2500) => { if (!live()) return; Net.run = null; Net.hangUp(); Net.toMenu(); Net.panel(m); Net.retry = setTimeout(Net.dial, ms); };
-    const stuck = () => again(found ? 'Found the main screen, but the link to it is blocked. Put both devices on the same Wi-Fi (not a guest network), turn off any VPN, and check the firewall on the PC. Trying again...' : 'Could not look up the code. Check the internet on this device. Trying again...', 9000);
+    const stuck = () => { if (live() && found) Net.fixBox('gFix'); again(found ? (Net.fixed ? 'Still blocked. Tap Fix connection on the main screen too. Trying again...' : 'Found the main screen, but the link to it is blocked. Tap Fix connection here and on the main screen. Trying again...') : 'Could not look up the code. Check the internet on this device. Trying again...', 9000); };
     Net.lose = again; Net.wait = setTimeout(stuck, 15000); const p = Net.peer = new Peer(Net.cfg());
     p.on('open', () => {
       if (!live() || Net.con) return; found = true; const c = p.connect('ursmash-' + Net.code.toLowerCase(), { reliable: false, serialization: 'json' });
-      c.on('open', () => { if (!live()) return; clearTimeout(Net.wait); Net.con = c; Net.at = performance.now(); Net.last = 0; Net.panel('Connected!'); }); c.on('data', w => { if (Net.con === c) Net.fromHost(w); });
+      c.on('open', () => { if (!live()) return; clearTimeout(Net.wait); Net.con = c; Net.at = performance.now(); Net.last = 0; $('gFix').hidden = true; Net.panel('Connected!'); }); c.on('data', w => { if (Net.con === c) Net.fromHost(w); });
       c.on('close', () => { if (Net.con === c) again('Lost the main screen. Trying again...'); else stuck(); });
     });
     p.on('error', e => { if (!live() || Net.con) return; if (e.type === 'peer-unavailable') again('No game with the code ' + Net.code + '. Check the main screen. Trying again...'); else stuck(); });
   },
+  // ---- Fix connection: browsers hide a device's home network address from web pages, and some routers can't pass the
+  // stand-in name along. They stop hiding it once the page may use the microphone. We ask, then switch it straight off: no sound is used.
+  fixed: false,
+  fixBox(id) { const b = $(id); if (!b.hidden) return; b.hidden = false; if (!Net.fixed) b.lastChild.textContent = 'Do this on both devices. Your browser will ask about the microphone. The game turns it off right away and never records or sends sound. Allowing it lets the devices see each other on your Wi-Fi.'; },
+  async fix(id) {
+    const say = m => { $(id).lastChild.textContent = m; }, manual = ' Tap the icon to the left of the web address, open the site settings, set Microphone to Allow, then reload this page.' + (Net.guest ? '' : ' You will get a new code to scan.');
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); }
+    catch (e) { const ok = await Net.allowed(); if (!ok) { say((e.name === 'NotFoundError' ? 'This device has no microphone, so the browser did not ask.' : 'The browser said no.') + manual); return; } }
+    Net.fixed = true; Net.showIp(id); if (Net.guest) { Net.panel('Connecting to ' + Net.code + '...'); Net.dial(); }
+  },
+  async allowed() { try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch (e) { return false; } },
+  async showIp(id) { const a = await Net.ip(); $(id).lastChild.textContent = (a.length ? 'Done here. This device is ' + a.join(' or ') + '. The first three numbers should match on both devices; if not, they are on different networks.' : 'Done here, but this browser still hides its address.') + (Net.guest ? ' Now do the same on the main screen.' : ' Now do the same on the phone or iPad.'); },
+  ip: () => new Promise(ok => { const p = new RTCPeerConnection(), a = new Set(), end = () => { p.close(); ok([...a]); }; p.createDataChannel('x'); p.onicecandidate = e => { if (!e.candidate) return end(); const v = e.candidate.candidate.split(' ')[4]; if (/^\d+\.\d+\.\d+\.\d+$/.test(v)) a.add(v); }; p.createOffer().then(o => p.setLocalDescription(o)); setTimeout(end, 3000); }),
   muteMusic() { Sound.song = () => {}; try { window.Game.Music.setVolume(0); } catch (e) {} },
   panel(m) { $('gMsg').textContent = m; },
   toMenu() { if (!G.demo) { demo(); } if ($('guest').hidden) show('guest'); },
@@ -113,6 +126,8 @@ const Net = {
 };
 for (const k of Net.snd) { const f = Sound[k]; Sound[k] = (...a) => { if (Net.host && Net.evs.length < 8 && !G.demo) Net.evs.push([k, ...a]); f(...a); }; }
 FIGHTERS.forEach(c => { const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--c', c.color); b.style.setProperty('--b', c.bg[0]); b.setAttribute('aria-label', c.name); b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span>`; b.onclick = () => { Net.mine(c.id); Net.me.pk++; Sound.select(); }; $('gTiles').append(b); });
+for (const id of ['nFix', 'gFix']) $(id).firstChild.onclick = () => Net.fix(id);
+Net.allowed().then(y => { Net.fixed = y; if (y) for (const id of ['nFix', 'gFix']) Net.showIp(id); });
 $('phones').onclick = () => Net.open(); $('nGo').onclick = () => Menu.open(); $('nJoinGo').onclick = () => Net.join($('nIn').value); $('nIn').onkeydown = e => { if (e.key === 'Enter') Net.join($('nIn').value); };
 $('gLeave').onclick = () => { location.href = location.pathname; };
 { const j = new URLSearchParams(location.search).get('j'); if (j) addEventListener('load', () => Net.join(j)); }

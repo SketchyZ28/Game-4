@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A four-player platform fighting game played in the browser. Pick from fifteen characters, among them a wind-up puppet, an ink knight and a swan fairy, knock the others off the stage, fill the power bar and set off a power move with a full-screen scene in a choice of four looks. Baby pets help out, and a Randomizer changes the rules mid-fight. Story mode sends a crew of five through a notebook of living doodles to a boss, with a pet that levels up until you can ride it. Works with touch, keyboard and controllers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.6"></head><body>
+<link rel="stylesheet" href="style.css?v=0.7"></head><body>
 <canvas id="c"></canvas>
 <div id="touch"><div id="zone"></div><div id="stick"><div id="nub"></div></div>
   <button data-b="pow" id="pw" aria-label="Power move">POWER</button><button data-b="dodge" id="bd">DODGE</button><button data-b="atk" id="ba">HIT</button><button data-b="jump" id="bj">JUMP</button></div>
@@ -18,8 +18,9 @@
   <p id="how"><span class="kb">Keyboard: arrows or WASD move, Space jump, J hit, K dodge, L power.</span> <span class="pad">Controllers: press any button to join.</span> <span id="build"></span></p>
 </main>
 <section id="net" hidden><h2>Phones and iPads</h2><div id="nBox"><canvas id="nQr" width="260" height="260" hidden role="img" aria-label="QR code to join this game"></canvas><div><p id="nMsg"></p><p id="nCode"></p><p id="nLink"></p><ul id="nList"></ul></div></div>
+  <div id="nFix" class="fix" hidden><button>Fix connection</button><p></p></div>
   <button id="nGo" class="big">Back</button><div id="nJoin" class="row"><label for="nIn">Joining someone else? Type their code</label><input id="nIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="nJoinGo">Join</button></div></section>
-<section id="guest" hidden><h2 id="gYou">Joining</h2><p id="gMsg" role="status"></p><div id="gTiles"></div><button id="gLeave">Leave</button></section>
+<section id="guest" hidden><h2 id="gYou">Joining</h2><p id="gMsg" role="status"></p><div id="gFix" class="fix" hidden><button>Fix connection</button><p></p></div><div id="gTiles"></div><button id="gLeave">Leave</button></section>
 <section id="map" hidden><h2>The Land</h2><canvas id="mcv" width="1455" height="525" role="img" aria-label="Map of seven lands. The Notebook is open."></canvas><p id="mNote">Tap The Notebook to begin. Tap a friend to swap them.</p><div id="crew"></div>
   <div id="petBox" hidden><canvas id="petCv" width="120" height="90"></canvas><div><label for="petName">Your pet</label> <input id="petName" maxlength="12" autocomplete="off"><p id="petLv"></p><div class="bar"><i id="petBar"></i></div></div></div>
   <div class="row r1"><button>Friends <b id="mFriends"></b></button><button>Doodles <b id="mLevel"></b></button><span>Gems <b id="mGems"></b></span><span>Lost pages <b id="mPages"></b></span></div>
@@ -28,7 +29,7 @@
 <section id="pause" hidden><h2>Paused</h2><ul><li>Hold a direction and hit for different attacks</li><li>Falling? Jump again, then up + hit</li><li>Down drops through thin platforms</li></ul><button id="resume" class="big">Keep fighting</button><button id="mute">Sound: on</button><button id="quit">Quit to menu</button></section>
 <section id="show" hidden><button id="sPrev" aria-label="Previous fighter">&#9664;</button><b id="sName"></b><button id="sNext" aria-label="Next fighter">&#9654;</button><button id="sLook"><span id="sStyle"></span></button><button id="sBack">Back</button></section>
 <section id="res" hidden><canvas id="rcv" width="420" height="400"></canvas><div><p>Winner</p><h2 id="rname"></h2><table><thead><tr><th></th><td>KOs</td><td>Damage</td><td>Powers</td></tr></thead><tbody id="rows"></tbody></table><button id="again" class="big">Rematch</button><button id="toMenu">Change fighters</button></div></section>
-<script src="js/music-songs.js?v=0.6"></script><script src="js/music.js?v=0.6"></script>
-<script src="js/core.js?v=0.6"></script><script src="js/art.js?v=0.6"></script><script src="js/fighters.js?v=0.6"></script><script src="js/stages.js?v=0.6"></script>
-<script src="js/input.js?v=0.6"></script><script src="js/powers.js?v=0.6"></script><script src="js/heroes.js?v=0.6"></script><script src="js/game.js?v=0.6"></script><script src="js/pets.js?v=0.6"></script><script src="js/view.js?v=0.6"></script><script src="js/scenes.js?v=0.6"></script><script src="js/menu.js?v=0.6"></script><script src="js/story.js?v=0.6"></script><script src="js/net.js?v=0.6"></script>
+<script src="js/music-songs.js?v=0.7"></script><script src="js/music.js?v=0.7"></script>
+<script src="js/core.js?v=0.7"></script><script src="js/art.js?v=0.7"></script><script src="js/fighters.js?v=0.7"></script><script src="js/stages.js?v=0.7"></script>
+<script src="js/input.js?v=0.7"></script><script src="js/powers.js?v=0.7"></script><script src="js/heroes.js?v=0.7"></script><script src="js/game.js?v=0.7"></script><script src="js/pets.js?v=0.7"></script><script src="js/view.js?v=0.7"></script><script src="js/scenes.js?v=0.7"></script><script src="js/menu.js?v=0.7"></script><script src="js/story.js?v=0.7"></script><script src="js/net.js?v=0.7"></script>
 </body></html>
