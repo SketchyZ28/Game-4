@@ -1,13 +1,13 @@
 // =========================================================
 // INPUT.JS - keyboard, touch and controllers, all turned into the same thing:
-//   { x, y, jump, atk, dodge, pow }  (buttons are "just pressed")
+//   { x, y, jump, atk, dodge, pow, kick }  (buttons are "just pressed")
 // Player 1 = keyboard, touch and the first controller. Every other controller gets its own player.
 // Wheels, pedals and handbrakes are ignored.
 // =========================================================
 const Input = (() => {
   const keys = {}, pressed = {}, pads = {};            // pads: gamepad index -> player slot
-  const touch = { x: 0, y: 0, atk: false, jump: false, dodge: false, pow: false };
-  const KEY = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', Space: 'jump', KeyJ: 'atk', KeyF: 'atk', KeyZ: 'atk', KeyK: 'dodge', KeyG: 'dodge', KeyX: 'dodge', KeyL: 'pow', KeyE: 'pow', KeyC: 'pow' };
+  const touch = { x: 0, y: 0, atk: false, jump: false, dodge: false, pow: false, kick: false };
+  const KEY = { KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', Space: 'jump', KeyJ: 'atk', KeyF: 'atk', KeyZ: 'atk', KeyI: 'kick', KeyH: 'kick', KeyV: 'kick', KeyK: 'dodge', KeyG: 'dodge', KeyX: 'dodge', KeyL: 'pow', KeyE: 'pow', KeyC: 'pow' };
   addEventListener('keydown', e => {
     Sound.init(); if (/INPUT/.test(e.target.tagName)) return; const k = KEY[e.code];
     if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) onPause(); return; }
@@ -47,7 +47,7 @@ const Input = (() => {
     for (const p of list()) {
       const b = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.5)), was = prev[p.index] || {}, now = {}, dz = v => Math.abs(v) < 0.28 ? 0 : v;
       let x = dz(p.axes[0] || 0), y = dz(p.axes[1] || 0); if (b(14)) x = -1; if (b(15)) x = 1; if (b(12)) y = -1; if (b(13)) y = 1;
-      Object.assign(now, { a: b(0), b: b(1), x: b(2), y: b(3), lb: b(4) || b(5) || b(6), rt: b(7), start: b(9), l: x < -0.5, r: x > 0.5, u: y < -0.5, d: y > 0.5 });
+      Object.assign(now, { a: b(0), b: b(1), x: b(2), y: b(3), lb: b(4) || b(6), rt: b(5) || b(7), start: b(9), l: x < -0.5, r: x > 0.5, u: y < -0.5, d: y > 0.5 });
       const hit = k => now[k] && !was[k]; prev[p.index] = now;
       if (pads[p.index] === undefined && (hit('a') || hit('b') || hit('x') || hit('y') || hit('start'))) { Sound.init(); const s = Menu.joinPad(Object.keys(pads).length); if (s >= 0) { pads[p.index] = s; continue; } }
       if (pads[p.index] !== undefined) out.push({ slot: pads[p.index], x, y, hit, pad: p });
@@ -58,14 +58,14 @@ const Input = (() => {
   return {
     poll() { frame = readPads(); return frame; },
     get(slot) {   // called once per game step; presses are used up
-      const o = { x: 0, y: 0, jump: false, atk: false, dodge: false, pow: false };
+      const o = { x: 0, y: 0, jump: false, atk: false, dodge: false, pow: false, kick: false };
       if (slot === 0) {
         o.x = (held('r') ? 1 : 0) - (held('l') ? 1 : 0) || touch.x; o.y = (held('d') ? 1 : 0) - (held('u') ? 1 : 0) || touch.y;
-        for (const k of ['jump', 'atk', 'dodge', 'pow']) { if (pressed[k] || touch[k]) o[k] = true; pressed[k] = touch[k] = false; }
+        for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) { if (pressed[k] || touch[k]) o[k] = true; pressed[k] = touch[k] = false; }
       }
       for (const p of frame) if (p.slot === slot) {
         if (p.x || p.y) { o.x = p.x; o.y = p.y; }
-        if (p.hit('a')) o.jump = true; if (p.hit('x')) o.atk = true; if (p.hit('b') || p.hit('lb')) o.dodge = true; if (p.hit('y') || p.hit('rt')) o.pow = true;
+        if (p.hit('a')) o.jump = true; if (p.hit('x')) o.atk = true; if (p.hit('b') || p.hit('lb')) o.dodge = true; if (p.hit('y')) o.kick = true; if (p.hit('rt')) o.pow = true;
       }
       if (Net.host) Net.fill(slot, o);
       return o;

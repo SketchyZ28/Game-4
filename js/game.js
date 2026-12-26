@@ -19,7 +19,18 @@ const ATK = {
   nair: { st: 3, act: 11, end: 24, x: 0, y: -48, r: 50, dmg: 7, base: 4.5, gr: 0.062, ang: 42 },
   fair: { st: 7, act: 5, end: 24, x: 48, y: -44, r: 36, dmg: 11, base: 5.2, gr: 0.088, ang: 38 },
   rise: { st: 2, act: 14, end: 30, x: 4, y: -84, r: 48, dmg: 8, base: 6, gr: 0.05, ang: 78 },
-  dair: { st: 9, act: 9, end: 30, x: 2, y: 2, r: 34, dmg: 11, base: 4.6, gr: 0.075, ang: -80 }
+  dair: { st: 9, act: 9, end: 30, x: 2, y: 2, r: 34, dmg: 11, base: 4.6, gr: 0.075, ang: -80 },
+  // hit, hit, HIT: the third quick one is a big two-handed shove. dash = hitting while you run
+  combo: { st: 5, act: 5, end: 23, x: 50, y: -58, r: 36, dmg: 8, base: 6, gr: 0.06, ang: 40 },
+  dash: { st: 5, act: 8, end: 26, x: 46, y: -48, r: 36, dmg: 11, base: 5.8, gr: 0.09, ang: 46 },
+  // kicks: standing / sideways / up / down, then the same four in the air
+  kick: { st: 4, act: 4, end: 16, x: 52, y: -38, r: 30, dmg: 5, base: 4, gr: 0.032, ang: 42 },
+  round: { st: 12, act: 5, end: 31, x: 62, y: -66, r: 38, dmg: 14, base: 6.5, gr: 0.108, ang: 32 },
+  flip: { st: 5, act: 9, end: 30, x: 8, y: -92, r: 48, dmg: 9, base: 6.4, gr: 0.08, ang: 84 },
+  slide: { st: 5, act: 13, end: 31, x: 46, y: -16, r: 32, dmg: 7, base: 4.8, gr: 0.042, ang: 74 },
+  spin: { st: 3, act: 14, end: 28, x: 0, y: -36, r: 54, dmg: 8, base: 4.4, gr: 0.06, ang: 40 },
+  fly: { st: 6, act: 13, end: 30, x: 46, y: -28, r: 36, dmg: 10, base: 5.4, gr: 0.08, ang: 34 },
+  stomp: { st: 6, act: 14, end: 30, x: 2, y: 4, r: 36, dmg: 9, base: 5, gr: 0.07, ang: -75 }
 };
 // ---- THE RANDOMIZER: every so often the rules change for everyone ----
 const EVENTS = [
@@ -32,6 +43,7 @@ const EVENTS = [
   { n: 'POWER PARTY', s: 'Meters fill 4x faster!', c: '#2ee0d0', meter: 4 },
   { n: 'MEGA SMASH', s: 'Every hit launches further!', c: '#ff4081', kb: 1.45 }
 ];
+const BTN = ['jump', 'atk', 'dodge', 'pow', 'kick'];
 const WORDS = ['POW!', 'BAM!', 'KRUNCH!', 'BONK!', 'WHAM!', 'KA-POW!', 'CLANG!'];
 
 let fx = [], shots = [], pops = [];
@@ -40,7 +52,7 @@ const G = { mode: 'menu', demo: true, st: STAGES[0], plats: [], f: [], t: 0, ev:
 
 const Game = {
   music: null, on: () => G.mode === 'fight' && !G.demo,
-  floor: () => G.story ? Story.floorAt(G.cur ? G.cur.x : cam.x) : G.plats[0],
+  floor: () => G.story ? Story.floorAt(G.cur ? G.cur.x : cam.x) : G.multi ? Maps.floor(G.cur) : G.plats[0],
   foes: f => G.story ? (f.en ? G.f.filter(o => !(o.dead > 0)) : S.en.filter(o => o.stocks > 0)) : G.f.filter(o => o !== f && o.stocks > 0 && !(o.dead > 0)),
   nearest(f) { let b = null, d = 1e9; for (const o of Game.foes(f)) { const q = Math.hypot(o.x - f.x, (o.y - f.y) * 1.2); if (q < d) { d = q; b = o; } } return b; },
   shake(n) { cam.sh = Math.max(cam.sh, n); },
@@ -78,7 +90,7 @@ function startMatch(slots, stage, opts) {
   G.plats = stage.plats.map(p => ({ ...p, bx: p.x, dx: 0 })); fx = []; shots = []; pops = []; G.t = 0; G.ev = {}; G.evT = 0; G.roll = null; G.cut = null; G.over = 0; G.stop = 0; G.slow = 0; G.nextEv = TUNE.randomGap * 60;
   G.f = slots.map((s, i) => makeFighter(s.slot, s.id, s.cpu, slots.length === 1 ? 0 : lerp(-0.26, 0.26, i / (slots.length - 1)) * G.plats[0].w));
   if (opts.pets) G.f.forEach(f => { f.pet = Pets.make(f); });
-  G.count = opts.demo ? 0 : 170; G.mode = 'fight'; cam.x = 0; cam.y = -140; if (!opts.demo) Sound.song(stage.song);
+  G.count = opts.demo ? 0 : 170; G.mode = 'fight'; cam.x = 0; cam.y = -140; Maps.begin(stage); if (!opts.demo) Sound.song(stage.song);
 }
 
 // ---------------- one frame of the world ----------------
@@ -90,7 +102,7 @@ function step() {
   if (G.over > 0 && ++G.over % 3) return;          // slow motion after the last KO
   if (G.over > 150) { finish(); return; }
   G.t++; if (G.theater) theaterStep();
-  for (const p of G.plats) if (p.mx) { const nx = p.bx + Math.sin(G.t * p.sp) * p.mx; p.dx = nx - p.x; p.x = nx; }
+  if (G.multi) Maps.step(); else for (const p of G.plats) if (p.mx) { const nx = p.bx + Math.sin(G.t * p.sp) * p.mx; p.dx = nx - p.x; p.x = nx; }
   randomizer();
   for (const f of G.f) { G.cur = f; stepFighter(f); if (f.stocks > 0 && !f.dead) Pets.step(f); }
   stepShots(); if (G.story) { Story.step(); return; }
@@ -103,14 +115,15 @@ function randomizer() {
   if (G.evT > 0) { if (--G.evT === 0) { G.ev = {}; G.nextEv = TUNE.randomGap * 60; } return; }
   if (--G.nextEv <= 0) { let n; do n = Math.floor(Math.random() * EVENTS.length); while (n === G.lastEv); G.lastEv = n; G.roll = { t: 0, i: 0, final: n }; }
 }
-function bufferInputs() { for (const f of G.f) if (!f.cpu) { const i = Input.get(f.slot); for (const k of ['jump', 'atk', 'dodge', 'pow']) if (i[k]) f.buf[k] = 8; f.lastIn = i; } }
+function bufferInputs() { for (const f of G.f) if (!f.cpu) { const i = Input.get(f.slot); for (const k of BTN) if (i[k]) f.buf[k] = 8; f.lastIn = i; } }
 
 function stepFighter(f) {
   const m = Game.floor(), ev = G.ev, c = f.c;
   if (f.stocks <= 0) return;
-  if (f.dead > 0) { if (!f.cpu) Input.get(f.slot); if (--f.dead === 0 && G.story) Story.back(f); else if (f.dead === 0) Object.assign(f, { x: clamp((f.slot - 1.5) * 150, -m.w / 2 + 60, m.w / 2 - 60), y: -430, vx: 0, vy: 0, pct: 0, inv: 130, stun: 0, launch: false, ground: null, jumps: 1, rise: 1, airDodge: 1, atk: null, last: null }); return; }
-  const i = G.theater ? theaterInput(f) : f.cpu ? (G.story ? Story.ally(f) : think(f)) : Input.get(f.slot);
-  for (const k of ['jump', 'atk', 'dodge', 'pow']) { if (i[k]) f.buf[k] = 8; else if (f.buf[k] > 0) f.buf[k]--; }
+  if (f.dead > 0) { if (!f.cpu) Input.get(f.slot); if (--f.dead === 0 && G.story) Story.back(f); else if (f.dead === 0) Object.assign(f, { x: clamp((f.slot - 1.5) * 150, -m.w / 2 + 60, m.w / 2 - 60), y: -430, ...(G.multi ? Maps.back(f) : {}), vx: 0, vy: 0, pct: 0, inv: 130, stun: 0, launch: false, ground: null, jumps: 1, rise: 1, airDodge: 1, atk: null, last: null }); return; }
+  const i = G.theater ? theaterInput(f) : f.cpu ? (G.story ? Story.ally(f) : G.multi ? Maps.roam(f) : think(f)) : Input.get(f.slot);
+  if (f.cpu && i.atk && i.y > -0.5 && !G.theater && Math.random() < 0.38) { i.atk = false; i.kick = true; }   // CPUs mix kicks in
+  for (const k of BTN) { if (i[k]) f.buf[k] = 8; else if (f.buf[k] > 0) f.buf[k]--; }
   const want = k => f.buf[k] > 0, use = k => { f.buf[k] = 0; };
   f.size = lerp(f.size, ev.size || 1, 0.08); if (Math.abs(f.size - (ev.size || 1)) < 0.004) f.size = ev.size || 1;
   for (const k of ['inv', 'flash', 'dcd', 'noLedge']) if (f[k] > 0) f[k]--;
@@ -135,9 +148,16 @@ function stepFighter(f) {
     if (want('atk') && !f.atk) {
       use('atk'); if (Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
       let k = f.ground ? (up && !side ? 'up' : down && !side ? 'down' : side ? 'side' : 'jab') : (up && !side ? (f.rise ? 'rise' : 'up') : down && !side ? 'dair' : side ? 'fair' : 'nair');
+      if (k === 'side' && Math.abs(f.vx) > 5 && f.vx * f.face > 0) k = 'dash';
+      if (k === 'jab') { f.cmb = G.t - (f.jabT || -99) < 26 ? (f.cmb || 0) + 1 : 1; f.jabT = G.t; if (f.cmb > 2) { k = 'combo'; f.cmb = 0; } }
       f.alt = !f.alt; f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: f.alt }; f.dropT = 0;
       if (k === 'rise') { f.rise = 0; f.vy = -TUNE.rise * Math.sqrt(G.st.grav) * Math.sqrt(ev.grav ? 0.7 : 1); f.vx = f.vx * 0.5 + i.x * 5; }
-      if (k === 'side' && f.ground) f.vx = f.face * 5.5;
+      if ((k === 'side' || k === 'combo') && f.ground) f.vx = f.face * 5.5; if (k === 'dash') f.vx = f.face * 9;
+    } else if (want('kick') && !f.atk) {
+      use('kick'); if (Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
+      const k = up && !side ? 'flip' : f.ground ? (down && !side ? 'slide' : side ? 'round' : 'kick') : (down && !side ? 'stomp' : side ? 'fly' : 'spin');
+      f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: false }; f.dropT = 0;
+      if (k === 'slide') f.vx = f.face * 11; if (k === 'round') f.vx = f.face * 3.5; if (k === 'fly') { f.vx = f.face * 9.5; f.vy = Math.min(f.vy, -2); } if (k === 'stomp') { f.vy = 10; f.vx *= 0.4; } if (k === 'flip' && f.ground) { f.vy = -7.5 * Math.sqrt(G.st.grav); f.ground = null; }
     } else if (G.story && down && f.ground && want('dodge') && Story.canRide(f)) {
       use('dodge'); f.ride = !f.ride; f.dcd = 14; Sound.select(); Game.spark(f.x, f.y - 20, '#7fe3ff', 14, 7);
     } else if (want('dodge') && !f.dcd && !f.atk && (f.ground || f.airDodge)) {
@@ -160,7 +180,7 @@ function stepFighter(f) {
     const a = f.atk, d = a.d; a.t++; if (a.t === d.st) Sound.swing(); if (f.stun > 0) f.atk = null;
     else if (a.t > d.st && a.t <= d.st + d.act) {
       const s = f.size, x = f.x + f.face * d.x * s, y = f.y + d.y * s, r = d.r * s;
-      for (const o of Game.foes(f)) if (!a.hit.has(o) && Math.hypot(o.x - x, clamp(y, o.y - 92 * o.size, o.y) - y) < r + 21 * o.size) { a.hit.add(o); const dir = a.k === 'nair' || a.k === 'up' || a.k === 'rise' ? Math.sign(o.x - f.x) || f.face : f.face; if (Game.hit(f, o, d.dmg, d.base, d.gr, d.ang, dir) && a.k === 'dair') f.vy = -8; }
+      for (const o of Game.foes(f)) if (!a.hit.has(o) && Math.hypot(o.x - x, clamp(y, o.y - 92 * o.size, o.y) - y) < r + 21 * o.size) { a.hit.add(o); const dir = a.k === 'nair' || a.k === 'up' || a.k === 'rise' || a.k === 'flip' || a.k === 'spin' ? Math.sign(o.x - f.x) || f.face : f.face; if (Game.hit(f, o, d.dmg, d.base, d.gr, d.ang, dir) && (a.k === 'dair' || a.k === 'stomp')) f.vy = a.k === 'stomp' ? -11 : -8; }
     }
     if (f.atk && a.t >= d.end) f.atk = null;
   }
@@ -169,13 +189,14 @@ function stepFighter(f) {
   if (f.ground) { const p = f.ground; f.x += (p.dx || 0); f.y = p.y; f.vy = 0; if (Math.abs(f.x + f.vx - p.x) > p.w / 2 + 6) { if (f.pow) f.vx = 0; else { f.ground = null; f.coy = 6; } } }
   if (f.coy > 0) f.coy--;
   if (!f.ground && !f.ledge) { if (!f.pow || (!['slam', 'vortex', 'knives', 'feathers'].includes(c.move))) f.vy += g * (f.stun > 0 ? 0.82 : 1); if (!f.stun && !f.pow) f.vy = Math.min(f.vy, (i.y > 0.55 ? TUNE.maxFall * 1.45 : TUNE.maxFall) * Math.sqrt(ev.grav || 1)); if (f.stun > 0) { f.vx *= 0.978; if (f.vy < 0) f.vy *= 0.985; } }
-  const oy = f.y; f.x += f.vx; if (!f.ledge) f.y += f.vy;
+  const oy = f.y, ox = f.x; f.x += f.vx; if (!f.ledge) f.y += f.vy;
   if (f.fall > 0) f.fall--;
   if (!f.ground && !f.ledge && f.vy >= 0) for (const p of G.plats) {
-    if (Math.abs(f.x - p.x) > p.w / 2 + 8 || oy > p.y + 5 || f.y < p.y) continue; if (!p.solid && (f.fall > 0 || f.fallThru)) continue;
+    if (Math.abs(f.x - p.x) > p.w / 2 + 8 || oy > p.y - (p.dy || 0) + 5 || f.y < p.y) continue; if (!p.solid && (f.fall > 0 || f.fallThru)) continue;
     if ((f.launch && f.vy > 6) || (ev.bounce && f.vy > 5 && !f.pow && !(i.y > 0.5))) { f.y = p.y; f.vy *= ev.bounce ? -0.86 : -0.6; f.vx *= 0.85; dust(f); Sound.tick(); f.jumps = 1; f.rise = 1; f.airDodge = 1; break; }
-    f.y = p.y; if (f.vy > 7) dust(f); f.vy = 0; f.ground = p; f.jumps = 1; f.rise = 1; f.airDodge = 1; f.launch = false; if (f.atk && 'nair fair dair rise'.includes(f.atk.k)) f.atk = null; break;
+    f.y = p.y; if (f.vy > 7) dust(f); f.vy = 0; f.ground = p; f.jumps = 1; f.rise = 1; f.airDodge = 1; f.launch = false; if (f.atk && 'nair fair dair rise spin fly stomp'.includes(f.atk.k)) f.atk = null; break;
   }
+  if (G.multi) { if (!f.ledge) Maps.walls(f, ox); Maps.ledge(f, i.x); Maps.touch(f); if (Maps.out(f)) knockOut(f); return; }
   // sides and underside of the main floor
   if (!f.ground && f.y > m.y + 6 && f.y - 80 * f.size < m.y + 120 && Math.abs(f.x - m.x) < m.w / 2 + 14) {
     if (Math.abs(f.x - m.x) > m.w / 2 - 60) { const s = Math.sign(f.x - m.x); f.x = m.x + s * (m.w / 2 + 14); f.vx = f.launch ? -f.vx * 0.5 : 0; }
@@ -193,9 +214,9 @@ function knockOut(f) {
   if (G.theater) { Object.assign(f, { x: f.home, y: -200, vx: 0, vy: 0, stun: 0, launch: false, ground: null }); return; }
   if (f.dead || G.over) { f.y = Math.min(f.y, 520); if (G.over) { f.vx = f.vy = 0; } return; }
   f.stocks--; f.dead = 75; f.pow = null; f.strs = null; f.atk = null; f.meter = Math.min(100, f.meter * 0.6 + 20); f.beam = 0; fx.aim = null; f.stun = 0; f.launch = false; f.ledge = 0; f.dodge = 0;
-  const m = G.plats[0], by = f.last && G.t - f.lastT < 420 ? f.last : null; if (by) by.kos++;
-  const x = clamp(f.x, m.x - m.w / 2 - 430, m.x + m.w / 2 + 430), y = clamp(f.y, -760, 420);
-  fx.push({ k: 'ko', x, y, a: Math.atan2(-160 - y, m.x - x), c: f.c.color, t: 0, life: 46 }); Game.spark(x, y, f.c.color, 40, 18); Game.shake(26); Sound.ko(); Game.pop(clamp(x, -500, 500), clamp(y, -520, 200) - 30, f.stocks ? 'SMASHED!' : 'OUT!', '#ff5a4d', true); if (!f.cpu) Input.rumble(f.slot, 350, 1);
+  const m = G.multi ? { x: cam.x, y: cam.y, w: W / cam.z - 860 } : G.plats[0], by = f.last && G.t - f.lastT < 420 ? f.last : null; if (by) by.kos++;
+  const x = clamp(f.x, m.x - m.w / 2 - 430, m.x + m.w / 2 + 430), y = G.multi ? clamp(f.y, cam.y - H / cam.z / 2 + 40, cam.y + H / cam.z / 2 - 60) : clamp(f.y, -760, 420);
+  fx.push({ k: 'ko', x, y, a: Math.atan2(-160 - y, m.x - x), c: f.c.color, t: 0, life: 46 }); Game.spark(x, y, f.c.color, 40, 18); Game.shake(26); Sound.ko(); Game.pop(clamp(x, m.x - 500, m.x + 500), G.multi ? clamp(y, m.y - 280, m.y + 220) : clamp(y, -520, 200) - 30, f.stocks ? 'SMASHED!' : 'OUT!', '#ff5a4d', true); if (!f.cpu) Input.rumble(f.slot, 350, 1);
   if (G.f.filter(o => o.stocks > 0).length <= 1) G.over = 1;
 }
 function finish() {

@@ -48,6 +48,7 @@ const Story = {
     for (const [x, y, n] of L.gems) for (let i = 0; i < n; i++) if (x > x0 - 200) S.items.push({ k: 'gem', x: x + i * 36, y, v: 5, t: i * 7 });
     L.pages.forEach(([x, y], i) => { if (!S.pages.includes(i) && x > x0 - 700) S.items.push({ k: 'page', x, y, i, t: 0 }); });
     for (const [k, x] of L.strays) if (x > x0 + 300 || (!from && x > 300)) Story.spawn(k, x, true);
+    G.f.forEach((f, i) => { if (i) f.pet = Pets.make(f); });   // everyone's baby pet comes along
     if (SAVE.pet) Story.givePet(); else if (from) Story.egg(x0 + 60);
     cam.x = x0; cam.y = -170; show(null); Sound.song(4);
     if (!from) { Story.say('inkwell', 'This is my home, the Notebook. The doodles have come alive!'); Story.say(G.f[0].c.id === 'inkwell' ? 'truce' : G.f[0].c.id, 'Then we smash our way through. Stick together!'); }

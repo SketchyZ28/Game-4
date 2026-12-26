@@ -13,25 +13,26 @@ const STAGES = [
 
 const bgCache = {};
 function paintBg(st) {   // painted once: [sky, far layer]
-  if (bgCache[st.id]) return bgCache[st.id];
+  const key = st.th || st.id; if (bgCache[key]) return bgCache[key]; if (st.th) st = { ...st, id: st.th };
   const keep = ctx, mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ctx = c.getContext('2d'); return c; };
   const sky = mk(1280, 720), g = ctx.createLinearGradient(0, 0, 0, 720);
   st.sky.forEach((c, i) => g.addColorStop([0, 0.42, 0.75, 1][i], c)); ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
-  if (st.id !== 'scrapyard') for (let i = 0; i < (st.id === 'moon' ? 420 : 90); i++) { ctx.globalAlpha = 0.25 + seeded(i) * 0.75; ctx.fillStyle = i % 9 ? '#fff' : '#ffd9a8'; const r = seeded(i + 900) * 1.5 + 0.4; ctx.beginPath(); ctx.arc(seeded(i + 40) * 1280, seeded(i + 400) * (st.id === 'moon' ? 640 : 280), r, 0, 7); ctx.fill(); }
+  if (st.id === 'space' || st.id === 'moon' || st.id === 'rooftop') for (let i = 0; i < (st.id === 'rooftop' ? 90 : 420); i++) { ctx.globalAlpha = 0.25 + seeded(i) * 0.75; ctx.fillStyle = i % 9 ? '#fff' : '#ffd9a8'; const r = seeded(i + 900) * 1.5 + 0.4; ctx.beginPath(); ctx.arc(seeded(i + 40) * 1280, seeded(i + 400) * (st.id === 'rooftop' ? 280 : 640), r, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
   if (st.id === 'moon') {
     for (let i = 0; i < 90; i++) { const u = seeded(i + 5), x = u * 1400 - 60, y = 470 - u * 420 + (seeded(i + 77) - 0.5) * 110, r = 40 + seeded(i + 31) * 80, m = ctx.createRadialGradient(x, y, 0, x, y, r); m.addColorStop(0, ['rgba(160,150,230,.10)', 'rgba(240,200,170,.09)', 'rgba(220,100,160,.06)'][i % 3]); m.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = m; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
     const e = ctx.createRadialGradient(930, 150, 8, 960, 190, 105); e.addColorStop(0, '#bfe9ff'); e.addColorStop(0.5, '#2f7fd6'); e.addColorStop(1, '#0a1c4a'); ctx.fillStyle = e; ctx.beginPath(); ctx.arc(960, 190, 92, 0, 7); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(95,180,110,.75)'; [[920, 150, 34, 22], [980, 215, 40, 26], [1015, 140, 20, 30]].forEach(q => { ctx.beginPath(); ctx.ellipse(...q, 0.5, 0, 7); ctx.fill(); });
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 7; ctx.lineCap = 'round'; [[890, 185, 960], [940, 120, 1000], [930, 245, 1010]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, b - 14, c, b + 4); ctx.stroke(); }); ctx.restore();
-  } else {
+  } else if (st.id !== 'space') {
     const sx = st.id === 'rooftop' ? 640 : 300, sy = st.id === 'rooftop' ? 455 : 330, s = ctx.createRadialGradient(sx, sy, 20, sx, sy, 380);
     s.addColorStop(0, 'rgba(255,245,200,.95)'); s.addColorStop(0.3, 'rgba(255,215,130,.4)'); s.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = s; ctx.fillRect(0, 0, 1280, 720);
     ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, 84, 0, 7); ctx.fill();
     for (let i = 0; i < 16; i++) { ctx.fillStyle = `rgba(255,${200 - i * 3},${170 - i * 3},.13)`; const x = seeded(i + 60) * 1280, y = 90 + seeded(i + 61) * 300, w = 90 + seeded(i + 62) * 200; ctx.beginPath(); ctx.ellipse(x, y, w, 9 + seeded(i) * 12, 0, 0, 7); ctx.fill(); }
   }
   const far = mk(2000, 620);
-  if (st.id === 'rooftop') for (let L = 0; L < 2; L++) for (let i = 0; i < 34; i++) {
+  if (['ruins', 'site', 'space'].includes(st.id)) Maps.paint(st.id);
+  else if (st.id === 'rooftop') for (let L = 0; L < 2; L++) for (let i = 0; i < 34; i++) {
     const x = i * 62 - 20 + seeded(i + L * 50) * 22, h = (L ? 130 : 220) + seeded(i * 3 + L * 9) * (L ? 170 : 260), w = 50 + seeded(i + 8 + L) * 36, y = 620 - h;
     ctx.fillStyle = L ? '#3a1a45' : '#7a3565'; ctx.fillRect(x, y, w, h); if (i % 4 === 0) ctx.fillRect(x + w / 2 - 2, y - 40, 4, 40);
     ctx.fillStyle = L ? '#ffcf70' : '#ff9d6a'; for (let a = 8; a < w - 8; a += 11) for (let b = 12; b < h - 8; b += 16) if (seeded(a * 7 + b * 3 + i * 11 + L) > 0.62) ctx.fillRect(x + a, y + b, 5, 8);
@@ -42,7 +43,7 @@ function paintBg(st) {   // painted once: [sky, far layer]
     for (let L = 0; L < 2; L++) for (let i = 0; i < 22; i++) { ctx.fillStyle = L ? '#3b2a22' : '#5f5a45'; const x = i * 100 + seeded(i + L) * 50 - 40, w = 90 + seeded(i + 3 + L) * 90, h = (L ? 80 : 150) + seeded(i * 2 + L) * 160; ctx.beginPath(); ctx.moveTo(x - 30, 620); ctx.lineTo(x + 8, 620 - h); ctx.lineTo(x + w * 0.4, 620 - h - 26); ctx.lineTo(x + w, 620 - h * 0.7); ctx.lineTo(x + w + 40, 620); ctx.fill(); }
     [[420, 1], [1500, -1]].forEach(([x, d]) => { ctx.strokeStyle = '#2b1f1a'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(x, 620); ctx.lineTo(x, 90); ctx.lineTo(x + d * 330, 60); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + d * 280, 65); ctx.lineTo(x + d * 280, 270); ctx.stroke(); ctx.fillStyle = '#2b1f1a'; ctx.beginPath(); ctx.arc(x + d * 280, 290, 34, Math.PI, 0); ctx.fill(); });
   }
-  ctx = keep; return bgCache[st.id] = [sky, far];
+  ctx = keep; return bgCache[key] = [sky, far];
 }
 function drawBg(st, cam, vw, vh) {
   const [sky, far] = paintBg(st), k = Math.max(vw / 1280, vh / 720);

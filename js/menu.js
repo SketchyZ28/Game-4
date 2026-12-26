@@ -11,21 +11,21 @@ const Menu = {
     if (n === 0) return 0; if (G.mode !== 'menu' && !G.demo) return -1;
     const s = slots.find(q => q.slot > 0 && q.cpu && (q.slot < 4 || !$('map').hidden)); if (!s) return -1; s.cpu = false; s.off = false; Sound.select(); drawMenu(); Story.crewCards(); return s.slot;
   },
-  open() { demo(); show('menu'); Sound.song(7); drawMenu(); },
+  open() { if (Editor.testing) { Editor.back(); return; } demo(); show('menu'); Sound.song(7); drawMenu(); },
   results(w) {
     $('rname').textContent = w.c.name; $('res').style.setProperty('--c', w.c.color); $('res').style.setProperty('--b', w.c.bg[0]); Menu.w = { ...w, x: 0, y: 0, vx: 0, vy: 0, face: 1, size: 1, win: true, ground: true, pow: null, atk: null, stun: 0, dodge: 0, inv: 0, flash: 0, ledge: 0, crouch: false, meter: 100 };
     $('rows').innerHTML = [...G.f].sort((a, b) => b.stocks - a.stocks || b.kos - a.kos).map(f => `<tr><th style="color:${f.c.color}">${f.cpu ? 'CPU' : 'P' + (f.slot + 1)} ${f.c.name}</th><td>${f.kos}</td><td>${Math.round(f.dealt)}</td><td>${f.powers}</td></tr>`).join('');
-    show('res'); Sound.song(7); Sound.full(); padSel = 0;
+    $('toMenu').textContent = Editor.testing ? 'Back to the editor' : 'Change fighters'; show('res'); Sound.song(7); Sound.full(); padSel = 0;
   }
 };
-function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
+function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
 function demo() { const ids = FIGHTERS.map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }
-  let st = opts.stage; if (st < 0) { do st = Math.floor(Math.random() * STAGES.length); while (st === lastStage); lastStage = st; }
-  startMatch(on, STAGES[st], opts); show(null); if (document.activeElement) document.activeElement.blur();
+  let st = opts.stage; if (typeof st === 'string' ? !MyMaps.get(st) : !STAGES[st]) st = -1; if (st === -1) { do st = Math.floor(Math.random() * STAGES.length); while (st === lastStage); lastStage = st; }
+  startMatch(on, stageOf(st), opts); show(null); if (document.activeElement) document.activeElement.blur();
 }
-function onPause() { if (Net.guest) { Net.me.b[4]++; return; } if (G.theater) { Menu.open(); return; } if (G.demo) return; if (G.mode === 'fight') { G.mode = 'pause'; show('pause'); padSel = 0; } else if (G.mode === 'pause') { G.mode = 'fight'; show(null); } }
+function onPause() { if (G.mode === 'edit') return; if (Net.guest) { Net.me.b[5]++; return; } if (G.theater) { Menu.open(); return; } if (G.demo) return; if (G.mode === 'fight') { G.mode = 'pause'; $('quit').textContent = Editor.testing ? 'Back to the editor' : 'Quit to menu'; show('pause'); padSel = 0; } else if (G.mode === 'pause') { G.mode = 'fight'; show(null); } }
 
 // ---- fighter tiles ----
 const tiles = $('tiles');
@@ -39,10 +39,10 @@ function drawMenu() {
   [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], who = slots.filter((s, i) => !s.off && i < 4 && s.id === c.id); b.classList.toggle('me', slots[0].id === c.id); b.lastChild.innerHTML = who.map(s => `<b style="background:${s.cpu ? '#cfc4d2' : ['#ffe14d', '#ff6b5e', '#5ed0ff', '#7ee06a'][s.slot]}">${s.cpu ? 'CPU' : 'P' + (s.slot + 1)}</b>`).join(''); });
   const c = byId(slots[0].id); $('tip').innerHTML = `<b style="color:${c.color}">${c.l1} ${c.l2}</b> ${c.tip}`;
   document.querySelectorAll('#slots button').forEach((b, i) => { const s = slots[i]; b.textContent = s.off ? 'Empty' : s.cpu ? 'CPU' : 'Player ' + (i + 1); b.dataset.s = s.off ? 'off' : s.cpu ? 'cpu' : 'on'; });
-  $('oStage').textContent = opts.stage < 0 ? 'Random' : STAGES[opts.stage].name.toLowerCase().replace(/\b\w/g, q => q.toUpperCase()); $('oStocks').textContent = opts.stocks; $('oLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('oRandom').textContent = opts.random ? 'On' : 'Off'; $('oPets').textContent = opts.pets ? 'On' : 'Off'; $('oStyle').textContent = STYLES[opts.style].name;
+  $('oStage').textContent = !stageOf(opts.stage) ? 'Random' : stageOf(opts.stage).name.toLowerCase().replace(/\b\w/g, q => q.toUpperCase()); $('oStocks').textContent = opts.stocks; $('oLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('oRandom').textContent = opts.random ? 'On' : 'Off'; $('oPets').textContent = opts.pets ? 'On' : 'Off'; $('oStyle').textContent = STYLES[opts.style].name;
 }
 document.querySelectorAll('#slots button').forEach((b, i) => b.onclick = () => { const s = slots[i]; if (i === 0) return; if (s.cpu && !s.off) s.off = true; else if (s.off) { s.off = false; s.cpu = true; s.id = pick(FIGHTERS).id; } Sound.select(); drawMenu(); });
-const cyc = { bStage: () => { opts.stage = opts.stage + 2 > STAGES.length ? -1 : opts.stage + 1; }, bStocks: () => { opts.stocks = opts.stocks % 5 + 1; }, bLevel: () => { opts.level = (opts.level + 1) % 3; }, bRandom: () => { opts.random = !opts.random; }, bPets: () => { opts.pets = !opts.pets; }, bStyle: () => { opts.style = (opts.style + 1) % STYLES.length; } };
+const cyc = { bStocks: () => { opts.stocks = opts.stocks % 5 + 1; }, bLevel: () => { opts.level = (opts.level + 1) % 3; }, bRandom: () => { opts.random = !opts.random; }, bPets: () => { opts.pets = !opts.pets; }, bStyle: () => { opts.style = (opts.style + 1) % STYLES.length; } };
 for (const k in cyc) $(k).onclick = () => { cyc[k](); Sound.select(); drawMenu(); };
 $('go').onclick = fight; $('again').onclick = fight; $('toMenu').onclick = () => Menu.open(); $('quit').onclick = () => { if (!G.story) return Menu.open(); SAVE.gems += S.got; S.got = 0; keep(); Story.map(); }; $('resume').onclick = onPause; $('pbtn').onclick = onPause;
 $('mute').onclick = () => { $('mute').textContent = Sound.toggle() ? 'Sound: off' : 'Sound: on'; };
@@ -67,7 +67,7 @@ function padMenus(frame) {
     if (p.hit('start')) { if (!$('menu').hidden) { fight(); return; } if (!$('map').hidden) { Story.start(); return; } if (!$('end').hidden) { $('endGo').click(); return; } if (G.mode === 'over') { fight(); return; } onPause(); return; }
     if (!$('menu').hidden) { const s = slots[p.slot], i = FIGHTERS.findIndex(f => f.id === s.id); let n = i; if (p.hit('r')) n++; if (p.hit('l')) n--; const cols = getComputedStyle(tiles).gridTemplateColumns.split(' ').length; if (p.hit('d')) n += cols; if (p.hit('u')) n -= cols; if (n !== i) { s.id = FIGHTERS[(n + FIGHTERS.length) % FIGHTERS.length].id; Sound.select(); drawMenu(); } if (p.hit('a') && p.slot === 0) { fight(); return; } if (p.hit('b') && p.slot > 0) { /* stay in: put the controller down */ } }
     else if (!$('map').hidden) { if (p.hit('r')) swap(slots[p.slot], 1); if (p.hit('l')) swap(slots[p.slot], -1); if (p.hit('a') && p.slot === 0) { Story.start(); return; } if (p.hit('b') && p.slot === 0) { Menu.open(); return; } }
-    else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : null; if (!box) continue; const b = [...box.querySelectorAll('button')]; if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
+    else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : !$('stages').hidden ? $('stages') : null; if (!box) continue; const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent); if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
   }
 }
 

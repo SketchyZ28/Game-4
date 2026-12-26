@@ -24,6 +24,19 @@ Typed up from the handwritten design pages (Dec 24, 2026). This is the plan the 
 
 Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style is being decided: `js/scenes.js`.
 
+## Moves
+- [x] Hit and Kick buttons, each with different attacks standing, sideways, up, down and in the air
+- [x] Three quick hits end in a big shove; hitting while running is a dash attack
+
+## Battle maps and the map maker
+- [x] Map maker (`js/editor.js`): ground, platforms, movers, springs, spikes, scenery, start spots; seven themes; share with a code or link
+- [x] Maps can scroll by themselves. Fall behind the left edge and you are out
+- [x] Ancient Ruins, Girder Dash (construction site), Meteor Drift (asteroids), Notebook Dash
+
+## Next lands for story mode (ideas from the family)
+- [ ] Second land: ancient ruins
+- [ ] A space land: hop across debris and chunks of meteor, collecting the important pieces of tech you need to get back to safe ground
+
 ## The Land (names are suggestions; the kids can change them)
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
 2. Ember Peak (Cinderfist)
@@ -38,6 +51,7 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 - [x] A baby is only as powerful as its level. Leveling it up makes it stronger and older
 - [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
 - [x] Speed makes your special move come back faster
+- [x] The whole crew's baby pets come along in story mode
 - [~] 7 starter pets (1 made: Blot the ink pup), one for each of the 7 characters. You get them through story mode
 - [ ] After you collect all 7 starters, the pet gacha opens
 - [ ] Pets can wear armor. Armor boosts different stats

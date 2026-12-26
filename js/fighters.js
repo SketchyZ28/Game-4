@@ -45,6 +45,15 @@ function drawFighter(f, t) {
     else if (a.k === 'down') { drop = 13; lean = -0.45; h1 = -1.05; k1 = 2.1; h2 = lerp(-0.4, -1.5, out); k2 = lerp(1.6, 0, out); sB = 0.9; }
     else if (a.k === 'nair') { spin = k * 0.62; h1 = -1; k1 = 1.6; h2 = -0.6; k2 = 1.4; sF = -1.6; sB = 1.6; }
     else if (a.k === 'fair') { h2 = lerp(0.7, -1.62, out); k2 = lerp(1.6, 0, out); h1 = 0.4; k1 = 1.2; lean = -0.3 * out; }
+    else if (a.k === 'combo') { sF = lerp(0.9, -1.6, out); sB = lerp(0.7, -1.5, out); eF = lerp(-1.7, 0, out); eB = lerp(-1.7, 0, out); lean = lerp(-0.25 * wind, 0.4, out); h1 = -0.5 * out; k1 = 0.4; h2 = 0.6 * out; }
+    else if (a.k === 'dash') { lean = 0.65; sF = -0.9; eF = -1.7; sB = 0.9; eB = -0.7; h1 = -0.8; k1 = 0.8; h2 = 0.9; k2 = 0.3; }
+    else if (a.k === 'kick') { h2 = lerp(0.6, -1.3, out); k2 = lerp(1.7, 0, out); h1 = 0.05; k1 = 0.15; lean = -0.18 * out; sB = 0.7; }
+    else if (a.k === 'round') { h2 = lerp(1 + wind * 0.3, -1.8, out); k2 = lerp(1.4, 0, out); h1 = 0.12; k1 = 0.15; lean = lerp(0.3 * wind, -0.5, out); sF = 0.7; eF = -0.5; sB = 1.3; }
+    else if (a.k === 'flip') { spin = -Math.min(1, k / 22) * 6.283; h1 = -1.1; k1 = 0.5; h2 = -1.55; k2 = 0; sF = -2.2; sB = 2; }
+    else if (a.k === 'slide') { drop = 22; lean = -0.75; h2 = -1.5; k2 = 0; h1 = -1; k1 = 2; sB = 1.5; eB = -0.2; sF = -0.6; }
+    else if (a.k === 'spin') { const q = Math.sin(k * 0.85); h2 = -1.5 * q; h1 = 1.5 * q; k1 = k2 = 0.05; sF = 1.4 * q; sB = -1.4 * q; }
+    else if (a.k === 'fly') { h2 = lerp(0.3, -1.42, out); k2 = lerp(1.6, 0, out); h1 = -0.5; k1 = 2; lean = -0.35 * out; sF = -0.8; sB = 1.7; eB = -0.2; }
+    else if (a.k === 'stomp') { h1 = lerp(-1.5, 0.08, out); k1 = lerp(2.1, 0, out); h2 = lerp(-1.5, -0.08, out); k2 = lerp(2.1, 0, out); sF = -2.2; sB = 2.2; eF = eB = -0.7; }
     else if (a.k === 'dair') { h1 = lerp(-1.5, 0.05, out); k1 = lerp(2, 0, out); h2 = lerp(-1.5, -0.05, out); k2 = lerp(2, 0, out); sF = -2.6; sB = 2.6; }
   }
   if (stun) { lean = -0.5; sF = -1.9 + Math.sin(t * 0.8) * 0.4; sB = 1.7 + Math.cos(t * 0.8) * 0.4; eF = eB = -0.2; h1 = -0.9; h2 = 0.2; k1 = 0.5; k2 = 0.9; if (f.launch) spin = -t * 0.42 * (Math.sign(f.vx) * f.face || 1) * -1; }
