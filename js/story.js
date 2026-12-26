@@ -1,14 +1,16 @@
 // =========================================================
 // STORY.JS - story mode: travel across the land with a crew of five.
 // Land 1 is The Notebook: lined paper, pencil trees, and doodles that came to life.
-// To make another land, copy the NOTEBOOK level below and change the numbers.
+// Land 2, The Lost Ruins, is in ruins.js. Copy that file to make another land.
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
-  { name: 'The Notebook', home: 'inkwell', x: 90, y: 250 }, { name: 'Ember Peak', home: 'cinderfist', x: 215, y: 130 }, { name: 'Pickpocket Alley', home: 'thief', x: 350, y: 235 }, { name: 'Goldgate Castle', home: 'gilded', x: 475, y: 110 },
+  { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', x: 350, y: 235 }, { name: 'Goldgate Castle', home: 'gilded', x: 475, y: 110 },
   { name: 'Clockwork Theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
-  end: 7000,
+  id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
+  intro: [['inkwell', 'This is my home, the Notebook. The doodles have come alive!'], [['truce', 'gilded'], 'Then we smash our way through. Stick together!']], bossSay: ['inkwell', 'The Scribble King! When he crashes, he gets dizzy. Hit him then!'],
+  won: 'The Notebook is safe. The road to The Lost Ruins is open!', lost: 'The doodles got you this time. You keep every gem you found.',
   ground: [[-400, 1560, 0], [1720, 2760, 0], [2930, 3360, -70], [3530, 4760, 0], [5230, 7100, 0]],   // [left, right, height]
   plats: [[620, -130, 190], [860, -240, 170], [1330, -140, 170], [2000, -140, 200], [2260, -255, 180], [2560, -140, 160], [3145, -215, 170], [3800, -140, 190], [4060, -260, 200], [4400, -150, 180], [5560, -150, 200], [6250, -170, 190], [6700, -170, 190]],
   lift: [[4995, -40, 170, 130, 0.016]],                                                                // [x, height, width, travel, speed]
@@ -23,14 +25,18 @@ const NOTEBOOK = {
   strays: [['scribble', 480], ['scribble', 1900], ['plane', 3100], ['scribble', 3700], ['scribble', 5450], ['plane', 5650]]
 };
 const FOES = {
-  scribble: { name: 'Scribble', hp: 16, size: 0.56, weight: 0.8, xp: 6, gems: 2, color: '#2a2f45' }, plane: { name: 'Paper Plane', hp: 9, size: 0.5, weight: 0.8, xp: 6, gems: 2, color: '#5aa0e8' },
-  eraser: { name: 'Eraser', hp: 58, size: 1.25, weight: 1.9, xp: 16, gems: 5, color: '#ff8fb0' }, king: { name: 'The Scribble King', hp: 460, size: 2.7, weight: 99, xp: 60, gems: 40, color: '#e0342b' }
+  scribble: { name: 'Scribble', hp: 16, size: 0.56, weight: 0.8, xp: 6, gems: 2, color: '#2a2f45' }, plane: { name: 'Paper Plane', hp: 9, size: 0.5, weight: 0.8, xp: 6, gems: 2, color: '#5aa0e8', fly: true },
+  eraser: { name: 'Eraser', hp: 58, size: 1.25, weight: 1.9, xp: 16, gems: 5, color: '#ff8fb0', heart: true }, king: { name: 'The Scribble King', hp: 460, size: 2.7, weight: 99, xp: 60, gems: 40, color: '#e0342b', boss: true }
 };
+const LEVELS = { notebook: NOTEBOOK }, MOBS = {};   // MOBS: how the other lands' monsters think and look
+const PETS = {};
 const RIDE_LEVEL = 5, xpNeed = lv => 18 + lv * 12;
 
 // ---- saved on this device ----
-const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0 };
+const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0, pets: [], lands: {}, land: 0 };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('urs-save') || '{}')); } catch (e) {}
+if (SAVE.pet) { const i = SAVE.pets.findIndex(p => p.id === SAVE.pet.id); if (i < 0) SAVE.pets.push(SAVE.pet); else SAVE.pets[i] = SAVE.pet; }
+const record = id => id === 'notebook' ? SAVE : SAVE.lands[id] || (SAVE.lands[id] = { cleared: 0, pages: [], best: 0 });   // what you have done in each land
 const keep = () => { try { localStorage.setItem('urs-save', JSON.stringify(SAVE)); } catch (e) {} };
 
 let S = null;   // the level being played
@@ -39,34 +45,37 @@ const Story = {
   // ---------------- starting ----------------
   start(from = 0) {
     Story.won = null;
-    const L = NOTEBOOK, old = from ? S : null;
+    const L = LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] || NOTEBOOK, old = from ? S : null;
     startMatch([{ slot: 0, id: 'buddy', cpu: true }, { slot: 1, id: 'buddy', cpu: true }], STAGES[0], { ...opts, stocks: 3, random: false, pets: false });
-    G.count = 0; G.story = true; G.plats = Story.plats(L);
+    G.count = 0; G.story = true; G.plats = Story.plats(L); G.bits = Story.bits(L);
     S = { L, en: [], items: [], wave: -1, done: from, lock: null, lives: 5, t: old ? old.t : 0, got: old ? old.got : 0, pages: old ? old.pages : [], tip: null, tips: [], go: 0, clear: 0, boss: null, seen: old ? old.seen : {} };
-    const x0 = from ? L.waves[from - 1].x : 60;
+    if (L.begin) L.begin(); const x0 = from ? L.waves[from - 1].x : 60;
     G.f = Story.crew().map((s, i) => { const f = makeFighter(s.slot, s.id, s.cpu, 0); f.x = x0 - i * 46; f.face = 1; f.y = -60; f.ground = null; f.hp = 100; f.safe = x0; f.inv = 60; return f; });
     for (const [x, y, n] of L.gems) for (let i = 0; i < n; i++) if (x > x0 - 200) S.items.push({ k: 'gem', x: x + i * 36, y, v: 5, t: i * 7 });
     L.pages.forEach(([x, y], i) => { if (!S.pages.includes(i) && x > x0 - 700) S.items.push({ k: 'page', x, y, i, t: 0 }); });
     for (const [k, x] of L.strays) if (x > x0 + 300 || (!from && x > 300)) Story.spawn(k, x, true);
     G.f.forEach((f, i) => { if (i) f.pet = Pets.make(f); });   // everyone's baby pet comes along
-    if (SAVE.pet) Story.givePet(); else if (from) Story.egg(x0 + 60);
-    cam.x = x0; cam.y = -170; show(null); Sound.song(4);
-    if (!from) { Story.say('inkwell', 'This is my home, the Notebook. The doodles have come alive!'); Story.say(G.f[0].c.id === 'inkwell' ? 'truce' : G.f[0].c.id, 'Then we smash our way through. Stick together!'); }
+    if (SAVE.pet) Story.givePet(); if (from && !Story.owns(L.pet)) Story.egg(x0 + 60);
+    cam.x = x0; cam.y = -170; show(null); Sound.song(L.song);
+    if (!from) { const me = G.f[0].c.id, [[a, one], [bs, two]] = L.intro; Story.say(a, one); Story.say(me === a ? bs[0] : me, two); }
     if (document.activeElement) document.activeElement.blur();
   },
-  plats: L => [...L.ground.map(([a, b, y]) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
+  bits: L => (L.bits || []).map(([k, x, y, w]) => ({ k, x, y, w: w || 0, t: 0 })),
+  owns: id => SAVE.pets.some(p => p.id === id),
+  plats: L => [...L.ground.map(([a, b, y], i) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0, d: 900, sd: i + 1 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...(L.crumble || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, cr: true, ct: 0 })), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
   crew() { const n = opts.friends; return slots.filter((s, i) => i === 0 || !s.cpu || slots.slice(1, i + 1).filter(q => q.cpu).length <= n - slots.slice(1).filter(q => !q.cpu).length); },
   humans: () => G.f.filter(f => !f.cpu), leader() { const h = Story.humans(); return h.find(f => !(f.dead > 0)) || h[0]; },
   floorAt(x) { let b = null, d = 1e9; for (const p of G.plats) if (p.solid) { const q = Math.max(0, Math.abs(x - p.x) - p.w / 2); if (q < d) { d = q; b = p; } } return b; },
-  say(id, s) { S.tips.push({ id, s, t: 0 }); },
+  say(id, s, now) { if (now) S.tips = []; S.tips.push({ id, s, t: 0 }); },
   spawn(k, x, quiet) {
-    const F = FOES[k], g = Story.floorAt(x), o = { en: true, kind: k, team: 'foe', x, y: k === 'plane' ? g.y - 210 : g.y - (quiet ? 1 : 260), vx: 0, vy: 0, face: -1, c: { id: k, color: F.color, pow: 1, weight: F.weight, boom: 'SCRAWL!!' }, size: F.size, hp: F.hp * (k === 'king' ? 1.28 + G.f.length * 0.06 : 0.95 + G.f.length * 0.08) * [1, 1.15, 1.35][G.level], pct: 0, meter: 0, dealt: 0, stocks: 1, dead: 0, inv: quiet ? 0 : 16, stun: 0, flash: 0, cpu: true, ground: null, t: rand(0, 60), cd: 0, st: 'idle', n: 0, slot: 9, seed: Math.random() * 99, buf: {} };
-    if (k === 'king') { S.boss = o; o.st = 'enter'; } S.en.push(o); if (!quiet) for (let i = 0; i < 6; i++) fx.push({ k: 'smoke', x: x + rand(-25, 25), y: o.y - rand(0, 50), r: rand(10, 20), t: 0, life: 24 }); return o;
+    const F = FOES[k], g = Story.floorAt(x), o = { en: true, kind: k, team: 'foe', x, y: F.fly ? g.y - 210 : g.y - (quiet ? 1 : 260), vx: 0, vy: 0, face: -1, c: { id: k, color: F.color, pow: 1, weight: F.weight, boom: S.L.boom }, size: F.size, hp: F.hp * (F.boss ? 1.28 + G.f.length * 0.06 : 0.95 + G.f.length * 0.08) * [1, 1.15, 1.35][G.level], pct: 0, meter: 0, dealt: 0, stocks: 1, dead: 0, inv: quiet ? 0 : 16, stun: 0, flash: 0, cpu: true, ground: null, t: rand(0, 60), cd: 0, st: 'idle', n: 0, slot: 9, seed: Math.random() * 99, buf: {} };
+    if (F.boss) { S.boss = o; o.st = 'enter'; } S.en.push(o); if (!quiet) for (let i = 0; i < 6; i++) fx.push({ k: 'smoke', x: x + rand(-25, 25), y: o.y - rand(0, 50), r: rand(10, 20), t: 0, life: 24 }); return o;
   },
   egg(x) { S.items.push({ k: 'egg', x, y: Story.floorAt(x).y - 330, vy: 0, t: 0 }); },
-  givePet() { const f = G.f[0]; f.pet = Pets.make(f); f.pet.kind = 'blot'; f.pet.level = SAVE.pet.lv; },
+  givePet() { const f = G.f[0], mk = p => { const q = Pets.make(f); q.kind = p.id; q.level = p.lv; return q; }; f.pet = mk(SAVE.pet); const o = SAVE.pets.find(p => p !== SAVE.pet); f.pal = o ? mk(o) : null; },   // the pet you picked, and another one trailing behind
   xp(n) {
     const p = SAVE.pet, f = G.f[0]; if (!p || !f.pet) return; p.xp += n;
+    for (const q of SAVE.pets) if (q !== p) { q.xp += n * 0.5; while (q.xp >= xpNeed(q.lv)) { q.xp -= xpNeed(q.lv); q.lv++; if (f.pal && f.pal.kind === q.id) f.pal.level = q.lv; } }   // the others learn by watching
     while (p.xp >= xpNeed(p.lv)) { p.xp -= xpNeed(p.lv); p.lv++; f.pet.level = p.lv; Game.pop(f.pet.x, f.pet.y - 40, p.name.toUpperCase() + ' LEVEL ' + p.lv + '!', '#7fe3ff', true); Sound.full(); Game.spark(f.pet.x, f.pet.y, '#7fe3ff', 24, 9); if (p.lv === RIDE_LEVEL) Story.say(f.c.id, p.name + ' is big enough to ride! Hold down and press dodge.'); }
     keep();
   },
@@ -75,17 +84,17 @@ const Story = {
   // ---------------- called by the fight engine ----------------
   onHit(by, o, dmg) {
     if (o.en) { if (by.cpu && !by.en) o.pct -= dmg * 0.38; if (o.st === 'dizzy') o.pct += dmg * 0.5; if (o.pct >= o.hp) Story.kill(o, by); return; }
-    if (G.level === 0) o.pct -= dmg * 0.35; else if (G.level === 2) o.pct += dmg * 0.3; if (o.pct >= o.hp) Story.down(o);
+    if (G.level === 0) o.pct -= dmg * 0.35; else if (G.level === 2) o.pct += dmg * 0.3; if (o.ride && o.pet && o.pet.kind === 'pebble') o.pct -= dmg * 0.3; if (o.pct >= o.hp) Story.down(o);
   },
   kill(o, by) {
     if (o.stocks <= 0) return; const F = FOES[o.kind], y = o.y - 46 * o.size; o.stocks = 0; if (by && by.kos !== undefined) by.kos++;
-    Game.blast(o.x, y, 46 + 50 * o.size, o.kind === 'king' ? '#ffe14d' : F.color); fx.push({ k: 'shred', x: o.x, y, c: F.color, r: 40 * o.size, t: 0, life: 40 });
-    for (let i = 0; i < F.gems; i++) S.items.push({ k: 'gem', x: o.x, y: y, vx: rand(-4, 4) * (o.kind === 'king' ? 2.4 : 1), vy: rand(-11, -5), v: 5, t: 0, drop: true }); if (o.kind === 'eraser') S.items.push({ k: 'heart', x: o.x, y, vx: 0, vy: -8, t: 0, drop: true });
-    Story.xp(F.xp); if (o.kind === 'king') { S.clear = 1; Game.shake(30); Sound.ko(); S.en.forEach(e => { if (e !== o && e.stocks > 0) Story.kill(e, null); }); shots = []; Game.pop(o.x, y - 120, 'SCRIBBLED OUT!!', '#ffe14d', true); }
+    Game.blast(o.x, y, 46 + 50 * o.size, F.boss ? '#ffe14d' : F.color); fx.push({ k: 'shred', x: o.x, y, c: F.color, r: 40 * o.size, t: 0, life: 40 });
+    for (let i = 0; i < F.gems; i++) S.items.push({ k: 'gem', x: o.x, y: y, vx: rand(-4, 4) * (F.boss ? 2.4 : 1), vy: rand(-11, -5), v: 5, t: 0, drop: true }); if (F.heart) S.items.push({ k: 'heart', x: o.x, y, vx: 0, vy: -8, t: 0, drop: true });
+    Story.xp(F.xp); if (F.boss) { S.clear = 1; Game.shake(30); Sound.ko(); S.en.forEach(e => { if (e !== o && e.stocks > 0) Story.kill(e, null); }); shots = []; Game.pop(o.x, y - 120, S.L.winPop, '#ffe14d', true); }
   },
   down(f) {   // out of health
     if (f.dead > 0 || S.clear) { if (S.clear) f.pct = Math.min(f.pct, 99); return; } Object.assign(f, { dead: f.cpu ? 260 : 110, pow: null, strs: null, atk: null, beam: 0, stun: 0, launch: false, ledge: 0, dodge: 0, ride: false }); fx.aim = null;
-    Game.blast(f.x, f.y - 50, 90, f.c.color); Sound.ko(); Game.pop(f.x, f.y - 90, 'ERASED!', '#ff5a4d', true); if (!f.cpu) { S.lives--; Input.rumble(f.slot, 350, 1); }
+    Game.blast(f.x, f.y - 50, 90, f.c.color); Sound.ko(); Game.pop(f.x, f.y - 90, S.L.outPop, '#ff5a4d', true); if (!f.cpu) { S.lives--; Input.rumble(f.slot, 350, 1); }
   },
   fell(f) {   // into the gap between the pages
     if (S.clear) { f.pct = 0; } else { f.pct += f.cpu ? 0 : 14; if (f.pct >= f.hp) { Story.down(f); return; } } const b = f.cpu ? Story.leader() : null;
@@ -105,15 +114,15 @@ const Story = {
       if (f.cpu && (Math.abs(f.x - lead.x) > 820 || (S.lock && (f.x < a || f.x > b)))) { f.pct = Math.max(0, f.pct - 1); const k = f.pct; Story.fell(f); f.pct = k; } }
     // waves
     const next = L.waves[S.done];
-    if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(6); Story.say('inkwell', 'The Scribble King! When he crashes, he gets dizzy. Hit him then!'); } }
-    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n) { if (S.lock.egg && !SAVE.pet) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
-    if (S.go > 0) S.go--;
+    if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(L.bossSong); Story.say(...L.bossSay, true); } }
+    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
+    if (S.go > 0) S.go--; for (const b of G.bits) if (b.t > 0) b.t--; if (G.bits.length) for (const f of G.f) if (!(f.dead > 0)) Maps.touch(f); if (L.step) L.step(live, lead);
     for (const e of S.en) if (e.stocks > 0) Story.foe(e); S.en = S.en.filter(e => e.stocks > 0);
     // things to pick up
     S.items = S.items.filter(i => {
       i.t++; if (i.drop || i.k === 'egg') { if (!i.rest) { i.vy += 0.5; i.x += i.vx || 0; i.y += i.vy; const g = Story.floorAt(i.x); if (Math.abs(i.x - g.x) < g.w / 2 && i.y > g.y - 18 && i.y < g.y + 60) { i.y = g.y - 18; i.vy *= -0.45; i.vx = (i.vx || 0) * 0.7; if (Math.abs(i.vy) < 1.6) i.rest = true; } if (i.y > 480) return false; } }
-      if (i.k === 'egg') { if (i.hatch) { if (++i.hatch > 80) { SAVE.pet = { id: 'blot', name: 'Blot', lv: 1, xp: 0 }; keep(); Story.givePet(); G.f[0].pet.x = i.x; G.f[0].pet.y = i.y; Game.blast(i.x, i.y - 20, 80, '#7fe3ff'); Game.pop(i.x, i.y - 80, 'IT HATCHED!', '#7fe3ff', true); Sound.full(); Story.say(G.f[0].c.id, 'A baby ink pup! Its name is Blot. Every win makes it stronger.'); return false; } } else if (live.some(f => Math.abs(f.x - i.x) < 60 && Math.abs(f.y - i.y) < 90) && i.t > 30) i.hatch = 1; return true; }
-      for (const f of live) { const dx = f.x - i.x, dy = f.y - 45 - i.y, d = Math.hypot(dx, dy); if (i.t > 24 && d < 150 && i.k === 'gem') { i.x += dx * 0.13; i.y += dy * 0.13; } if (d < 48 && i.t > 12) { if (i.k === 'gem') { S.got += i.v; Sound.tick(); } else if (i.k === 'heart') { f.pct = Math.max(0, f.pct - 35); Game.pop(f.x, f.y - 120, '+35', '#ff7a9a'); Sound.full(); } else { S.pages.push(i.i); S.got += 50; Game.pop(i.x, i.y - 30, 'LOST PAGE ' + S.pages.length + ' OF 3', '#fff', true); Sound.full(); } return false; } }
+      if (i.k === 'egg') { if (i.hatch) { if (++i.hatch > 80) { const P = PETS[L.pet], n = { id: L.pet, name: P.name, lv: 1, xp: 0 }; SAVE.pets.push(n); const first = !SAVE.pet; if (first) SAVE.pet = n; keep(); Story.givePet(); const q = first ? G.f[0].pet : G.f[0].pal; if (q) { q.x = i.x; q.y = i.y; } Game.blast(i.x, i.y - 20, 80, P.egg[1]); Game.pop(i.x, i.y - 80, 'IT HATCHED!', '#7fe3ff', true); Sound.full(); Story.say(G.f[0].c.id, P.say); if (!first) Story.say(G.f[0].c.id, 'Pick which pet you ride on the map screen.'); return false; } } else if (live.some(f => Math.abs(f.x - i.x) < 60 && Math.abs(f.y - i.y) < 90) && i.t > 30) i.hatch = 1; return true; }
+      for (const f of live) { const dx = f.x - i.x, dy = f.y - 45 - i.y, d = Math.hypot(dx, dy); if (i.t > 24 && d < 150 && i.k === 'gem') { i.x += dx * 0.13; i.y += dy * 0.13; } if (d < 48 && i.t > 12) { if (i.k === 'gem') { S.got += i.v; Sound.tick(); } else if (i.k === 'heart') { f.pct = Math.max(0, f.pct - 35); Game.pop(f.x, f.y - 120, '+35', '#ff7a9a'); Sound.full(); } else { S.pages.push(i.i); S.got += 50; Game.pop(i.x, i.y - 30, L.foundPop + ' ' + S.pages.length + ' OF 3', '#fff', true); Sound.full(); } return false; } }
       return !(i.drop && i.t > 1500);
     });
     if (S.tips.length && ++S.tips[0].t > 230) S.tips.shift();
@@ -122,19 +131,20 @@ const Story = {
   foe(e) {
     const F = FOES[e.kind], o = Game.nearest(e), g0 = e.ground; e.t++; if (e.inv > 0) e.inv--; if (e.flash > 0) e.flash--; if (e.cd > 0) e.cd--; if (e.pct >= e.hp) { Story.kill(e, null); return; }
     const dx = o ? o.x - e.x : 0, dir = Math.sign(dx) || 1, touch = (r, d, b) => { if (o && !e.cd && Math.hypot(dx, o.y - 46 - (e.y - 46 * e.size)) < r) { if (Game.hit(e, o, d, b, 0.03, 45, dir)) e.cd = 45; } };
-    if (e.kind !== 'king' && e.stun > 0) { e.stun--; e.vx *= 0.97; if (e.kind === 'plane') { e.vy *= 0.93; e.vx *= 0.95; } }
-    else if (!o || Math.abs(dx) > (S.lock ? 3000 : 760)) { e.vx *= 0.8; if (e.kind === 'plane') e.vy = Math.sin(e.t * 0.05); }
+    if (!F.boss && e.stun > 0) { e.stun--; e.vx *= 0.97; if (F.fly) { e.vy *= 0.93; e.vx *= 0.95; } }
+    else if (!o || Math.abs(dx) > (S.lock ? 3000 : 760)) { e.vx *= 0.8; if (F.fly) e.vy = Math.sin(e.t * 0.05); }
+    else if (MOBS[e.kind]) MOBS[e.kind].step(e, o, dx, dir, touch);
     else if (e.kind === 'scribble') { e.face = dir; if (e.ground) { e.vx *= 0.7; if (e.t % 66 < 1 || (e.t % 66 > 50 && Math.abs(dx) < 120 && Math.random() < 0.05)) { e.t = 1; e.vy = -9.5; e.vx = dir * rand(3, 5); e.ground = null; } } touch(46, 6, 5); }
     else if (e.kind === 'plane') { e.face = Math.sign(e.vx) || dir; if (e.st === 'dive') { if (++e.n > 46) { e.st = 'idle'; e.t = 0; } touch(44, 7, 5.5); } else { e.vx = lerp(e.vx, clamp(dx + Math.sin(e.t * 0.03 + e.seed) * 260, -200, 200) * 0.022, 0.05); e.vy = lerp(e.vy, clamp(o.y - 230 - e.y, -90, 90) * 0.04 + Math.sin(e.t * 0.09), 0.1); if (e.t > 130 && Math.abs(dx) < 330 && Math.random() < 0.03) { e.st = 'dive'; e.n = 0; const a = Math.atan2(o.y - 40 - e.y, dx); e.vx = Math.cos(a) * 8.6; e.vy = Math.sin(a) * 8.6; Sound.swing(); } } }
     else if (e.kind === 'eraser') { if (e.st === 'wind') { e.vx = 0; if (++e.n === 34) { Game.area(e, e.x + e.face * 62, e.y - 26, 74, 13, 7, 0.05, 55, e.face); Game.shake(9); Sound.boom(); fx.push({ k: 'boom', x: e.x + e.face * 62, y: e.y - 12, r: 64, c: '#ffc4d6', t: 0, life: 18 }); } if (e.n > 78) { e.st = 'idle'; e.cd = 30; } } else { e.face = dir; e.vx = lerp(e.vx, dir * 1.7, 0.1); if (Math.abs(dx) < 105 && !e.cd && e.ground) { e.st = 'wind'; e.n = 0; } } }
     else Story.king(e, o, dx, dir);
     // move
-    if (e.kind === 'plane') { e.x += e.vx; e.y += e.vy; e.y = Math.min(e.y, Story.floorAt(e.x).y - 8); return; }
+    if (F.fly) { e.x += e.vx; e.y += e.vy; e.y = Math.min(e.y, Story.floorAt(e.x).y - 8); return; }
     if (e.ground) { const p = e.ground; e.x += p.dx || 0; e.y = p.y; e.vy = 0; if (!p.solid && o && o.y > e.y + 60) { e.ground = null; e.y += 6; e.fall = 14; } else if (p.solid && Math.abs(e.x + e.vx - p.x) > p.w / 2 - 14 && !(e.stun > 0)) e.vx = 0; if (Math.abs(e.x - p.x) > p.w / 2) e.ground = null; } else e.vy = Math.min(16, e.vy + 0.6);
-    if (e.fall > 0) e.fall--; if (e.y < -620 && e.kind !== 'king') e.vy = Math.max(e.vy, 2);
+    if (e.fall > 0) e.fall--; if (e.y < -620 && !F.boss) e.vy = Math.max(e.vy, 2);
     const oy = e.y; e.x += e.vx; e.y += e.vy; if (S.lock) e.x = clamp(e.x, S.lock.l + 30, S.lock.r - 30);
-    if (!e.ground && e.vy >= 0) for (const p of G.plats) if ((p.solid || (e.kind !== 'king' && !(e.fall > 0))) && Math.abs(e.x - p.x) < p.w / 2 && oy <= p.y + 5 && e.y >= p.y) { e.y = p.y; e.vy = 0; e.ground = p; e.launch = false; break; }
-    if (e.y > 500) { if (e.kind === 'king') { e.x = 6300; e.y = -300; } else Story.kill(e, null); }
+    if (!e.ground && e.vy >= 0) for (const p of G.plats) if ((p.solid || (!F.boss && !(e.fall > 0))) && Math.abs(e.x - p.x) < p.w / 2 && oy <= p.y + 5 && e.y >= p.y) { e.y = p.y; e.vy = 0; e.ground = p; e.launch = false; break; }
+    if (e.y > 500) { if (F.boss) { e.x = (S.lock.l + S.lock.r) / 2; e.y = -300; } else Story.kill(e, null); }
   },
   king(e, o, dx, dir) {   // the boss: leap, charge, spit out little scribbles. Gets angry at half health
     const mad = e.pct > e.hp * 0.5; e.n++; e.stun = 0; e.mad = mad; const go = s => { e.st = s; e.n = 0; };
@@ -152,7 +162,7 @@ const Story = {
     const o = { x: 0, y: 0, jump: false, atk: false, dodge: false, pow: false }, l = Story.leader(), R = Math.random(), a = f.ai; a.t--; if (!l || f.stun) return o;
     let e = Game.nearest(f); if (e && (Math.abs(e.x - f.x) > (S.lock ? 2000 : 430) || Math.abs(e.x - l.x) > (S.lock ? 2000 : 640) || (e.inv > 0 && e.kind !== 'king'))) e = null;
     const gx = e ? e.x : l.x - l.face * (54 + (f.slot % 5) * 40), gy = e ? e.y : l.y, dx = gx - f.x, dy = gy - f.y, ad = Math.abs(dx), rch = e ? 56 + 34 * (e.size - 0.5) : 26; if (ad > rch) o.x = Math.sign(dx) * (e || ad > 130 ? 1 : 0.55);
-    const has = x => G.plats.some(p => Math.abs(x - p.x) < p.w / 2 && p.y > f.y - 30), ahead = has(f.x + Math.sign(o.x) * 74);
+    const has = x => !G.bits.some(b => b.k === 'k' && Math.abs(b.x - x) < b.w / 2 + 24) && G.plats.some(p => Math.abs(x - p.x) < p.w / 2 && p.y > f.y - 30), ahead = has(f.x + Math.sign(o.x) * 74);
     if (f.ground && o.x && !ahead) { if (Math.abs(l.x - f.x) > 90 && Math.sign(l.x - f.x) === Math.sign(o.x) && has(l.x)) o.jump = true; else o.x = 0; }
     if (!f.ground && !has(f.x)) { const m = Story.floorAt(l.x); o.x = Math.sign(clamp(l.x, m.x - m.w / 2 + 60, m.x + m.w / 2 - 60) - f.x); if (f.vy > 2) { if (f.jumps) o.jump = true; else if (f.rise && f.y > 0) { o.atk = true; o.y = -1; } } return o; }
     if (dy < -90 && ad < 230 && R < 0.06 && f.vy > -2) o.jump = true; if (dy > 80 && f.ground && !f.ground.solid) { o.y = 1; o.x = 0; }
@@ -168,6 +178,7 @@ const Story = {
     const a = S.lock ? S.lock.l : -330, b = S.lock ? S.lock.r : S.L.end; x = b - a < vw * 2 ? (a + b) / 2 : clamp(x, a + vw, b - vw); cam.z = lerp(cam.z, z, 0.2); cam.x = lerp(cam.x, x, 0.07); cam.y = lerp(cam.y, clamp(y * 0.7, -190, 0) - vh / z * 0.27, 0.07);
   },
   bg(vh) {   // a sheet of lined paper with pencil drawings on it
+    if (G.story && S && S.L.bg) return S.L.bg(vh);
     ctx.fillStyle = '#fdf9ec'; ctx.fillRect(0, 0, W, H); const u = Math.min(W / 960, vh / 590), px = cam.x * u, py = -cam.y * u * 0.25; ctx.strokeStyle = '#a9cdea'; ctx.lineWidth = Math.max(1, 1.6 * u); ctx.beginPath(); for (let y = (py % (38 * u)) + 20 * u; y < H; y += 38 * u) { ctx.moveTo(0, y); ctx.lineTo(W, y); } ctx.stroke();
     const mx = 120 * u - px * 0.12; ctx.strokeStyle = '#ef8d8d'; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H); ctx.stroke(); const b = boil(G.t);
     ctx.save(); ctx.translate(W * 0.8 - px * 0.03, 96 * u); ctx.scale(u, u); pencil('#f0b429', 5); scrib(0, 0, 34, 34, 3 + b, 26); for (let i = 0; i < 10; i++) { const a = i * 0.628 + b * 0.04; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 48, Math.sin(a) * 48); ctx.lineTo(Math.cos(a) * (66 + i % 2 * 12), Math.sin(a) * (66 + i % 2 * 12)); ctx.stroke(); } ctx.restore();
@@ -177,21 +188,21 @@ const Story = {
     loop(0.42, 90, 7, i => { const y = base + 70, h = 130 + seeded(i + 5) * 70; if (i % 3 === 2) { pencil('#c98a4a', 4); ctx.strokeRect(-46, y - 80, 92, 80); ctx.beginPath(); ctx.moveTo(-60, y - 78); ctx.lineTo(0, y - 132); ctx.lineTo(60, y - 78); ctx.moveTo(-12, y); ctx.lineTo(-12, y - 38); ctx.lineTo(14, y - 38); ctx.lineTo(14, y); ctx.stroke(); ctx.strokeRect(20, y - 64, 18, 18); } else { pencil('#8a6a4a', 5); ctx.beginPath(); ctx.moveTo(-7, y); ctx.lineTo(-5, y - h); ctx.moveTo(8, y); ctx.lineTo(5, y - h); ctx.stroke(); pencil('#5fae6b', 4); scrib(0, y - h - 26, 52, 44, i * 7 + b, 30); } });
   },
   world(t) {
-    const L = S.L; for (const [a, b, y] of L.ground) if (Math.abs((a + b) / 2 - cam.x) < (b - a) / 2 + W / cam.z / 2 + 60) {   // a stack of paper with crayon grass
+    const L = S.L; if (L.world) L.world(t); else { for (const [a, b, y] of L.ground) if (Math.abs((a + b) / 2 - cam.x) < (b - a) / 2 + W / cam.z / 2 + 60) {   // a stack of paper with crayon grass
       ctx.fillStyle = '#fffdf5'; ctx.fillRect(a, y, b - a, 1100); const l = cam.x - W / cam.z / 2 - 40, r = cam.x + W / cam.z / 2 + 40, x0 = Math.max(a, l), x1 = Math.min(b, r); ctx.strokeStyle = '#d9cfb4'; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 1; i < 26; i++) { ctx.moveTo(x0, y + 26 + i * 15); ctx.lineTo(x1, y + 26 + i * 15 + (seeded(i) - 0.5) * 4); } ctx.stroke(); ctx.strokeStyle = '#5b5145'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a, y + 1100); ctx.lineTo(a, y); ctx.lineTo(b, y); ctx.lineTo(b, y + 1100); ctx.stroke();
       ctx.fillStyle = '#79c96a'; ctx.fillRect(a, y - 3, b - a, 17); pencil('#3f9142', 4); ctx.beginPath(); for (let x = Math.floor(x0 / 13) * 13; x < x1; x += 13) if (x > a + 4 && x < b - 12) { ctx.moveTo(x, y + 13 + seeded(x) * 6); ctx.lineTo(x + 8, y - 8 - seeded(x + 3) * 8); } ctx.stroke(); ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a, y - 1); ctx.lineTo(b, y - 1); ctx.stroke(); }
     for (const p of G.plats) if (!p.solid) { const x = p.x - p.w / 2; ctx.fillStyle = p.mx ? '#ffd23a' : '#f7a64a'; ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 4; rr(x + 20, p.y, p.w - 46, 20, 3); ctx.fill(); ctx.stroke(); shape([[x + p.w - 27, p.y], [x + p.w, p.y + 10], [x + p.w - 27, p.y + 20]], '#f3dcb8', 4, '#2d2a26'); shape([[x + p.w - 9, p.y + 7], [x + p.w, p.y + 10], [x + p.w - 9, p.y + 13]], '#2d2a26', 0); rr(x, p.y, 22, 20, 5); ctx.fillStyle = '#ff8fb0'; ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x + 24, p.y + 4, p.w - 54, 4); }   // platforms are pencils
-    if (S.done >= 3 && !S.lock && !S.clear) { pencil('#e0342b', 6); ctx.save(); ctx.translate(5850, -210); text('KEEP OUT', 0, 0, 30, '#e0342b', '#fffdf5', 6); ctx.restore(); }
+    if (S.done >= 3 && !S.lock && !S.clear) { pencil('#e0342b', 6); ctx.save(); ctx.translate(5850, -210); text('KEEP OUT', 0, 0, 30, '#e0342b', '#fffdf5', 6); ctx.restore(); } }
     for (const i of S.items) { const y = i.y + (i.drop ? 0 : Math.sin((t + i.t) * 0.06) * 4); if (Math.abs(i.x - cam.x) > W / cam.z) continue; ctx.save(); ctx.translate(i.x, y);
       if (i.k === 'gem') { ctx.scale(Math.max(0.3, Math.abs(Math.cos((t + i.x) * 0.05))), 1); shape([[-10, -4], [-5, -11], [5, -11], [10, -4], [0, 12]], '#3ec6ff', 2.6, '#15456b'); shape([[-5, -4], [0, -10], [5, -4], [0, 9]], '#b8ecff', 0); }
       else if (i.k === 'heart') { ctx.scale(1.5, 1.5); heartAt(0, 0, 13, '#2d2a26'); heartAt(0, -0.6, 10.5, '#ff5c7d'); }
-      else if (i.k === 'page') { ctx.rotate(Math.sin(t * 0.04) * 0.14); ctx.fillStyle = 'rgba(255,225,77,.45)'; ctx.beginPath(); ctx.arc(0, 0, 40 + Math.sin(t * 0.1) * 4, 0, 7); ctx.fill(); shape([[-17, -22], [11, -22], [18, -14], [18, 22], [-17, 22]], '#fff', 3, '#2d2a26'); pencil('#5aa0e8', 2); ctx.beginPath(); for (let q = -10; q < 18; q += 7) { ctx.moveTo(-11, q); ctx.lineTo(12, q); } ctx.stroke(); }
-      else { const h = i.hatch || 0, s = 1 + h * 0.004; ctx.rotate(h ? Math.sin(t * 0.9) * (0.05 + h * 0.003) : 0); ctx.scale(s, s); ctx.beginPath(); ctx.ellipse(0, -14, 25, 32, 0, 0, 7); ctx.fillStyle = '#e8f6ff'; ctx.fill(); ctx.strokeStyle = '#1b2440'; ctx.lineWidth = 4; ctx.stroke(); for (const [a, b, r] of [[-9, -26, 6], [9, -10, 7], [-7, 2, 4]]) dot(a, b, r, '#3d4f8f'); if (h > 20) stroke([[-20, -16], [-10, -10], [-2, -19], [7, -9], [20, -17]], '#1b2440', 3); } ctx.restore(); }
+      else if (i.k === 'page') { ctx.rotate(Math.sin(t * 0.04) * 0.14); ctx.fillStyle = 'rgba(255,225,77,.45)'; ctx.beginPath(); ctx.arc(0, 0, 40 + Math.sin(t * 0.1) * 4, 0, 7); ctx.fill(); if (L.page) L.page(t); else { shape([[-17, -22], [11, -22], [18, -14], [18, 22], [-17, 22]], '#fff', 3, '#2d2a26'); pencil('#5aa0e8', 2); ctx.beginPath(); for (let q = -10; q < 18; q += 7) { ctx.moveTo(-11, q); ctx.lineTo(12, q); } ctx.stroke(); } }
+      else { const h = i.hatch || 0, s = 1 + h * 0.004; ctx.rotate(h ? Math.sin(t * 0.9) * (0.05 + h * 0.003) : 0); ctx.scale(s, s); ctx.beginPath(); ctx.ellipse(0, -14, 25, 32, 0, 0, 7); ctx.fillStyle = PETS[L.pet].egg[0]; ctx.fill(); ctx.strokeStyle = '#1b2440'; ctx.lineWidth = 4; ctx.stroke(); for (const [a, b, r] of [[-9, -26, 6], [9, -10, 7], [-7, 2, 4]]) dot(a, b, r, PETS[L.pet].egg[1]); if (h > 20) stroke([[-20, -16], [-10, -10], [-2, -19], [7, -9], [20, -17]], '#1b2440', 3); } ctx.restore(); }
     for (const e of S.en) if (e.stocks > 0 && Math.abs(e.x - cam.x) < W / cam.z) Story.art(e, t);
   },
   art(e, t) {
-    const s = e.size, b = boil(t + e.seed * 9), fl = e.flash > (e.kind === 'king' ? 3 : 0); if (e.kind !== 'plane') { const g = Story.floorAt(e.x); ctx.fillStyle = 'rgba(40,40,70,.22)'; ctx.beginPath(); ctx.ellipse(e.x, g.y + 4, 44 * s, 7 * s, 0, 0, 7); ctx.fill(); }
-    ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.face, 1); const ink = fl ? '#fff' : '#2a2f45';
+    const s = e.size, b = boil(t + e.seed * 9), fl = e.flash > (FOES[e.kind].boss ? 3 : 0); if (!FOES[e.kind].fly) { const g = Story.floorAt(e.x); ctx.fillStyle = 'rgba(40,40,70,.22)'; ctx.beginPath(); ctx.ellipse(e.x, g.y + 4, 44 * s, 7 * s, 0, 0, 7); ctx.fill(); }
+    ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.face, 1); const ink = fl ? '#fff' : '#2a2f45'; if (MOBS[e.kind]) { MOBS[e.kind].draw(e, t, fl); ctx.restore(); return; }
     if (e.kind === 'scribble') { const sq = e.ground ? 1 + Math.sin(e.t * 0.2) * 0.05 : 1.12; ctx.translate(0, -25); ctx.scale(2 - sq, sq); if (e.stun) ctx.rotate(t * 0.3); dot(0, 0, 22, fl ? '#fff' : 'rgba(253,249,236,.9)'); pencil(ink, 3.4); scrib(0, 0, 25, 23, e.seed + b, 34); for (const x of [2, 15]) { dot(x, -4, 7.5, '#fff', 2.4); dot(x + 2, -3, 3, '#15131a'); } stroke([[-4, -14], [8, -10]], '#15131a', 3); stroke([[21, -14], [12, -10]], '#15131a', 3); stroke([[-9, 21], [-12, 27]], ink, 4); stroke([[9, 21], [12, 27]], ink, 4); }
     else if (e.kind === 'plane') { ctx.translate(0, -23); ctx.rotate(e.stun ? t * 0.4 : clamp(e.vy * 0.07, -0.7, 0.9)); const c = fl ? '#fff' : '#fffef8'; shape([[34, 2], [-28, -20], [-16, 1]], c, 3, '#2d2a26'); shape([[34, 2], [-16, 1], [-22, 17]], fl ? '#fff' : '#d6e6f5', 3, '#2d2a26'); stroke([[-22, -14], [18, 0]], '#5aa0e8', 1.6); dot(8, -4, 4.6, '#fff', 2); dot(9.6, -4, 2, e.st === 'dive' ? '#e0342b' : '#15131a'); stroke([[2, -11], [12, -7]], '#15131a', 2.6); }
     else if (e.kind === 'eraser') { const w = e.st === 'wind' ? (e.n < 34 ? -e.n / 34 : Math.max(0, 1 - (e.n - 34) / 24) * 1.4) : 0, wk = Math.sin(e.t * 0.12) * (e.ground && !e.st.startsWith('w') ? 1 : 0); stroke([[-14, -20], [-16 + wk * 8, -2]], '#2d2a26', 9); stroke([[14, -20], [16 - wk * 8, -2]], '#2d2a26', 9); ctx.save(); ctx.translate(0, -20); ctx.rotate(w * 0.34 + wk * 0.04); rr(-34, -92, 68, 92, 14); ctx.fillStyle = fl ? '#fff' : '#ff8fb0'; ctx.fill(); ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = fl ? '#fff' : '#4a7fd0'; ctx.fillRect(-31.5, -36, 63, 33); ctx.beginPath(); ctx.moveTo(-34, -36); ctx.lineTo(34, -36); ctx.stroke(); text('RUB', 0, -12, 18, '#fff', '#2d2a26', 4); for (const x of [0, 20]) { dot(x, -66, 8, '#fff', 2.6); dot(x + 2, -65, 3.4, '#15131a'); } stroke([[-10, -80], [6, -73]], '#2d2a26', 4); stroke([[31, -80], [16, -73]], '#2d2a26', 4); stroke([[2, -47], [10, -51, 20, -47]], '#2d2a26', 3.4); ctx.restore(); const a = -0.9 - w * 1.5; for (const [q, r] of [[-30, a - 0.2], [28, a]]) { ctx.save(); ctx.translate(q, -84); ctx.rotate(w > 0 ? r + 2.6 : r + 0.6); stroke([[0, 0], [0, 40]], '#2d2a26', 11); stroke([[0, 0], [0, 40]], fl ? '#fff' : '#ffb3c9', 6); dot(0, 46, 14, fl ? '#fff' : '#ff8fb0', 4); ctx.restore(); } }
@@ -209,29 +220,34 @@ const Story = {
       rr(61, 10, 80, 15, 7); ctx.fillStyle = '#0d0710'; ctx.fill(); if (hp > 0.03) { rr(62.5, 11.5, Math.max(10, 77 * hp), 12, 6); ctx.fillStyle = hp > 0.5 ? '#6fe06a' : hp > 0.25 ? '#ffd23a' : '#ff4a3d'; ctx.fill(); } const full = f.meter >= 100; rr(61, 32, 80, 15, 7); ctx.fillStyle = '#0d0710'; ctx.fill(); if (f.meter > 4) { rr(62.5, 33.5, Math.max(10, 77 * f.meter / 100), 12, 6); ctx.fillStyle = full && Math.floor(t / 7) % 2 ? '#fff' : f.c.color; ctx.fill(); } if (full) text('POWER', 101, 44, 11, '#1a0f1e', '', 0); ctx.restore(); });
     const y = 16 + SAFE.t + 58 * k, pt = Net.guest ? Net.pet : SAVE.pet, pet = pt && G.f[0].pet; ctx.save(); ctx.translate(8 + SAFE.l, y); rr(0, 0, pet ? 262 : 132, 30, 10); ctx.fillStyle = 'rgba(26,15,30,.86)'; ctx.fill(); heartAt(17, 16, 9, '#ff5c7d'); text(Math.max(0, S.lives), 36, 22, 16, '#fff', '', 0); ctx.save(); ctx.translate(66, 15); shape([[-8, -3], [-4, -9], [4, -9], [8, -3], [0, 9]], '#3ec6ff', 1.6, '#fff'); ctx.restore(); text(S.got, 80, 22, 16, '#b8ecff', '', 0, 'left');
     if (pet) { const p = pt; text('Lv ' + p.lv, 158, 21, 13, '#7fe3ff', '', 0); rr(184, 10, 70, 11, 5); ctx.fillStyle = '#0d0710'; ctx.fill(); rr(185, 11, Math.max(9, 68 * p.xp / xpNeed(p.lv)), 9, 4.5); ctx.fillStyle = '#7fe3ff'; ctx.fill(); } ctx.restore();
-    if (S.boss && S.boss.stocks > 0) { const w = Math.min(W * 0.6, 520), x = (W - w) / 2, by = vh - 40 - (isTouch() ? 0 : 6), top = isTouch() ? y + 40 : by; text('THE SCRIBBLE KING', W / 2, top - 6, Math.min(20, W * 0.045), '#ffe14d', '#1a0f1e', 6); rr(x, top, w, 18, 9); ctx.fillStyle = '#1a0f1e'; ctx.fill(); rr(x + 3, top + 3, Math.max(12, (w - 6) * clamp(1 - S.boss.pct / S.boss.hp, 0, 1)), 12, 6); ctx.fillStyle = S.boss.mad ? '#ff4a3d' : '#ffb52e'; ctx.fill(); }
+    if (S.boss && S.boss.stocks > 0) { const w = Math.min(W * 0.6, 520), x = (W - w) / 2, by = vh - 40 - (isTouch() ? 0 : 6), top = isTouch() ? y + 56 : by; text(S.L.bossName, W / 2, top - 6, Math.min(20, W * 0.045), '#ffe14d', '#1a0f1e', 6); rr(x, top, w, 18, 9); ctx.fillStyle = '#1a0f1e'; ctx.fill(); rr(x + 3, top + 3, Math.max(12, (w - 6) * clamp(1 - S.boss.pct / S.boss.hp, 0, 1)), 12, 6); ctx.fillStyle = S.boss.mad ? '#ff4a3d' : '#ffb52e'; ctx.fill(); }
     if (S.lock) for (const e of S.en) { const sx = W / 2 + (e.x - cam.x) * cam.z; if (e.stocks > 0 && (sx < 0 || sx > W)) { const d = sx < 0 ? -1 : 1; ctx.save(); ctx.translate(sx < 0 ? 26 : W - 26, vh * 0.5); ctx.scale(d, 1); shape([[-14, -16 + Math.sin(t * 0.2) * 2], [16, 0], [-14, 16]], '#ff4a3d', 4); ctx.restore(); } }   // where the last doodles are hiding
     if (S.go > 0 && Math.floor(t / 14) % 2) { ctx.save(); ctx.translate(W - Math.min(110, W * 0.2), vh * 0.42); text('GO!', 0, 0, 44, '#ffe14d', '#1a0f1e', 9); shape([[-30, 14], [12, 14], [12, 4], [42, 24], [12, 44], [12, 34], [-30, 34]], '#ff4a3d', 5); ctx.restore(); }
-    if (S.tips.length) { const q = S.tips[0], c = byId(q.id), a = Math.min(1, q.t / 10, (230 - q.t) / 14), w = Math.min(W - 24, 540), fs = W < 520 ? 14 : 17; ctx.font = `800 ${fs}px "Barlow Semi Condensed", sans-serif`; const ln = []; let cur = ''; for (const wd of q.s.split(' ')) { if (ctx.measureText(cur + wd).width > w - 96) { ln.push(cur); cur = ''; } cur += wd + ' '; } ln.push(cur); const h = Math.max(58, 26 + ln.length * (fs + 5)), ty = isTouch() ? (S.boss ? y + 66 : y + 38) : vh - h - 16 - (S.boss ? 56 : 0); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate((W - w) / 2, ty); rr(0, 0, w, h, 14); ctx.fillStyle = '#fffdf5'; ctx.fill(); ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 4; ctx.stroke(); ctx.save(); rr(3, 3, 64, h - 6, 11); ctx.clip(); ctx.fillStyle = c.bg[1]; ctx.fillRect(0, 0, 70, h); drawFace(c, 34, h / 2 + 6, 1.8, t); ctx.restore(); ctx.fillStyle = '#1a0f1e'; ctx.textAlign = 'left'; ctx.font = `800 ${fs}px "Barlow Semi Condensed", sans-serif`; ln.forEach((s, i) => ctx.fillText(s, 80, (h - ln.length * (fs + 5)) / 2 + fs + i * (fs + 5))); ctx.restore(); }
+    if (S.tips.length) { const q = S.tips[0], c = byId(q.id), a = Math.min(1, q.t / 10, (230 - q.t) / 14), w = Math.min(W - 24, 540), fs = W < 520 ? 14 : 17; ctx.font = `800 ${fs}px "Barlow Semi Condensed", sans-serif`; const ln = []; let cur = ''; for (const wd of q.s.split(' ')) { if (ctx.measureText(cur + wd).width > w - 96) { ln.push(cur); cur = ''; } cur += wd + ' '; } ln.push(cur); const h = Math.max(58, 26 + ln.length * (fs + 5)), ty = isTouch() ? (S.boss ? y + 84 : y + 38) : vh - h - 16 - (S.boss ? 56 : 0); ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.translate((W - w) / 2, ty); rr(0, 0, w, h, 14); ctx.fillStyle = '#fffdf5'; ctx.fill(); ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 4; ctx.stroke(); ctx.save(); rr(3, 3, 64, h - 6, 11); ctx.clip(); ctx.fillStyle = c.bg[1]; ctx.fillRect(0, 0, 70, h); drawFace(c, 34, h / 2 + 6, 1.8, t); ctx.restore(); ctx.fillStyle = '#1a0f1e'; ctx.textAlign = 'left'; ctx.font = `800 ${fs}px "Barlow Semi Condensed", sans-serif`; ln.forEach((s, i) => ctx.fillText(s, 80, (h - ln.length * (fs + 5)) / 2 + fs + i * (fs + 5))); ctx.restore(); }
   },
 
   // ---------------- the map, the crew, the results ----------------
-  map() { demo(); show('map'); Sound.song(7); Story.crewCards(); },
+  map() { demo(); show('map'); Sound.song(7); Story.crewCards(); Story.pick(LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] ? SAVE.land : 0); },
+  pick(i) {   // choose a land on the map
+    const l = LANDS[i]; if (!l.level) { $('mNote').textContent = l.name + ' is still being drawn.'; Sound.tick(); return; }
+    SAVE.land = i; keep(); const L = LEVELS[l.level], R = record(l.level); $('mNote').textContent = l.name + (R.cleared ? ': cleared. Tap it again or press Start to play it once more.' : ': tap it again or press Start.') + ' Tap a friend to swap them.'; $('mFound').textContent = L.found; $('mPages').textContent = R.pages.length + ' of ' + L.pages.length;
+  },
+  turn(d) { let i = SAVE.land; do i = (i + d + LANDS.length) % LANDS.length; while (!LANDS[i].level); Sound.select(); Story.pick(i); },
   crewCards() {
     const on = Story.crew(); [...$('crew').children].forEach((b, i) => { const s = slots[i], here = on.includes(s); b.classList.toggle('out', !here); b.style.setProperty('--c', byId(s.id).color); b.style.setProperty('--b', byId(s.id).bg[0]); b.children[1].textContent = here ? (s.cpu ? 'CPU' : 'Player ' + (i + 1)) : 'Not coming'; b.children[2].textContent = byId(s.id).name; });
-    $('mFriends').textContent = opts.friends; $('mLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('mGems').textContent = SAVE.gems.toLocaleString(); $('mPages').textContent = SAVE.pages.length + ' of 3'; const p = SAVE.pet; $('petBox').hidden = !p; if (p) { if (document.activeElement !== $('petName')) $('petName').value = p.name; $('petLv').textContent = 'Level ' + p.lv + (p.lv >= RIDE_LEVEL ? ', old enough to ride' : ', rides at level ' + RIDE_LEVEL); $('petBar').style.width = 100 * p.xp / xpNeed(p.lv) + '%'; } $('mReset').hidden = !(SAVE.cleared || p); $('mReset').textContent = 'Start over'; Story.sure = false;
+    $('mFriends').textContent = opts.friends; $('mLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('mGems').textContent = SAVE.gems.toLocaleString(); const p = SAVE.pet; $('petBox').hidden = !p; if (p) { if (document.activeElement !== $('petName')) $('petName').value = p.name; $('petLv').textContent = 'Level ' + p.lv + (p.lv >= RIDE_LEVEL ? ', old enough to ride' : ', rides at level ' + RIDE_LEVEL); $('petBar').style.width = 100 * p.xp / xpNeed(p.lv) + '%'; } $('petSwap').hidden = SAVE.pets.length < 2; $('mReset').hidden = !(SAVE.cleared || p); $('mReset').textContent = 'Start over'; Story.sure = false;
   },
   drawMap(t) {
-    const c = $('mcv'); toCanvas(c, () => { ctx.scale(c.width / 970, c.height / 350); ctx.fillStyle = '#f3e3b8'; ctx.fillRect(0, 0, 970, 350); ctx.fillStyle = '#9fd3e0'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - 20, 350 + Math.sin(i * 2) * 10, 110, 46, 0, 0, 7); ctx.fill(); } const zones = ['#fdf9ec', '#e8785a', '#b78a7a', '#f2c84b', '#a77ab8', '#63c9bd', '#9c93e0']; LANDS.forEach((l, i) => { ctx.fillStyle = zones[i]; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283, r = 74 + seeded(q + i * 20) * 22; ctx.lineTo(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.72); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,50,30,.35)'; ctx.lineWidth = 3; ctx.stroke(); });
+    const c = $('mcv'); toCanvas(c, () => { ctx.scale(c.width / 970, c.height / 350); ctx.fillStyle = '#f3e3b8'; ctx.fillRect(0, 0, 970, 350); ctx.fillStyle = '#9fd3e0'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - 20, 350 + Math.sin(i * 2) * 10, 110, 46, 0, 0, 7); ctx.fill(); } const zones = ['#fdf9ec', '#9ec07a', '#e8785a', '#f2c84b', '#a77ab8', '#63c9bd', '#9c93e0']; LANDS.forEach((l, i) => { ctx.fillStyle = zones[i]; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283, r = 74 + seeded(q + i * 20) * 22; ctx.lineTo(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.72); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,50,30,.35)'; ctx.lineWidth = 3; ctx.stroke(); });
       ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 6; ctx.setLineDash([4, 15]); ctx.lineCap = 'round'; ctx.beginPath(); LANDS.forEach((l, i) => i ? ctx.quadraticCurveTo((LANDS[i - 1].x + l.x) / 2, Math.max(LANDS[i - 1].y, l.y) + 10, l.x, l.y) : ctx.moveTo(l.x, l.y)); ctx.stroke(); ctx.setLineDash([]);
-      LANDS.forEach((l, i) => { const open = i === 0, r = open ? 38 + Math.sin(t * 0.08) * 2 : 30; ctx.beginPath(); ctx.arc(l.x, l.y, r, 0, 7); ctx.fillStyle = open ? '#ff4a3d' : '#5a4a44'; ctx.fill(); ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 5; ctx.stroke(); ctx.save(); ctx.beginPath(); ctx.arc(l.x, l.y, r - 4, 0, 7); ctx.clip(); if (!open) ctx.filter = 'brightness(0.25)'; drawFace(byId(l.home), l.x, l.y + 7, open ? 2 : 1.55, t); ctx.restore(); if (i === 0 && SAVE.cleared) { ctx.beginPath(); ctx.arc(l.x + 30, l.y - 28, 14, 0, 7); ctx.fillStyle = '#4fbf5a'; ctx.fill(); ctx.stroke(); stroke([[l.x + 23, l.y - 28], [l.x + 28, l.y - 22], [l.x + 37, l.y - 35]], '#fff', 4); } text(l.name, l.x, l.y + r + 26, 17, open ? '#fff' : '#e9ddc4', '#1a0f1e', 5); }); });
+      LANDS.forEach((l, i) => { const open = !!l.level, on = SAVE.land === i, r = on ? 38 + Math.sin(t * 0.08) * 2 : 30; ctx.beginPath(); ctx.arc(l.x, l.y, r, 0, 7); ctx.fillStyle = open ? '#ff4a3d' : '#5a4a44'; ctx.fill(); ctx.strokeStyle = on ? '#ffe14d' : '#1a0f1e'; ctx.lineWidth = on ? 7 : 5; ctx.stroke(); ctx.save(); ctx.beginPath(); ctx.arc(l.x, l.y, r - 4, 0, 7); ctx.clip(); if (!open) ctx.filter = 'brightness(0.25)'; drawFace(byId(l.home), l.x, l.y + 7, on ? 2 : 1.55, t); ctx.restore(); if (open && record(l.level).cleared) { ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(l.x + 30, l.y - 28, 14, 0, 7); ctx.fillStyle = '#4fbf5a'; ctx.fill(); ctx.stroke(); stroke([[l.x + 23, l.y - 28], [l.x + 28, l.y - 22], [l.x + 37, l.y - 35]], '#fff', 4); } text(l.name, l.x, l.y + r + 26, 17, open ? '#fff' : '#e9ddc4', '#1a0f1e', 5); }); });
     [...$('crew').children].forEach((b, i) => toCanvas(b.firstElementChild, () => { ctx.translate(60, 112); ctx.scale(0.82, 0.82); drawFighter(dummy(byId(slots[i].id), { slot: i }), t); }));
-    if (SAVE.pet) toCanvas($('petCv'), () => { ctx.translate(60, SAVE.pet.lv >= RIDE_LEVEL ? 74 : 62); drawBlot(SAVE.pet.lv, t, false, 1.15); });
+    if (SAVE.pet) toCanvas($('petCv'), () => { ctx.translate(60, SAVE.pet.lv >= RIDE_LEVEL ? 74 : 62); PETS[SAVE.pet.id].draw(SAVE.pet.lv, t, false, 1.15); });
   },
   end(won) {
-    if (won) { SAVE.cleared++; const T = Math.round(S.t / 60); if (!SAVE.best || T < SAVE.best) SAVE.best = T; S.got += 200; } SAVE.gems += S.got; for (const p of S.pages) if (!SAVE.pages.includes(p)) SAVE.pages.push(p); keep(); const T = Math.round(S.t / 60), pet = SAVE.pet;
-    $('endT').textContent = won ? 'Land cleared!' : 'Erased!'; $('endS').textContent = won ? 'The Notebook is safe. The road to Ember Peak is still being drawn.' : 'The doodles got you this time. You keep every gem you found.'; $('endRows').innerHTML = [['Gems', '+' + S.got], ['Lost pages', S.pages.length + ' of 3'], ['Time', Math.floor(T / 60) + ':' + String(T % 60).padStart(2, '0')]].concat(pet ? [['Pet', 'Level ' + pet.lv]] : []).map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
-    if (!won) S.got = 0; $('endGo').textContent = won ? 'Play it again' : S.done ? 'Try again from here' : 'Try again'; Story.won = won; show('end'); if (won) { Sound.full(); Sound.song(7); }
+const L = S.L, R = record(L.id), first = !R.cleared; if (won) { R.cleared++; const T = Math.round(S.t / 60); if (!R.best || T < R.best) R.best = T; S.got += 200; } SAVE.gems += S.got; for (const p of S.pages) if (!R.pages.includes(p)) R.pages.push(p); const nx = LANDS[SAVE.land + 1]; Story.next = won && first && nx && nx.level && !record(nx.level).cleared ? SAVE.land + 1 : -1; keep(); const T = Math.round(S.t / 60), pet = SAVE.pet;
+    $('endT').textContent = won ? 'Land cleared!' : L.outPop.replace(/^(.)(.*)$/, (q, a, b) => a + b.toLowerCase()); $('endS').textContent = won ? L.won : L.lost; $('endRows').innerHTML = [['Gems', '+' + S.got], [L.found, S.pages.length + ' of ' + L.pages.length], ['Time', Math.floor(T / 60) + ':' + String(T % 60).padStart(2, '0')]].concat(pet ? [['Pet', 'Level ' + pet.lv]] : []).map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
+    if (!won) S.got = 0; $('endGo').textContent = Story.next > 0 ? 'Next: ' + LANDS[Story.next].name : won ? 'Play it again' : S.done ? 'Try again from here' : 'Try again'; Story.won = won; show('end'); if (won) { Sound.full(); Sound.song(7); }
   }
 };
 // ---- pencil lines and scribbles ----
@@ -250,16 +266,23 @@ function drawBlot(lv, t, ridden, k = 1) {
   ctx.beginPath(); ctx.ellipse(hx, hy, 15, 13.4, 0, 0, 7); ctx.fillStyle = B; ctx.fill(); ctx.strokeStyle = LN; ctx.lineWidth = 2.6; ctx.stroke(); ctx.beginPath(); ctx.ellipse(hx + 6.4, hy + 4.4, 8, 6, 0, 0, 7); ctx.fillStyle = '#e8f1ff'; ctx.fill(); dot(hx + 12, hy + 1, 2.8, LN); const bl = t % 190 < 7; for (const x of [hx - 1.4, hx + 7.6]) { if (bl) stroke([[x - 3, hy - 3], [x + 3, hy - 3]], LN, 2); else { dot(x, hy - 3.4, 4.1, '#fff', 1.4); dot(x + 1, hy - 3, 2.3, LN); dot(x + 1.8, hy - 4, 0.8, '#fff'); } } stroke([[hx + 3, hy + 7], [hx + 7, hy + 9.4, hx + 11, hy + 6.4]], LN, 1.6);
   if (big) { shape([[-12, -13], [10, -13], [12, -3], [-14, -3]], '#d8433b', 2.2, LN); stroke([[-11, -6], [10, -6]], '#ffd23a', 2); } ctx.restore();
 }
+PETS.blot = { name: 'Blot', draw: drawBlot, egg: ['#e8f6ff', '#3d4f8f'], say: 'A baby ink pup! Its name is Blot. Every win makes it stronger.', ride: 1.4 };
 const drawPet0 = Pets.draw, stepPet0 = Pets.step;
-Pets.draw = (f, t) => { const p = f.pet; if (!p || !p.kind) return drawPet0(f, t); ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.face, 1); if (p.dash) ctx.rotate(Math.sin(t) * 0.2); drawBlot(p.level, t, !!f.ride || p.level >= RIDE_LEVEL && Math.abs(p.vx) > 2, 1); ctx.restore(); };
-Pets.step = f => { if (f.ride) return; stepPet0(f); const p = f.pet; if (p && p.kind) { if (p.cd > 200 - p.level * 14) p.cd = Math.max(60, 200 - p.level * 14); if (p.level >= RIDE_LEVEL && !p.dash) { const g = Story.floorAt(p.x); p.y = Math.min(lerp(p.y, f.y - 32, 0.2), g.y - 30); } } };
+const petArt = (p, f, t) => { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.face, 1); if (p.dash) ctx.rotate(Math.sin(t) * 0.2); const on = p === f.pet && f.ride; (PETS[p.kind] || PETS.blot).draw(p.level, t, !!on || p.level >= RIDE_LEVEL && Math.abs(p.vx) > 2, 1); ctx.restore(); };
+Pets.draw = (f, t) => { if (f.pal) petArt(f.pal, f, t); const p = f.pet; if (!p || !p.kind) return drawPet0(f, t); petArt(p, f, t); };
+const petWalk = (p, f) => { if (p.cd > 200 - p.level * 14) p.cd = Math.max(60, 200 - p.level * 14); if (p.level >= RIDE_LEVEL && !p.dash) { const g = Story.floorAt(p.x); p.y = Math.min(lerp(p.y, f.y - 32, 0.2), g.y - 30); } };
+Pets.step = f => {
+  if (f.pal) { const p = f.pet, x = f.x; f.pet = f.pal; f.x -= f.face * 52; stepPet0(f); f.pet = p; f.x = x; petWalk(f.pal, f); }
+  if (f.ride) return; stepPet0(f); const p = f.pet; if (p && p.kind) petWalk(p, f);
+};
 
 // ---- buttons ----
 $('story').onclick = () => Story.map(); $('mGo').onclick = () => Story.start(); $('mBack').onclick = () => Menu.open();
 $('mFriends').parentElement.onclick = () => { opts.friends = (opts.friends + 4) % 5; Sound.select(); Story.crewCards(); }; $('mLevel').parentElement.onclick = () => { opts.level = (opts.level + 1) % 3; Sound.select(); Story.crewCards(); };
 const swap = (s, d) => { let i = FIGHTERS.findIndex(f => f.id === s.id); do i = (i + d + FIGHTERS.length) % FIGHTERS.length; while (slots.some(q => q !== s && q.id === FIGHTERS[i].id)); s.id = FIGHTERS[i].id; Sound.select(); Story.crewCards(); };
 slots.forEach((s, i) => { const b = document.createElement('button'); b.className = 'mate'; b.innerHTML = '<canvas width="120" height="120"></canvas><small></small><span></span>'; b.onclick = () => swap(s, 1); $('crew').append(b); });
-$('mcv').onclick = e => { const r = $('mcv').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 970, y = (e.clientY - r.top) / r.height * 350, i = LANDS.findIndex(l => Math.hypot(l.x - x, l.y - y) < 60); if (i === 0) Story.start(); else if (i > 0) { $('mNote').textContent = LANDS[i].name + ' is still being drawn. Start with The Notebook.'; Sound.tick(); } };
-$('petName').oninput = () => { if (SAVE.pet) { SAVE.pet.name = $('petName').value.trim().slice(0, 12) || 'Blot'; keep(); } };
-$('mReset').onclick = () => { if (!Story.sure) { Story.sure = true; $('mReset').textContent = 'Tap again to erase your pet, gems and pages'; return; } Object.assign(SAVE, { gems: 0, cleared: 0, pages: [], pet: null, best: 0 }); keep(); Story.crewCards(); };
-$('endGo').onclick = () => Story.start(Story.won ? 0 : S.done); $('endMap').onclick = () => Story.map();
+$('mcv').onclick = e => { const r = $('mcv').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 970, y = (e.clientY - r.top) / r.height * 350, i = LANDS.findIndex(l => Math.hypot(l.x - x, l.y - y) < 60); if (i < 0) return; if (i === SAVE.land && LANDS[i].level) Story.start(); else { if (LANDS[i].level) Sound.select(); Story.pick(i); } };
+$('petName').oninput = () => { if (SAVE.pet) { SAVE.pet.name = $('petName').value.trim().slice(0, 12) || PETS[SAVE.pet.id].name; keep(); } };
+$('mReset').onclick = () => { if (!Story.sure) { Story.sure = true; $('mReset').textContent = 'Tap again to erase your pet, gems and pages'; return; } Object.assign(SAVE, { gems: 0, cleared: 0, pages: [], pet: null, best: 0, pets: [], lands: {}, land: 0 }); keep(); Story.crewCards(); Story.pick(0); };
+$('petSwap').onclick = () => { const i = SAVE.pets.indexOf(SAVE.pet); SAVE.pet = SAVE.pets[(i + 1) % SAVE.pets.length]; keep(); Sound.select(); Story.crewCards(); };
+$('endGo').onclick = () => { if (Story.next > 0) { SAVE.land = Story.next; Story.next = -1; keep(); Story.start(); return; } Story.start(Story.won ? 0 : S.done); }; $('endMap').onclick = () => Story.map();

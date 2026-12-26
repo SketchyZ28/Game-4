@@ -34,13 +34,13 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 - [x] Ancient Ruins, Girder Dash (construction site), Meteor Drift (asteroids), Notebook Dash
 
 ## Next lands for story mode (ideas from the family)
-- [ ] Second land: ancient ruins
+- [x] Second land: The Lost Ruins (`js/ruins.js`)
 - [ ] A space land: hop across debris and chunks of meteor, collecting the important pieces of tech you need to get back to safe ground
 
 ## The Land (names are suggestions; the kids can change them)
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
-2. Ember Peak (Cinderfist)
-3. Pickpocket Alley (The Hooded Thief)
+2. The Lost Ruins (The Hooded Thief), playable. Boss: Old Rumblestone. Pet: Pebble (took the place of Pickpocket Alley)
+3. Ember Peak (Cinderfist)
 4. Goldgate Castle (The Gilded Guard)
 5. Clockwork Theater (Midnight Marionette)
 6. Truce Harbor (Captain Truce)
@@ -52,7 +52,7 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 - [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
 - [x] Speed makes your special move come back faster
 - [x] The whole crew's baby pets come along in story mode
-- [~] 7 starter pets (1 made: Blot the ink pup), one for each of the 7 characters. You get them through story mode
+- [~] 7 starter pets (2 made: Blot the ink pup, fast to ride; Pebble the stone turtle, riding it means you take less damage), one for each of the 7 characters. You get them through story mode
 - [ ] After you collect all 7 starters, the pet gacha opens
 - [ ] Pets can wear armor. Armor boosts different stats
 

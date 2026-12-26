@@ -66,7 +66,7 @@ function padMenus(frame) {
   for (const p of frame) {
     if (p.hit('start')) { if (!$('menu').hidden) { fight(); return; } if (!$('map').hidden) { Story.start(); return; } if (!$('end').hidden) { $('endGo').click(); return; } if (G.mode === 'over') { fight(); return; } onPause(); return; }
     if (!$('menu').hidden) { const s = slots[p.slot], i = FIGHTERS.findIndex(f => f.id === s.id); let n = i; if (p.hit('r')) n++; if (p.hit('l')) n--; const cols = getComputedStyle(tiles).gridTemplateColumns.split(' ').length; if (p.hit('d')) n += cols; if (p.hit('u')) n -= cols; if (n !== i) { s.id = FIGHTERS[(n + FIGHTERS.length) % FIGHTERS.length].id; Sound.select(); drawMenu(); } if (p.hit('a') && p.slot === 0) { fight(); return; } if (p.hit('b') && p.slot > 0) { /* stay in: put the controller down */ } }
-    else if (!$('map').hidden) { if (p.hit('r')) swap(slots[p.slot], 1); if (p.hit('l')) swap(slots[p.slot], -1); if (p.hit('a') && p.slot === 0) { Story.start(); return; } if (p.hit('b') && p.slot === 0) { Menu.open(); return; } }
+    else if (!$('map').hidden) { if (p.slot === 0 && p.hit('d')) Story.turn(1); if (p.slot === 0 && p.hit('u')) Story.turn(-1); if (p.hit('r')) swap(slots[p.slot], 1); if (p.hit('l')) swap(slots[p.slot], -1); if (p.hit('a') && p.slot === 0) { Story.start(); return; } if (p.hit('b') && p.slot === 0) { Menu.open(); return; } }
     else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : !$('stages').hidden ? $('stages') : null; if (!box) continue; const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent); if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
   }
 }
@@ -79,7 +79,7 @@ function loop(now) {
   acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { step(); Input.used(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
   render(ticks); Net.tick(now);
   if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true } : { slot: i }), ticks); }); });
-  if (!$('map').hidden && ticks % 3 === 0) Story.drawMap(ticks);
+  if (!$('map').hidden && Math.abs(ticks - (Story.drawn || -9)) > 2) { Story.drawn = ticks; Story.drawMap(ticks); }
   if (!$('res').hidden && Menu.w) toCanvas($('rcv'), () => { ctx.translate(210, 372); ctx.scale(2.35, 2.35); drawFighter(Menu.w, ticks); });
   if (!G.demo && !G.theater && isTouch()) { const me = G.f.find(f => f.slot === 0); if (me) { $('pw').style.setProperty('--p', me.meter + '%'); $('pw').classList.toggle('full', me.meter >= 100); } }
 }

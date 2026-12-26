@@ -127,7 +127,7 @@ function stepFighter(f) {
   const want = k => f.buf[k] > 0, use = k => { f.buf[k] = 0; };
   f.size = lerp(f.size, ev.size || 1, 0.08); if (Math.abs(f.size - (ev.size || 1)) < 0.004) f.size = ev.size || 1;
   for (const k of ['inv', 'flash', 'dcd', 'noLedge']) if (f[k] > 0) f[k]--;
-  const spd = TUNE.run * c.speed * (ev.speed || 1) * (f.ride ? 1.4 : 1), g = TUNE.gravity * G.st.grav * (ev.grav || 1); f.crouch = false;
+  const spd = TUNE.run * c.speed * (ev.speed || 1) * (f.ride ? (PETS[f.pet && f.pet.kind] || PETS.blot).ride : 1), g = TUNE.gravity * G.st.grav * (ev.grav || 1); f.crouch = false;
 
   // --- POWER MOVE ---
   if (want('pow') && f.meter >= 100 && !f.pow && !(f.stun > 0) && !f.dodge && !G.over) {
