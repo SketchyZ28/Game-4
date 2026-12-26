@@ -118,3 +118,13 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 /* comic scenes and the "Story so far" list */
 #scene{background:none;pointer-events:none;justify-content:flex-end;overflow:hidden;padding-bottom:max(9px,env(safe-area-inset-bottom))}#scene .row{pointer-events:auto;width:100%;justify-content:space-between}#scene #scNext{background:var(--sun);color:var(--ink);font-weight:800;border-color:#fff;padding:0 30px}
 #plot{justify-content:flex-start}#plot>*{flex-shrink:0}#plot>:first-child{margin-top:auto}#plot>:last-child{margin-bottom:auto}#plot h2{font-size:clamp(24px,6vmin,42px)}#plList{display:flex;flex-direction:column;gap:9px;align-items:center}#plList h3{color:var(--sun);font-size:20px;margin-top:6px}#plList button:disabled{opacity:.45}
+
+/* controls */
+#bg{--s:66px;background:#8fd0ff}#touch button[hidden]{display:none}.flip #zone{left:auto;right:0}
+#ctlB{min-height:52px;padding:0 18px;border-radius:14px;background:#cfc4d2;color:var(--ink);font-weight:800;border:4px solid var(--ink)}@media(max-height:460px){#ctlB{min-height:44px;padding:0 13px}}
+#ctl{justify-content:flex-start}#ctl>*{flex-shrink:0}#ctl>:first-child{margin-top:auto}#ctl>#cBar,#ctl>.row:last-of-type{margin-bottom:auto}#ctl h2{font-size:clamp(24px,6vmin,42px)}
+#ctl .on{background:var(--sun)!important;color:var(--ink)!important;border-color:#fff!important}#ctl .on b{color:var(--ink)}#ct_t,#ct_k,#ct_p{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(640px,100%);text-align:center}
+#ct_t label{display:flex;align-items:center;gap:12px;font-weight:800}#ct_t input{width:min(260px,50vw);height:34px;accent-color:var(--sun)}
+.binds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:7px;width:100%}.binds button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.binds b{color:var(--sun);text-align:right}
+#tbar{display:none}.tedit #touch{display:block;position:relative;z-index:6}.tedit #ctl{background:rgba(26,15,30,.55)}.tedit #ctl>:not(#tbar){display:none}.tedit #tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;z-index:7}.tedit #touch button{outline:3px dashed #fff;outline-offset:3px}.tedit #touch #bg[hidden]{display:none}
+.tedit #ctl{z-index:auto}#tbar b{background:var(--ink);padding:9px 14px;border-radius:12px}

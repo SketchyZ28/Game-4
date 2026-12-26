@@ -26,6 +26,8 @@ Power move scenes come in four looks (Cute, Dark, Comic, Anime) while the style 
 
 ## Moves
 - [x] Hit and Kick buttons, each with different attacks standing, sideways, up, down and in the air
+- [x] Block: hold dodge (or a block-only button). Builds up, peaks for a perfect block, then fades until it breaks (`BLOCK` in `js/controls.js`). Power moves go through it
+- [x] Controls screen: move, resize and flip the touch buttons, change keys and controller buttons
 - [x] Three quick hits end in a big shove; hitting while running is a dash attack
 
 ## Battle maps and the map maker
