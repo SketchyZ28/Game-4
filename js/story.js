@@ -4,7 +4,7 @@
 // Land 2, The Lost Ruins, is in ruins.js. Copy that file to make another land.
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
-  { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', x: 350, y: 235 }, { name: 'Goldgate Castle', home: 'gilded', x: 475, y: 110 },
+  { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Goldgate Castle', home: 'gilded', x: 475, y: 110 },
   { name: 'Clockwork Theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
@@ -62,17 +62,17 @@ const Story = {
   },
   bits: L => (L.bits || []).map(([k, x, y, w]) => ({ k, x, y, w: w || 0, t: 0 })),
   owns: id => SAVE.pets.some(p => p.id === id),
-  plats: L => [...L.ground.map(([a, b, y], i) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0, d: 900, sd: i + 1 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...(L.crumble || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, cr: true, ct: 0 })), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
+  plats: L => [...L.ground.map(([a, b, y], i) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0, d: 900, sd: i + 1 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...(L.crumble || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, cr: true, ct: 0 })), ...(L.sink || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, sk: true })), ...(L.raft ? [{ x: L.raft.from, y: 0, w: L.raft.w, dx: 0, solid: true, raft: true, d: 90 }] : []), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
   crew() { const n = opts.friends; return slots.filter((s, i) => i === 0 || !s.cpu || slots.slice(1, i + 1).filter(q => q.cpu).length <= n - slots.slice(1).filter(q => !q.cpu).length); },
   humans: () => G.f.filter(f => !f.cpu), leader() { const h = Story.humans(); return h.find(f => !(f.dead > 0)) || h[0]; },
   floorAt(x) { let b = null, d = 1e9; for (const p of G.plats) if (p.solid) { const q = Math.max(0, Math.abs(x - p.x) - p.w / 2); if (q < d) { d = q; b = p; } } return b; },
   say(id, s, now) { if (now) S.tips = []; S.tips.push({ id, s, t: 0 }); },
   spawn(k, x, quiet) {
-    const F = FOES[k], g = Story.floorAt(x), o = { en: true, kind: k, team: 'foe', x, y: F.fly ? g.y - 210 : g.y - (quiet ? 1 : 260), vx: 0, vy: 0, face: -1, c: { id: k, color: F.color, pow: 1, weight: F.weight, boom: S.L.boom }, size: F.size, hp: F.hp * (F.boss ? 1.28 + G.f.length * 0.06 : 0.95 + G.f.length * 0.08) * [1, 1.15, 1.35][G.level], pct: 0, meter: 0, dealt: 0, stocks: 1, dead: 0, inv: quiet ? 0 : 16, stun: 0, flash: 0, cpu: true, ground: null, t: rand(0, 60), cd: 0, st: 'idle', n: 0, slot: 9, seed: Math.random() * 99, buf: {} };
+    const F = FOES[k], g = Story.floorAt(x), o = { en: true, kind: k, team: 'foe', x, y: F.fly ? g.y - 210 : g.y - (quiet ? 1 : 260), vx: 0, vy: 0, face: -1, c: { id: k, color: F.color, pow: 1, weight: F.weight, boom: S.L.boom }, size: F.size, hp: F.hp * (F.boss ? 1.28 + G.f.length * 0.06 : 0.95 + G.f.length * 0.08) * [1, 1.12, 1.22][G.level], pct: 0, meter: 0, dealt: 0, stocks: 1, dead: 0, inv: quiet ? 0 : 16, stun: 0, flash: 0, cpu: true, ground: null, t: rand(0, 60), cd: 0, st: 'idle', n: 0, slot: 9, seed: Math.random() * 99, buf: {} };
     if (F.boss) { S.boss = o; o.st = 'enter'; } S.en.push(o); if (!quiet) for (let i = 0; i < 6; i++) fx.push({ k: 'smoke', x: x + rand(-25, 25), y: o.y - rand(0, 50), r: rand(10, 20), t: 0, life: 24 }); return o;
   },
   egg(x) { S.items.push({ k: 'egg', x, y: Story.floorAt(x).y - 330, vy: 0, t: 0 }); },
-  givePet() { const f = G.f[0], mk = p => { const q = Pets.make(f); q.kind = p.id; q.level = p.lv; return q; }; f.pet = mk(SAVE.pet); const o = SAVE.pets.find(p => p !== SAVE.pet); f.pal = o ? mk(o) : null; },   // the pet you picked, and another one trailing behind
+  givePet() { const f = G.f[0], mk = p => { const q = Pets.make(f); q.kind = p.id; q.level = p.lv; return q; }; f.pet = mk(SAVE.pet); const o = [...SAVE.pets].reverse().find(p => p !== SAVE.pet); f.pal = o ? mk(o) : null; },   // the pet you picked, and another one trailing behind
   xp(n) {
     const p = SAVE.pet, f = G.f[0]; if (!p || !f.pet) return; p.xp += n;
     for (const q of SAVE.pets) if (q !== p) { q.xp += n * 0.5; while (q.xp >= xpNeed(q.lv)) { q.xp -= xpNeed(q.lv); q.lv++; if (f.pal && f.pal.kind === q.id) f.pal.level = q.lv; } }   // the others learn by watching
@@ -83,8 +83,8 @@ const Story = {
 
   // ---------------- called by the fight engine ----------------
   onHit(by, o, dmg) {
-    if (o.en) { if (by.cpu && !by.en) o.pct -= dmg * 0.38; if (o.st === 'dizzy') o.pct += dmg * 0.5; if (o.pct >= o.hp) Story.kill(o, by); return; }
-    if (G.level === 0) o.pct -= dmg * 0.35; else if (G.level === 2) o.pct += dmg * 0.3; if (o.ride && o.pet && o.pet.kind === 'pebble') o.pct -= dmg * 0.3; if (o.pct >= o.hp) Story.down(o);
+    if (o.en) { if (by.cpu && !by.en) o.pct -= dmg * 0.38; if (by.ride && by.pet && by.pet.kind === 'toast') o.pct += dmg * 0.3; if (o.st === 'dizzy') o.pct += dmg * 0.5; if (o.pct >= o.hp) Story.kill(o, by); return; }
+    if (G.level === 0) o.pct -= dmg * 0.35; else if (G.level === 2) o.pct += dmg * 0.18; if (o.ride && o.pet && o.pet.kind === 'pebble') o.pct -= dmg * 0.3; if (o.pct >= o.hp) Story.down(o);
   },
   kill(o, by) {
     if (o.stocks <= 0) return; const F = FOES[o.kind], y = o.y - 46 * o.size; o.stocks = 0; if (by && by.kos !== undefined) by.kos++;
@@ -98,6 +98,7 @@ const Story = {
   },
   fell(f) {   // into the gap between the pages
     if (S.clear) { f.pct = 0; } else { f.pct += f.cpu ? 0 : 14; if (f.pct >= f.hp) { Story.down(f); return; } } const b = f.cpu ? Story.leader() : null;
+    if (!b) { const m = Story.floorAt(f.safe); f.safe = clamp(f.safe, m.x - m.w / 2 + 50, m.x + m.w / 2 - 50); }   // the raft may have moved on
     Object.assign(f, { x: b ? b.x - 30 : f.safe, y: (b ? b.y : Story.floorAt(f.safe).y) - 230, vx: 0, vy: 0, ground: null, stun: 0, launch: false, pow: null, strs: null, beam: 0, atk: null, ledge: 0, inv: 80, jumps: 1, rise: 1, airDodge: 1 });
   },
   back(f) {   // returns after being knocked out
@@ -238,9 +239,9 @@ const Story = {
     $('mFriends').textContent = opts.friends; $('mLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('mGems').textContent = SAVE.gems.toLocaleString(); const p = SAVE.pet; $('petBox').hidden = !p; if (p) { if (document.activeElement !== $('petName')) $('petName').value = p.name; $('petLv').textContent = 'Level ' + p.lv + (p.lv >= RIDE_LEVEL ? ', old enough to ride' : ', rides at level ' + RIDE_LEVEL); $('petBar').style.width = 100 * p.xp / xpNeed(p.lv) + '%'; } $('petSwap').hidden = SAVE.pets.length < 2; $('mReset').hidden = !(SAVE.cleared || p); $('mReset').textContent = 'Start over'; Story.sure = false;
   },
   drawMap(t) {
-    const c = $('mcv'); toCanvas(c, () => { ctx.scale(c.width / 970, c.height / 350); ctx.fillStyle = '#f3e3b8'; ctx.fillRect(0, 0, 970, 350); ctx.fillStyle = '#9fd3e0'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - 20, 350 + Math.sin(i * 2) * 10, 110, 46, 0, 0, 7); ctx.fill(); } const zones = ['#fdf9ec', '#9ec07a', '#e8785a', '#f2c84b', '#a77ab8', '#63c9bd', '#9c93e0']; LANDS.forEach((l, i) => { ctx.fillStyle = zones[i]; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283, r = 74 + seeded(q + i * 20) * 22; ctx.lineTo(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.72); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,50,30,.35)'; ctx.lineWidth = 3; ctx.stroke(); });
+    const c = $('mcv'); toCanvas(c, () => { ctx.scale(c.width / 970, c.height / 350); ctx.fillStyle = '#f3e3b8'; ctx.fillRect(0, 0, 970, 350); ctx.fillStyle = '#9fd3e0'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - 20, 350 + Math.sin(i * 2) * 10, 110, 46, 0, 0, 7); ctx.fill(); } const zones = ['#fdf9ec', '#9ec07a', '#e8785a', '#f2c84b', '#a77ab8', '#63c9bd', '#9c93e0']; const blank = record('ruins').cleared; LANDS.forEach((l, i) => { ctx.fillStyle = blank && !l.level ? '#fffefa' : zones[i]; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283, r = 74 + seeded(q + i * 20) * 22; ctx.lineTo(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.72); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,50,30,.35)'; ctx.lineWidth = 3; ctx.stroke(); });
       ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = 6; ctx.setLineDash([4, 15]); ctx.lineCap = 'round'; ctx.beginPath(); LANDS.forEach((l, i) => i ? ctx.quadraticCurveTo((LANDS[i - 1].x + l.x) / 2, Math.max(LANDS[i - 1].y, l.y) + 10, l.x, l.y) : ctx.moveTo(l.x, l.y)); ctx.stroke(); ctx.setLineDash([]);
-      LANDS.forEach((l, i) => { const open = !!l.level, on = SAVE.land === i, r = on ? 38 + Math.sin(t * 0.08) * 2 : 30; ctx.beginPath(); ctx.arc(l.x, l.y, r, 0, 7); ctx.fillStyle = open ? '#ff4a3d' : '#5a4a44'; ctx.fill(); ctx.strokeStyle = on ? '#ffe14d' : '#1a0f1e'; ctx.lineWidth = on ? 7 : 5; ctx.stroke(); ctx.save(); ctx.beginPath(); ctx.arc(l.x, l.y, r - 4, 0, 7); ctx.clip(); if (!open) ctx.filter = 'brightness(0.25)'; drawFace(byId(l.home), l.x, l.y + 7, on ? 2 : 1.55, t); ctx.restore(); if (open && record(l.level).cleared) { ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(l.x + 30, l.y - 28, 14, 0, 7); ctx.fillStyle = '#4fbf5a'; ctx.fill(); ctx.stroke(); stroke([[l.x + 23, l.y - 28], [l.x + 28, l.y - 22], [l.x + 37, l.y - 35]], '#fff', 4); } text(l.name, l.x, l.y + r + 26, 17, open ? '#fff' : '#e9ddc4', '#1a0f1e', 5); }); });
+      LANDS.forEach((l, i) => { const open = !!l.level, on = SAVE.land === i, r = on ? 38 + Math.sin(t * 0.08) * 2 : 30; ctx.beginPath(); ctx.arc(l.x, l.y, r, 0, 7); ctx.fillStyle = open ? '#ff4a3d' : '#5a4a44'; ctx.fill(); ctx.strokeStyle = on ? '#ffe14d' : '#1a0f1e'; ctx.lineWidth = on ? 7 : 5; ctx.stroke(); ctx.save(); ctx.beginPath(); ctx.arc(l.x, l.y, r - 4, 0, 7); ctx.clip(); if (!open) ctx.filter = 'brightness(0.25)'; if (blank && !open) { ctx.filter = 'none'; ctx.fillStyle = '#e9ecf2'; ctx.fillRect(l.x - 40, l.y - 40, 80, 80); text('?', l.x, l.y + 11, 30, '#b9bfcc', '', 0); } else drawFace(byId(l.home), l.x, l.y + 7, on ? 2 : 1.55, t); ctx.restore(); if (open && record(l.level).cleared) { ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(l.x + 30, l.y - 28, 14, 0, 7); ctx.fillStyle = '#4fbf5a'; ctx.fill(); ctx.stroke(); stroke([[l.x + 23, l.y - 28], [l.x + 28, l.y - 22], [l.x + 37, l.y - 35]], '#fff', 4); } text(l.name, l.x, l.y + r + 26, 17, open ? '#fff' : '#e9ddc4', '#1a0f1e', 5); }); });
     [...$('crew').children].forEach((b, i) => toCanvas(b.firstElementChild, () => { ctx.translate(60, 112); ctx.scale(0.82, 0.82); drawFighter(dummy(byId(slots[i].id), { slot: i }), t); }));
     if (SAVE.pet) toCanvas($('petCv'), () => { ctx.translate(60, SAVE.pet.lv >= RIDE_LEVEL ? 74 : 62); PETS[SAVE.pet.id].draw(SAVE.pet.lv, t, false, 1.15); });
   },

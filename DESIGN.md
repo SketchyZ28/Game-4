@@ -46,7 +46,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 - Midnight Marionette is helping him. Nobody asks who winds her key. (Clues so far: the clicking, "from a book", the third idol.)
 1. The Notebook: the doodles are running away from something [x]
 2. The Lost Ruins: a carved hero nobody recognizes. He speaks for the first time, and the rest of the map goes blank [x]
-3. Ember Peak: Cinderfist finds out he was drawn to be a villain [ ]
+3. Ember Peak: Cinderfist finds out he was drawn to be a villain [x]. New rule: what the crew remembers, he can't erase. That is how each lost land comes back
 4. Goldgate Castle: the Gilded Guard has been protecting an empty throne [ ]
 5. Clockwork Theater: the Marionette's betrayal, and why [ ]
 6. Truce Harbor: Captain Truce once made a deal with him [ ]
@@ -56,7 +56,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 ## The Land (names are suggestions; the kids can change them)
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
 2. The Lost Ruins (The Hooded Thief), playable. Boss: Old Rumblestone. Pet: Pebble (took the place of Pickpocket Alley)
-3. Ember Peak (Cinderfist)
+3. Ember Peak (Cinderfist), playable. Boss: The Destroyer. Pet: Toast. `js/ember.js`
 4. Goldgate Castle (The Gilded Guard)
 5. Clockwork Theater (Midnight Marionette)
 6. Truce Harbor (Captain Truce)
@@ -68,7 +68,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 - [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
 - [x] Speed makes your special move come back faster
 - [x] The whole crew's baby pets come along in story mode
-- [~] 7 starter pets (2 made: Blot the ink pup, fast to ride; Pebble the stone turtle, riding it means you take less damage), one for each of the 7 characters. You get them through story mode
+- [~] 7 starter pets (3 made: Blot the ink pup, fast to ride; Pebble the stone turtle, you take less damage; Toast the dragon, you hit harder), one for each of the 7 characters. You get them through story mode
 - [ ] After you collect all 7 starters, the pet gacha opens
 - [ ] Pets can wear armor. Armor boosts different stats
 

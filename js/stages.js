@@ -24,14 +24,14 @@ function paintBg(st) {   // painted once: [sky, far layer]
     const e = ctx.createRadialGradient(930, 150, 8, 960, 190, 105); e.addColorStop(0, '#bfe9ff'); e.addColorStop(0.5, '#2f7fd6'); e.addColorStop(1, '#0a1c4a'); ctx.fillStyle = e; ctx.beginPath(); ctx.arc(960, 190, 92, 0, 7); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(95,180,110,.75)'; [[920, 150, 34, 22], [980, 215, 40, 26], [1015, 140, 20, 30]].forEach(q => { ctx.beginPath(); ctx.ellipse(...q, 0.5, 0, 7); ctx.fill(); });
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 7; ctx.lineCap = 'round'; [[890, 185, 960], [940, 120, 1000], [930, 245, 1010]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, b - 14, c, b + 4); ctx.stroke(); }); ctx.restore();
-  } else if (st.id !== 'space') {
+  } else if (st.id !== 'space' && st.id !== 'ember') {
     const sx = st.id === 'rooftop' ? 640 : 300, sy = st.id === 'rooftop' ? 455 : 330, s = ctx.createRadialGradient(sx, sy, 20, sx, sy, 380);
     s.addColorStop(0, 'rgba(255,245,200,.95)'); s.addColorStop(0.3, 'rgba(255,215,130,.4)'); s.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = s; ctx.fillRect(0, 0, 1280, 720);
     ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, 84, 0, 7); ctx.fill();
     for (let i = 0; i < 16; i++) { ctx.fillStyle = `rgba(255,${200 - i * 3},${170 - i * 3},.13)`; const x = seeded(i + 60) * 1280, y = 90 + seeded(i + 61) * 300, w = 90 + seeded(i + 62) * 200; ctx.beginPath(); ctx.ellipse(x, y, w, 9 + seeded(i) * 12, 0, 0, 7); ctx.fill(); }
   }
   const far = mk(2000, 620);
-  if (['ruins', 'site', 'space'].includes(st.id)) Maps.paint(st.id);
+  if (['ruins', 'site', 'space', 'ember'].includes(st.id)) Maps.paint(st.id);
   else if (st.id === 'rooftop') for (let L = 0; L < 2; L++) for (let i = 0; i < 34; i++) {
     const x = i * 62 - 20 + seeded(i + L * 50) * 22, h = (L ? 130 : 220) + seeded(i * 3 + L * 9) * (L ? 170 : 260), w = 50 + seeded(i + 8 + L) * 36, y = 620 - h;
     ctx.fillStyle = L ? '#3a1a45' : '#7a3565'; ctx.fillRect(x, y, w, h); if (i % 4 === 0) ctx.fillRect(x + w / 2 - 2, y - 40, 4, 40);

@@ -1,9 +1,9 @@
 // Plays without internet. Online you always get the newest build; offline it uses the saved copy.
 // Change the number in CACHE with every build, and add any new file to FILES.
 // All the games share one web address, so only ever delete caches that start with 'urs-'.
-const CACHE = 'urs-v1.1';
+const CACHE = 'urs-v1.2';
 const FILES = ['./', './index.html', './style.css', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
-  './fonts/baloo-2-latin-800-normal.woff2', './fonts/bangers-latin-400-normal.woff2', './fonts/barlow-semi-condensed-latin-600-normal.woff2', './fonts/barlow-semi-condensed-latin-800-normal.woff2', './fonts/bowlby-one-latin-400-normal.woff2', './fonts/pirata-one-latin-400-normal.woff2', './js/art.js', './js/core.js', './js/fighters.js', './js/game.js', './js/heroes.js', './js/input.js', './js/lib/peerjs.min.js', './js/lib/qrcode.js', './js/menu.js', './js/maps.js', './js/editor.js', './js/music-songs.js', './js/music.js', './js/net.js', './js/pets.js', './js/powers.js', './js/scenes.js', './js/stages.js', './js/story.js', './js/plot.js', './js/ruins.js', './js/view.js', './js/app.js'];
+  './fonts/baloo-2-latin-800-normal.woff2', './fonts/bangers-latin-400-normal.woff2', './fonts/barlow-semi-condensed-latin-600-normal.woff2', './fonts/barlow-semi-condensed-latin-800-normal.woff2', './fonts/bowlby-one-latin-400-normal.woff2', './fonts/pirata-one-latin-400-normal.woff2', './js/art.js', './js/core.js', './js/fighters.js', './js/game.js', './js/heroes.js', './js/input.js', './js/lib/peerjs.min.js', './js/lib/qrcode.js', './js/menu.js', './js/maps.js', './js/editor.js', './js/music-songs.js', './js/music.js', './js/net.js', './js/pets.js', './js/powers.js', './js/scenes.js', './js/stages.js', './js/story.js', './js/plot.js', './js/ember.js', './js/ruins.js', './js/view.js', './js/app.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('urs-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
