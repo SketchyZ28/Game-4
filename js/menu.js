@@ -18,7 +18,7 @@ const Menu = {
     show('res'); Sound.song(7); Sound.full(); padSel = 0;
   }
 };
-function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
+function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2']) $(s).hidden = s !== id; document.body.classList.toggle('play', !id); }
 function demo() { const ids = FIGHTERS.map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }

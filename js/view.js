@@ -83,7 +83,7 @@ function bubbles(vh) {
 }
 const heat = p => p < 40 ? '#ffffff' : p < 80 ? '#ffe14d' : p < 120 ? '#ff9a3c' : '#ff4a3d';
 function hudCards(t) {
-  const n = G.f.length, top = isTouch(), right = 58, area = top ? W - right - 8 : Math.min(W - 24, 960), cw = Math.min(top ? 186 : 226, (area - (n - 1) * 6) / n), k = cw / 226, ch = 78 * k, x0 = top ? 8 : (W - (cw * n + 6 * (n - 1))) / 2, y = top ? 8 : H - ch - 12;
+  const n = G.f.length, top = isTouch(), right = 58, area = top ? W - right - 8 - SAFE.l - SAFE.r : Math.min(W - 24, 960), cw = Math.min(top ? 186 : 226, (area - (n - 1) * 6) / n), k = cw / 226, ch = 78 * k, x0 = top ? 8 + SAFE.l : (W - (cw * n + 6 * (n - 1))) / 2, y = top ? 8 + SAFE.t : H - ch - 12 - SAFE.b;
   G.f.forEach((f, i) => {
     const x = x0 + i * (cw + 6); ctx.save(); ctx.translate(x, y); ctx.scale(k, k); if (f.stocks <= 0) ctx.globalAlpha = 0.4;
     rr(0, 0, 226, 78, 14); ctx.fillStyle = 'rgba(26,15,30,.84)'; ctx.fill(); ctx.strokeStyle = f.cpu ? 'rgba(255,255,255,.28)' : f.c.color; ctx.lineWidth = 4; ctx.stroke();
@@ -95,7 +95,7 @@ function hudCards(t) {
   });
 }
 function banner(t, vh) {
-  const y = isTouch() ? 84 : 26, r = G.roll;
+  const y = SAFE.t + (isTouch() ? 84 : 26), r = G.roll;
   if (r) { const e = EVENTS[r.i], done = r.t >= 66, k = Math.min(1, r.t / 10) * clamp((150 - r.t) / 10, 0, 1), w = Math.min(W * 0.82, 520), h = done ? 88 : 66; ctx.save(); ctx.translate(W / 2, y + 40); ctx.scale(k, 1); ctx.rotate(-0.02); rr(-w / 2, -h / 2, w, h, 12); ctx.fillStyle = done ? e.c : '#fff'; ctx.fill(); ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 6; ctx.stroke(); text(e.n, 0, done ? 4 : 13, Math.min(w * 0.085, 42), '#1a0f1e', '', 0); if (done) text(e.s, 0, 31, Math.min(w * 0.04, 18), '#1a0f1e', '', 0); ctx.restore(); }
   else if (G.evT > 0) { const w = 190; rr(W / 2 - w / 2, y, w, 26, 13); ctx.fillStyle = 'rgba(26,15,30,.84)'; ctx.fill(); rr(W / 2 - w / 2 + 3, y + 3, Math.max(20, (w - 6) * G.evT / (TUNE.randomTime * 60)), 20, 10); ctx.fillStyle = G.ev.c; ctx.fill(); text(G.ev.n, W / 2, y + 18, 13, '#fff', '#1a0f1e', 4); }
 }

@@ -3,8 +3,15 @@
 <title>Ultimate Random Smashers</title>
 <meta name="claude:search" content="A four-player platform fighting game played in the browser. Pick from fifteen characters, among them a wind-up puppet, an ink knight and a swan fairy, knock the others off the stage, fill the power bar and set off a power move with a full-screen scene in a choice of four looks. Baby pets help out, and a Randomizer changes the rules mid-fight. Story mode sends a crew of five through a notebook of living doodles to a boss, with a pet that levels up until you can ride it. Works with touch, keyboard and controllers.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=0.7.1"></head><body>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Random Smashers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a0f1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=0.8"></head><body>
 <canvas id="c"></canvas>
 <div id="touch"><div id="zone"></div><div id="stick"><div id="nub"></div></div>
   <button data-b="pow" id="pw" aria-label="Power move">POWER</button><button data-b="dodge" id="bd">DODGE</button><button data-b="atk" id="ba">HIT</button><button data-b="jump" id="bj">JUMP</button></div>
@@ -14,9 +21,10 @@
   <div id="tiles"></div><p id="tip"></p>
   <div id="slots"><button></button><button></button><button></button><button></button></div>
   <div id="opts"><button id="bStage">Stage <b id="oStage"></b></button><button id="bStocks">Lives <b id="oStocks"></b></button><button id="bLevel">CPUs <b id="oLevel"></b></button><button id="bRandom">Randomizer <b id="oRandom"></b></button><button id="bPets">Pets <b id="oPets"></b></button><button id="bStyle">Power style <b id="oStyle"></b></button></div>
-  <div id="goes"><button id="go" class="big">Fight!</button><button id="story" class="big">Story</button><button id="phones">Phones and iPads</button><button id="watch">Watch power moves</button></div>
+  <div id="goes"><button id="go" class="big">Fight!</button><button id="story" class="big">Story</button><button id="phones">Phones and iPads</button><button id="watch">Watch power moves</button><button id="inst" hidden>Install app</button></div>
   <p id="how"><span class="kb">Keyboard: arrows or WASD move, Space jump, J hit, K dodge, L power.</span> <span class="pad">Controllers: press any button to join.</span> <span id="build"></span></p>
 </main>
+<section id="how2" hidden><h2>Install the app</h2><img src="icon-192.png" alt="" width="96" height="96"><ol id="iSteps"></ol><p>It gets its own icon, opens full screen, and plays without internet.</p><button id="iBack" class="big">Back</button></section>
 <section id="net" hidden><h2>Phones and iPads</h2><div id="nBox"><canvas id="nQr" width="260" height="260" hidden role="img" aria-label="QR code to join this game"></canvas><div><p id="nMsg"></p><p id="nCode"></p><p id="nLink"></p><ul id="nList"></ul></div></div>
   <div id="nFix" class="fix" hidden><button>Fix connection</button><p></p></div>
   <button id="nGo" class="big">Back</button><div id="nJoin" class="row"><label for="nIn">Joining someone else? Type their code</label><input id="nIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="nJoinGo">Join</button></div></section>
@@ -29,7 +37,7 @@
 <section id="pause" hidden><h2>Paused</h2><ul><li>Hold a direction and hit for different attacks</li><li>Falling? Jump again, then up + hit</li><li>Down drops through thin platforms</li></ul><button id="resume" class="big">Keep fighting</button><button id="mute">Sound: on</button><button id="quit">Quit to menu</button></section>
 <section id="show" hidden><button id="sPrev" aria-label="Previous fighter">&#9664;</button><b id="sName"></b><button id="sNext" aria-label="Next fighter">&#9654;</button><button id="sLook"><span id="sStyle"></span></button><button id="sBack">Back</button></section>
 <section id="res" hidden><canvas id="rcv" width="420" height="400"></canvas><div><p>Winner</p><h2 id="rname"></h2><table><thead><tr><th></th><td>KOs</td><td>Damage</td><td>Powers</td></tr></thead><tbody id="rows"></tbody></table><button id="again" class="big">Rematch</button><button id="toMenu">Change fighters</button></div></section>
-<script src="js/music-songs.js?v=0.7.1"></script><script src="js/music.js?v=0.7.1"></script>
-<script src="js/core.js?v=0.7.1"></script><script src="js/art.js?v=0.7.1"></script><script src="js/fighters.js?v=0.7.1"></script><script src="js/stages.js?v=0.7.1"></script>
-<script src="js/input.js?v=0.7.1"></script><script src="js/powers.js?v=0.7.1"></script><script src="js/heroes.js?v=0.7.1"></script><script src="js/game.js?v=0.7.1"></script><script src="js/pets.js?v=0.7.1"></script><script src="js/view.js?v=0.7.1"></script><script src="js/scenes.js?v=0.7.1"></script><script src="js/menu.js?v=0.7.1"></script><script src="js/story.js?v=0.7.1"></script><script src="js/net.js?v=0.7.1"></script>
+<script src="js/music-songs.js?v=0.8"></script><script src="js/music.js?v=0.8"></script>
+<script src="js/core.js?v=0.8"></script><script src="js/art.js?v=0.8"></script><script src="js/fighters.js?v=0.8"></script><script src="js/stages.js?v=0.8"></script>
+<script src="js/input.js?v=0.8"></script><script src="js/powers.js?v=0.8"></script><script src="js/heroes.js?v=0.8"></script><script src="js/game.js?v=0.8"></script><script src="js/pets.js?v=0.8"></script><script src="js/view.js?v=0.8"></script><script src="js/scenes.js?v=0.8"></script><script src="js/menu.js?v=0.8"></script><script src="js/story.js?v=0.8"></script><script src="js/net.js?v=0.8"></script><script src="js/app.js?v=0.8"></script>
 </body></html>

@@ -90,3 +90,9 @@ main>*,#map>*{flex-shrink:0}
 /* "Fix connection", shown only when the link between two devices is blocked */
 .fix{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:520px;text-align:center}.fix[hidden]{display:none}
 .fix p{font-size:15px;line-height:1.35;text-wrap:balance}#net .fix button,#guest .fix button{background:var(--sun);color:#1a0f1e;border-color:#fff}
+
+/* the page draws edge to edge; the padding on <html> is only read by core.js to keep the health bars clear of the notch */
+html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#inst{min-height:52px;padding:0 18px;border-radius:14px;background:#8be36b;color:var(--ink);font-weight:800;border:4px solid var(--ink)}
+#how2 img{border-radius:22px}#how2 ol{font-size:18px;line-height:1.6;padding-left:1.4em;max-width:34em}#how2 p{text-align:center;text-wrap:balance}
+@media(max-height:460px){#inst{min-height:44px;padding:0 13px}#how2 img{display:none}#how2 ol{font-size:16px;line-height:1.45}}

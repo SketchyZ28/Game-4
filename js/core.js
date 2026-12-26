@@ -2,15 +2,17 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-25d  v0.7.1';
+const BUILD = '2026-12-26a  v0.8';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at
 const mainCtx = ctx;
 let W = 0, H = 0, DPR = 1;
+const SAFE = { l: 0, t: 0, r: 0, b: 0 };   // room for the notch and the status bar
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  const s = getComputedStyle(document.documentElement); for (const k in SAFE) SAFE[k] = parseFloat(s.getPropertyValue('padding-' + { l: 'left', t: 'top', r: 'right', b: 'bottom' }[k])) || 0;
 }
 addEventListener('resize', resize); resize();
 
