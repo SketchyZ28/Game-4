@@ -59,23 +59,31 @@ const Net = {
   },
 
   // ================= A PHONE OR TABLET THAT JOINED =================
-  me: { q: 0, b: [0, 0, 0, 0, 0], pick: null, pk: 0, x: 0, y: 0 }, cid: '', last: null, snap: null, at: 0,
+  me: { q: 0, b: [0, 0, 0, 0, 0], pick: null, pk: 0, x: 0, y: 0 }, cid: '', last: null, at: 0, gap: 34,
   async join(code) {
     code = (code || '').toUpperCase().replace(/[^A-Z]/g, ''); if (code.length !== 4) { $('nMsg').textContent = 'The code is 4 letters.'; return; } if (Net.R.some(r => r.on)) { $('nMsg').textContent = 'Other devices have joined this one, so it has to stay the main screen.'; return; }
     Net.host = false; if (Net.peer) { try { Net.peer.destroy(); } catch (e) {} Net.peer = null; }
     Net.guest = true; Net.code = code; Net.muteMusic(); show('guest'); Net.panel('Connecting to ' + code + '...'); try { Net.cid = sessionStorage.getItem('urs-cid') || ''; } catch (e) {} if (!Net.cid) { Net.cid = Math.random().toString(36).slice(2, 12); try { sessionStorage.setItem('urs-cid', Net.cid); } catch (e) {} }
     if (Net.blocked()) { Net.panel('This copy of the game is not allowed to connect. Open it from its own web page instead.'); return; } try { await Net.load(); } catch (e) { Net.panel('Could not load. Check the internet and reload the page.'); return; } Net.dial(); Net.awake();
   },
-  dial() {
-    clearTimeout(Net.retry); if (Net.peer) try { Net.peer.destroy(); } catch (e) {} const p = Net.peer = new Peer(Net.cfg()); const again = m => { if (Net.peer !== p) return; Net.con = null; Net.toMenu(); Net.panel(m); clearTimeout(Net.retry); Net.retry = setTimeout(Net.dial, 2500); };
-    p.on('open', () => { const c = p.connect('ursmash-' + Net.code.toLowerCase(), { reliable: false, serialization: 'json' }); c.on('open', () => { Net.con = c; Net.at = performance.now(); Net.last = 0; Net.panel('Connected!'); }); c.on('data', w => Net.fromHost(w)); c.on('close', () => again('Lost the main screen. Trying again...')); });
-    p.on('error', e => again(e.type === 'peer-unavailable' ? 'No game with the code ' + Net.code + '. Check the main screen. Trying again...' : 'Could not connect. Make sure every device is on the same Wi-Fi. Trying again...')); Net.lose = again; Net.at = performance.now();
+  hangUp() { clearTimeout(Net.retry); clearTimeout(Net.wait); Net.con = null; if (Net.peer) { const p = Net.peer; Net.peer = null; try { p.destroy(); } catch (e) {} } },
+  dial() {   // two steps: look the code up online, then link straight to the main screen. Either one can be blocked, so say which
+    Net.hangUp(); const run = Net.run = {}, live = () => Net.run === run; let found = false;
+    const again = (m, ms = 2500) => { if (!live()) return; Net.run = null; Net.hangUp(); Net.toMenu(); Net.panel(m); Net.retry = setTimeout(Net.dial, ms); };
+    const stuck = () => again(found ? 'Found the main screen, but the link to it is blocked. Put both devices on the same Wi-Fi (not a guest network), turn off any VPN, and check the firewall on the PC. Trying again...' : 'Could not look up the code. Check the internet on this device. Trying again...', 9000);
+    Net.lose = again; Net.wait = setTimeout(stuck, 15000); const p = Net.peer = new Peer(Net.cfg());
+    p.on('open', () => {
+      if (!live() || Net.con) return; found = true; const c = p.connect('ursmash-' + Net.code.toLowerCase(), { reliable: false, serialization: 'json' });
+      c.on('open', () => { if (!live()) return; clearTimeout(Net.wait); Net.con = c; Net.at = performance.now(); Net.last = 0; Net.panel('Connected!'); }); c.on('data', w => { if (Net.con === c) Net.fromHost(w); });
+      c.on('close', () => { if (Net.con === c) again('Lost the main screen. Trying again...'); else stuck(); });
+    });
+    p.on('error', e => { if (!live() || Net.con) return; if (e.type === 'peer-unavailable') again('No game with the code ' + Net.code + '. Check the main screen. Trying again...'); else stuck(); });
   },
   muteMusic() { Sound.song = () => {}; try { window.Game.Music.setVolume(0); } catch (e) {} },
   panel(m) { $('gMsg').textContent = m; },
   toMenu() { if (!G.demo) { demo(); } if ($('guest').hidden) show('guest'); },
   fromHost(w) {
-    if (!w || !(w.q > (Net.last || 0))) return; Net.last = w.q; Net.at = performance.now(); Net.slot = w.you; $('gYou').textContent = w.you < 0 ? 'All seats are full' : 'You are Player ' + (w.you + 1); if (w.me && !Net.me.pick) Net.mine(w.me);
+    if (!w || !(w.q > (Net.last || 0))) return; Net.last = w.q; { const t = performance.now(); Net.gap = lerp(Net.gap, clamp(t - Net.at, 30, 120), 0.1); Net.at = t; } Net.slot = w.you; $('gYou').textContent = w.you < 0 ? 'All seats are full' : 'You are Player ' + (w.you + 1); if (w.me && !Net.me.pick) Net.mine(w.me);
     const seated = w.f && w.f.some(f => f[0] === w.you); if (w.m === 'menu' || w.m === 'over' || !seated && !w.f) { Net.toMenu(); Net.panel(w.you < 0 ? 'Someone has to leave before you can play.' : w.m === 'over' ? w.tx + ' Pick a fighter for the next one.' : 'Pick your fighter. Player 1 starts the game on the main screen.'); return; }
     if (!$('guest').hidden) show(null); Net.unpack(w); G.wait = seated ? '' : 'You are in the next round!';
   },
@@ -97,7 +105,7 @@ const Net = {
     if (Net.con && Net.con.open && (ch || now - Net.sent > 60)) { Net.sent = now; try { Net.con.send({ id: Net.cid, q: ++m.q, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100, b: m.b.slice(), pick: m.pick, pk: m.pk }); } catch (e) {} }
     if (Net.con && now - Net.at > 5000) Net.lose('Lost the main screen. Trying again...');
     acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { if (G.demo) step(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
-    if (!G.demo) { const mv = q => { if (q.at === undefined) return; const k = Math.min(1.25, (now - q.at) / 34); q.x = q.ax + (q.bx2 - q.ax) * k; q.y = q.ay + (q.by2 - q.ay) * k; }; if (G.mode === 'fight' && !G.cut) { for (const f of G.f) { mv(f); if (f.pet) mv(f.pet); } if (S && G.story) S.en.forEach(mv); } if (G.cut) G.cut.t = Math.min(CUT, G.cut.t0 + (now - G.cut.at) * 0.06); }
+    if (!G.demo) { const mv = q => { if (q.at === undefined) return; const k = Math.min(1.25, (now - q.at) / Net.gap); q.x = q.ax + (q.bx2 - q.ax) * k; q.y = q.ay + (q.by2 - q.ay) * k; }; if (G.mode === 'fight' && !G.cut) { for (const f of G.f) { mv(f); if (f.pet) mv(f.pet); } if (S && G.story) S.en.forEach(mv); } if (G.cut) G.cut.t = Math.min(CUT, G.cut.t0 + (now - G.cut.at) * 0.06); }
     render(ticks); if (!G.demo) { if (G.mode === 'pause') text('PAUSED', W / 2, H * 0.4, Math.min(W * 0.12, 80), '#ffe14d'); if (G.wait) text(G.wait, W / 2, H * 0.3, Math.min(W * 0.05, 30), '#fff'); const f = G.f.find(q => q.slot === Net.slot); if (f) { $('pw').style.setProperty('--p', f.meter + '%'); $('pw').classList.toggle('full', f.meter >= 100); } }
     else if (!$('guest').hidden) [...$('gTiles').children].forEach((b, i) => { if (ticks % FIGHTERS.length === i || FIGHTERS[i].id === m.pick) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(FIGHTERS[i], { slot: i, win: FIGHTERS[i].id === m.pick }), ticks); }); });
   },
