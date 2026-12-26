@@ -89,4 +89,4 @@ main>*,#map>*{flex-shrink:0}
 
 /* "Fix connection", shown only when the link between two devices is blocked */
 .fix{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:520px;text-align:center}.fix[hidden]{display:none}
-.fix p{font-size:15px;line-height:1.35;text-wrap:balance}.fix button{background:var(--sun);color:#1a0f1e;border-color:#fff}
+.fix p{font-size:15px;line-height:1.35;text-wrap:balance}#net .fix button,#guest .fix button{background:var(--sun);color:#1a0f1e;border-color:#fff}
