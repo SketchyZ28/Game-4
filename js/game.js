@@ -5,6 +5,7 @@
 // ---- TUNING: change these and play ----
 const TUNE = {
   gravity: 0.62, maxFall: 13, run: 6.6, jump: 14.6, airJump: 13.6, rise: 15.2,
+  dash: 1.95, dashTime: 12, dashRest: 22, dashTap: 20,   // speed next to running, how long, wait before the next one, how quick the two taps must be (in 60ths of a second)
   knockback: 1.5,       // everything launches this much harder
   meterDeal: 1.0,       // power gained per point of damage you deal
   meterTake: 0.5,       // ...and per point you take
@@ -128,6 +129,9 @@ function stepFighter(f) {
   for (const k of BTN) { if (i[k]) f.buf[k] = 8; else if (f.buf[k] > 0) f.buf[k]--; }
   if (f.cpu) { if (f.ground && !f.blk && !f.atk && !(f.stun > 0) && !(f.ai.guard > 0) && !G.theater) { const e = Game.nearest(f); if (e && Math.abs(e.x - f.x) < 150 && Math.abs(e.y - f.y) < 90 && Math.random() < (e.atk ? [0.01, 0.035, 0.07] : [0.0008, 0.003, 0.006])[G.level]) f.ai.guard = Math.round(rand(20, 50)); }
     if (i.dodge && f.ground && !f.blk && Math.random() < 0.5) { i.dodge = false; f.ai.guard = Math.round(rand(16, 58)); } if (f.ai.guard > 0) { f.ai.guard--; i.blk = true; i.x = 0; i.jump = i.atk = i.kick = i.pow = false; } }   // CPUs block about half the time they would dodge
+  // ---- dash: the same direction twice, fast ----
+  { const s = Math.abs(i.x) > 0.6 ? Math.sign(i.x) : 0; if (s && s !== f.held) { if (s === f.tapD && G.t - f.tapT < TUNE.dashTap && !f.cpu) { f.dshw = 8; f.tapD = 0; } else { f.tapD = s; f.tapT = G.t; } } if (s || Math.abs(i.x) < 0.3) f.held = s; if (f.dshw > 0) f.dshw--; if (f.dsc > 0) f.dsc--; if (f.stun > 0 || f.pow || f.dodge > 0 || f.blk > 0 || f.ledge > 0) f.dsh = 0;
+    if (f.cpu && s && f.ground && !f.dsc && !f.atk && !G.theater && !G.scroll && Math.random() < [0.002, 0.007, 0.014][G.level]) { const e = Game.nearest(f), p = f.ground; if (e && (e.x - f.x) * s > 230 && Math.abs(e.y - f.y) < 90 && Math.abs(f.x + s * 210 - p.x) < p.w / 2) f.dshw = 2; } }
   const want = k => f.buf[k] > 0, use = k => { f.buf[k] = 0; };
   f.size = lerp(f.size, ev.size || 1, 0.08); if (Math.abs(f.size - (ev.size || 1)) < 0.004) f.size = ev.size || 1;
   for (const k of ['inv', 'flash', 'dcd', 'noLedge']) if (f[k] > 0) f[k]--;
@@ -154,7 +158,7 @@ function stepFighter(f) {
     else if (!i.hold && !i.blk) { f.blk = 0; f.dcd = 10; if (quick) { f.dodge = 24; f.dcd = 0; f.vx = -f.face * 7.4; Sound.dodge(); } }   // a quick tap is a dodge
     use('dodge');
   } else {
-    const down = i.y > 0.55, up = i.y < -0.5, side = Math.abs(i.x) > 0.35 && Math.abs(i.x) >= Math.abs(i.y) * 0.85;
+    const vy0 = f.vy, down = i.y > 0.55, up = i.y < -0.5, side = Math.abs(i.x) > 0.35 && Math.abs(i.x) >= Math.abs(i.y) * 0.85;
     if (want('atk') && !f.atk) {
       use('atk'); if (Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
       let k = f.ground ? (up && !side ? 'up' : down && !side ? 'down' : side ? 'side' : 'jab') : (up && !side ? (f.rise ? 'rise' : 'up') : down && !side ? 'dair' : side ? 'fair' : 'nair');
@@ -162,10 +166,10 @@ function stepFighter(f) {
       if (k === 'jab') { f.cmb = G.t - (f.jabT || -99) < 26 ? (f.cmb || 0) + 1 : 1; f.jabT = G.t; if (f.cmb > 2) { k = 'combo'; f.cmb = 0; } }
       f.alt = !f.alt; f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: f.alt }; f.dropT = 0;
       if (k === 'rise') { f.rise = 0; f.vy = -TUNE.rise * Math.sqrt(G.st.grav) * Math.sqrt(ev.grav ? 0.7 : 1); f.vx = f.vx * 0.5 + i.x * 5; }
-      if ((k === 'side' || k === 'combo') && f.ground) f.vx = f.face * 5.5; if (k === 'dash') f.vx = f.face * 9;
+      if ((k === 'side' || k === 'combo') && f.ground) f.vx = f.face * 5.5; if (k === 'dash') f.vx = f.face * (f.dsh > 0 ? 11.5 : 9);
     } else if (want('kick') && !f.atk) {
       use('kick'); if (Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
-      const k = up && !side ? 'flip' : f.ground ? (down && !side ? 'slide' : side ? 'round' : 'kick') : (down && !side ? 'stomp' : side ? 'fly' : 'spin');
+      const k = up && !side ? 'flip' : f.ground ? (down && !side || f.dsh > 0 ? 'slide' : side ? 'round' : 'kick') : (down && !side ? 'stomp' : side ? 'fly' : 'spin');
       f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: false }; f.dropT = 0;
       if (k === 'slide') f.vx = f.face * 11; if (k === 'round') f.vx = f.face * 3.5; if (k === 'fly') { f.vx = f.face * 9.5; f.vy = Math.min(f.vy, -2); } if (k === 'stomp') { f.vy = 10; f.vx *= 0.4; } if (k === 'flip' && f.ground) { f.vy = -7.5 * Math.sqrt(G.st.grav); f.ground = null; }
     } else if (G.story && down && f.ground && want('dodge') && Story.canRide(f)) {
@@ -178,6 +182,10 @@ function stepFighter(f) {
       if (f.ground || f.coy > 0) { use('jump'); f.vy = -TUNE.jump * Math.sqrt(c.jump * G.st.grav * (ev.grav ? 0.72 : 1)) * (ev.bounce ? 1.18 : 1); f.ground = null; f.coy = 0; Sound.jump(); dust(f); }
       else if (f.jumps > 0) { use('jump'); f.jumps--; f.vy = -TUNE.airJump * Math.sqrt(c.jump * G.st.grav * (ev.grav ? 0.72 : 1)); f.vx = i.x * spd * 0.9; Sound.jump(); fx.push({ k: 'halo', x: f.x, y: f.y, c: c.color, t: 0, life: 16 }); }
     }
+    if (f.dshw > 0 && !f.dsc && !f.atk && !f.crouch && !f.bike && !f.fly && (f.ground || f.airDodge)) {   // off you go. In the air it uses up your air dodge
+      f.dshw = 0; f.dsh = TUNE.dashTime; f.dsc = TUNE.dashTime + TUNE.dashRest; f.face = Math.sign(i.x) || f.face; f.dshd = f.face; if (!f.ground) f.airDodge = 0; Sound.dodge(); for (let q = 0; q < 4; q++) fx.push({ k: 'smoke', x: f.x - f.face * rand(8, 34), y: f.y - rand(2, 14), r: rand(8, 15), t: 0, life: 20 });
+    }
+    if (f.dsh > 0) { if (f.atk) f.dsh = 0; else if (f.vy < vy0 - 5) { f.dsh = 0; f.vx = f.dshd * spd * 1.35; } }   // hit out of it, or turn it into a long jump
     const busy = f.atk && f.ground;
     if (f.ground) {
       f.crouch = down && !side; const grip = ev.ice ? 0.022 : f.ground.ice ? 0.048 : 0.2; const tx = busy || f.crouch ? 0 : i.x * spd; f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
@@ -185,6 +193,7 @@ function stepFighter(f) {
       f.walk += Math.abs(f.vx) * 0.052;
       if (down && !f.ground.solid && !f.atk) { if (++f.dropT > 7) { f.y += 3; f.ground = null; f.fall = 12; f.dropT = 0; } } else f.dropT = 0;
     } else { f.vx = clamp(f.vx + i.x * 0.55, -Math.max(spd * 0.95, Math.abs(f.vx)), Math.max(spd * 0.95, Math.abs(f.vx))); if (Math.abs(i.x) < 0.2) f.vx *= 0.975; if (down && f.vy > -2 && !f.atk) f.vy += 0.55; }
+    if (f.dsh > 0) { f.dsh--; f.vx = f.dshd * spd * (f.dsh > 3 ? TUNE.dash : 1.35); if (!f.ground) f.vy = -g; if (f.dsh % 3 === 0) fx.push({ k: 'zip', x: f.x, y: f.y, d: f.dshd, c: c.color, t: 0, life: 13 }); }
   }
 
   // --- the attack in progress ---

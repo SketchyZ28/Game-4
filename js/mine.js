@@ -31,6 +31,7 @@ const Mine = {
     const air = !f.ground, a = f.atk, tuck = { t: 34, n: 14, l1: 96, k1: 124, m1: 84, k2: 118, a1: 70, a2: 104, b1: 62, b2: 104, w: 30 };
     if (f.win) return loopy('Win');
     if (f.stun > 0) return { ...still(at('Hit', 0.3 + 0.12 * Math.sin(t * 0.7))), spin: f.launch ? t * 0.42 * (Math.sign(f.vx) * f.face || 1) : 0 };
+    if (f.dsh > 0 && !a) return P({ t: 38, n: -18, l1: 62 * Math.sin(t * 1.1), k1: 50, m1: -62 * Math.sin(t * 1.1), k2: 60, a1: -78, a2: 12, b1: -92, b2: 12, w: 100, f: 'angry' });
     if (f.dodge > 0) return { ...P(tuck), spin: (24 - f.dodge) * 0.27 * (Math.sign(f.vx || 1) * f.face) };
     if (f.pow) { const m = f.pow.as || f.c.move, q = f.pow.t; if (m === 'rush') return still(loopy('Run')); if (m === 'slam' && f.vy > 0) return P({ t: 4, l1: 4, k1: 4, m1: -6, k2: 4, a1: 160, a2: 6, b1: 150, b2: 6, w: 160, f: 'shout' }); return f.scene ? at('Power', 0.62) : still(at('Power', q < 18 ? q / 18 * 0.5 : 0.54 + 0.13 * (1 + Math.sin(q * 0.2)))); }
     if (a) {

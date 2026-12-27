@@ -52,7 +52,7 @@ const Ctl = {
   }
 };
 Ctl.load();
-function drawHow() { const f = a => Ctl.names(a).split(', ')[0], mv = Ctl.names('l') === 'A, Left arrow' ? 'arrows or WASD move' : ['l', 'r', 'u', 'd'].map(f).join(' ') + ' move'; $('hKeys').textContent = `Keyboard: ${mv}, ${f('jump')} jump, ${f('atk')} hit, ${f('kick')} kick, ${f('dodge')} dodge (hold it to block), ${f('pow')} power.`; }
+function drawHow() { const f = a => Ctl.names(a).split(', ')[0], mv = Ctl.names('l') === 'A, Left arrow' ? 'arrows or WASD move' : ['l', 'r', 'u', 'd'].map(f).join(' ') + ' move'; $('hKeys').textContent = `Keyboard: ${mv}, ${f('jump')} jump, tap a direction twice to dash, ${f('atk')} hit, ${f('kick')} kick, ${f('dodge')} dodge (hold it to block), ${f('pow')} power.`; }
 addEventListener('load', () => Ctl.init());
 
 // ---------------- blocking: builds up, peaks, then fades ----------------

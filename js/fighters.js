@@ -59,6 +59,7 @@ function drawFighter(f, t) {
   }
   if (f.blk > 0 && !stun && !air) { drop = 6; lean = 0.12; sF = -1.5; eF = -1.15; sB = -1.35; eB = -1.35; h1 = -0.65; k1 = 1.05; h2 = 0.35; k2 = 0.6; bob = 0; }
   if (stun) { lean = -0.5; sF = -1.9 + Math.sin(t * 0.8) * 0.4; sB = 1.7 + Math.cos(t * 0.8) * 0.4; eF = eB = -0.2; h1 = -0.9; h2 = 0.2; k1 = 0.5; k2 = 0.9; if (f.launch) spin = -t * 0.42 * (Math.sign(f.vx) * f.face || 1) * -1; }
+  if (f.dsh > 0 && !a && !stun) { const q = Math.sin(t * 1.1); lean = 0.72; bob = 0; sF = 1.5; eF = -0.3; sB = 1.75; eB = -0.3; h1 = -1.15 * q - 0.2; k1 = 0.9 + 0.6 * q; h2 = 1.15 * q - 0.2; k2 = 0.9 - 0.6 * q; }
   if (f.dodge > 0) { spin = (24 - f.dodge) * 0.27 * (Math.sign(f.vx || 1) * f.face); h1 = -1.4; k1 = 2; h2 = -1.2; k2 = 2; }
   if (f.pow) {
     const m = f.pow.as || c.move, pt = f.pow.t;
