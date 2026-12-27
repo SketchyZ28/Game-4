@@ -5,7 +5,7 @@
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
   { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
-  { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
+  { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',

@@ -42,7 +42,7 @@ const Net = {
     if (d.pk !== r.pk && byId(d.pick) && Friends.has(byId(d.pick))) { r.pk = d.pk; r.id = d.pick; if (r.on) { slots[r.slot].id = d.pick; Net.redraw(); } }
     if (!r.on) Net.claim(r);
   },
-  fill(slot, o) { for (const r of Net.R) if (r.on && r.slot === slot) { if (r.h & 1) o.hold = true; if (r.h & 2) o.blk = true; if (r.x || r.y) { o.x = r.x; o.y = r.y; } for (const k of Net.B) if (r.p[k]) { o[k] = true; r.p[k] = false; } } },
+  fill(slot, o) { for (const r of Net.R) if (r.on && r.slot === slot) { if (r.h & 1) o.hold = true; if (r.h & 2) o.blk = true; if (r.h & 4) o.jh = true; if (r.x || r.y) { o.x = r.x; o.y = r.y; } for (const k of Net.B) if (r.p[k]) { o[k] = true; r.p[k] = false; } } },
   tick(now) {   // main screen, once per drawn frame
     if (!Net.host) return; for (const r of Net.R) if (r.on && now - r.last > 3500) Net.drop(r); if (now - Net.sent < 31) return; Net.sent = now; const on = Net.R.filter(r => r.c && r.c.open && now - r.last < 3500); if (!on.length) { Net.evs = []; return; }
     const w = Net.pack(); for (const r of on) { delete w.L; if (w.lk && r.lk !== w.lk) w.L = G.st.lv; w.you = r.on ? r.slot : -1; w.me = r.on ? slots[r.slot].id : null; try { r.c.send(w); } catch (e) {} Net.sendMine(r); } Net.evs = [];
@@ -121,7 +121,7 @@ const Net = {
   loop(now, dt) {   // replaces the normal game loop on a phone that joined
     const fr = Input.poll(), m = Net.me; if (!$('guest').hidden) { for (const p of fr) { let i = FIGHTERS.findIndex(f => f.id === m.pick); const n = i, cols = getComputedStyle($('gTiles')).gridTemplateColumns.split(' ').length; if (p.hit('r')) i++; if (p.hit('l')) i--; if (p.hit('d')) i += cols; if (p.hit('u')) i -= cols; if (i !== n) { const go = Math.sign(i - n); i = (i + FIGHTERS.length) % FIGHTERS.length; while (!Friends.has(FIGHTERS[i])) i = (i + go + FIGHTERS.length) % FIGHTERS.length; Net.mine(FIGHTERS[i].id); m.pk++; Sound.select(); } } }
     else for (const p of fr) if (p.hit('start')) m.b[5]++;
-    const o = Input.get(0); Input.used(); let ch = Math.abs(o.x - m.x) > 0.08 || Math.abs(o.y - m.y) > 0.08 || (!o.x && m.x) || (!o.y && m.y); Net.B.forEach((k, i) => { if (o[k]) { m.b[i]++; ch = true; } }); const hd = (o.hold ? 1 : 0) | (o.blk ? 2 : 0); if (hd !== m.h) { m.h = hd; ch = true; } m.x = o.x; m.y = o.y;
+    const o = Input.get(0); Input.used(); let ch = Math.abs(o.x - m.x) > 0.08 || Math.abs(o.y - m.y) > 0.08 || (!o.x && m.x) || (!o.y && m.y); Net.B.forEach((k, i) => { if (o[k]) { m.b[i]++; ch = true; } }); const hd = (o.hold ? 1 : 0) | (o.blk ? 2 : 0) | (o.jh ? 4 : 0); if (hd !== m.h) { m.h = hd; ch = true; } m.x = o.x; m.y = o.y;
     if (Net.con && Net.con.open && (ch || now - Net.sent > 60)) { Net.sent = now; try { Net.con.send({ id: Net.cid, q: ++m.q, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100, b: m.b.slice(), pick: m.pick, pk: m.pk, h: m.h, lk: Net.lk || '', got: Net.got || [] }); } catch (e) {} }
     if (Net.con && now - Net.at > 5000) Net.lose('Lost the main screen. Trying again...');
     acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { if (G.demo) step(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
@@ -141,7 +141,7 @@ $('gLeave').onclick = () => { location.href = location.pathname; };
 
 // ================= joined phones: the main screen sends its home-made fighters over in small pieces =================
 Net.sendMine = r => {   // one piece per message, over and over until that phone says it has them
-  const need = G.f.map(f => f.c).filter((c, i, a) => c.mine && a.indexOf(c) === i && !(r.got || []).includes(c.id + '@' + c.mine.ver)); if (!need.length) return; const c = need[0], s = c.str || (c.str = JSON.stringify({ ch: { ...c.mine, story: {} }, cfg: c.cfg })), n = Math.ceil(s.length / 7000); r.pc = ((r.pc || 0) + 1) % n; try { r.c.send({ my: [c.id, c.mine.ver, r.pc, n, s.slice(r.pc * 7000, r.pc * 7000 + 7000)] }); } catch (e) {}
+  const need = G.f.map(f => f.c).filter((c, i, a) => c.mine && !c.raw && a.indexOf(c) === i && !(r.got || []).includes(c.id + '@' + c.mine.ver)); if (!need.length) return; const c = need[0], s = c.str || (c.str = JSON.stringify({ ch: { ...c.mine, story: {} }, cfg: c.cfg })), n = Math.ceil(s.length / 7000); r.pc = ((r.pc || 0) + 1) % n; try { r.c.send({ my: [c.id, c.mine.ver, r.pc, n, s.slice(r.pc * 7000, r.pc * 7000 + 7000)] }); } catch (e) {}
 };
 Net.takeMine = a => {
   const [id, ver, i, n, s] = a, key = id + '@' + ver; if (typeof s !== 'string' || !(n > 0 && n < 400) || (Net.got || []).includes(key)) return; const q = Mine.far[key] || (Mine.far[key] = { n: 0, p: [] }); if (q.p[i] === undefined) { q.p[i] = s; q.n++; } if (q.n < n) return;

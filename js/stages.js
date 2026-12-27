@@ -19,19 +19,20 @@ function paintBg(st) {   // painted once: [sky, far layer]
   st.sky.forEach((c, i) => g.addColorStop([0, 0.42, 0.75, 1][i], c)); ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 720);
   if (st.id === 'space' || st.id === 'moon' || st.id === 'rooftop') for (let i = 0; i < (st.id === 'rooftop' ? 90 : 420); i++) { ctx.globalAlpha = 0.25 + seeded(i) * 0.75; ctx.fillStyle = i % 9 ? '#fff' : '#ffd9a8'; const r = seeded(i + 900) * 1.5 + 0.4; ctx.beginPath(); ctx.arc(seeded(i + 40) * 1280, seeded(i + 400) * (st.id === 'rooftop' ? 280 : 640), r, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1;
+  if (st.id === 'harbor') { const m = ctx.createRadialGradient(900, 250, 6, 900, 250, 330); m.addColorStop(0, 'rgba(255,250,224,.95)'); m.addColorStop(0.16, 'rgba(255,248,214,.9)'); m.addColorStop(0.18, 'rgba(255,240,190,.32)'); m.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = m; ctx.fillRect(500, 0, 780, 620); }   // the moon behind the fog
   if (st.id === 'moon') {
     for (let i = 0; i < 90; i++) { const u = seeded(i + 5), x = u * 1400 - 60, y = 470 - u * 420 + (seeded(i + 77) - 0.5) * 110, r = 40 + seeded(i + 31) * 80, m = ctx.createRadialGradient(x, y, 0, x, y, r); m.addColorStop(0, ['rgba(160,150,230,.10)', 'rgba(240,200,170,.09)', 'rgba(220,100,160,.06)'][i % 3]); m.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = m; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
     const e = ctx.createRadialGradient(930, 150, 8, 960, 190, 105); e.addColorStop(0, '#bfe9ff'); e.addColorStop(0.5, '#2f7fd6'); e.addColorStop(1, '#0a1c4a'); ctx.fillStyle = e; ctx.beginPath(); ctx.arc(960, 190, 92, 0, 7); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(95,180,110,.75)'; [[920, 150, 34, 22], [980, 215, 40, 26], [1015, 140, 20, 30]].forEach(q => { ctx.beginPath(); ctx.ellipse(...q, 0.5, 0, 7); ctx.fill(); });
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 7; ctx.lineCap = 'round'; [[890, 185, 960], [940, 120, 1000], [930, 245, 1010]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2, b - 14, c, b + 4); ctx.stroke(); }); ctx.restore();
-  } else if (st.id !== 'space' && st.id !== 'ember' && st.id !== 'candy' && st.id !== 'blue' && st.id !== 'castle' && st.id !== 'theater') {
+  } else if (st.id !== 'space' && st.id !== 'ember' && st.id !== 'candy' && st.id !== 'blue' && st.id !== 'castle' && st.id !== 'theater' && st.id !== 'harbor') {
     const sx = st.id === 'rooftop' ? 640 : 300, sy = st.id === 'rooftop' ? 455 : 330, s = ctx.createRadialGradient(sx, sy, 20, sx, sy, 380);
     s.addColorStop(0, 'rgba(255,245,200,.95)'); s.addColorStop(0.3, 'rgba(255,215,130,.4)'); s.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = s; ctx.fillRect(0, 0, 1280, 720);
     ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, 84, 0, 7); ctx.fill();
     for (let i = 0; i < 16; i++) { ctx.fillStyle = `rgba(255,${200 - i * 3},${170 - i * 3},.13)`; const x = seeded(i + 60) * 1280, y = 90 + seeded(i + 61) * 300, w = 90 + seeded(i + 62) * 200; ctx.beginPath(); ctx.ellipse(x, y, w, 9 + seeded(i) * 12, 0, 0, 7); ctx.fill(); }
   }
   const far = mk(2000, 620);
-  if (['ruins', 'site', 'space', 'ember', 'candy', 'blue', 'castle', 'theater'].includes(st.id)) Maps.paint(st.id);
+  if (['ruins', 'site', 'space', 'ember', 'candy', 'blue', 'castle', 'theater', 'harbor'].includes(st.id)) Maps.paint(st.id);
   else if (st.id === 'rooftop') for (let L = 0; L < 2; L++) for (let i = 0; i < 34; i++) {
     const x = i * 62 - 20 + seeded(i + L * 50) * 22, h = (L ? 130 : 220) + seeded(i * 3 + L * 9) * (L ? 170 : 260), w = 50 + seeded(i + 8 + L) * 36, y = 620 - h;
     ctx.fillStyle = L ? '#3a1a45' : '#7a3565'; ctx.fillRect(x, y, w, h); if (i % 4 === 0) ctx.fillRect(x + w / 2 - 2, y - 40, 4, 40);

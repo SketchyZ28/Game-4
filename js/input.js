@@ -7,7 +7,7 @@
 const Input = (() => {
   const keys = {}, pressed = {}, pads = {};            // pads: gamepad index -> player slot
   const touch = { x: 0, y: 0, atk: false, jump: false, dodge: false, pow: false, kick: false };
-  const hold = { dodge: false, block: false };           // touch buttons being held down
+  const hold = { dodge: false, block: false, jump: false };           // touch buttons being held down
   addEventListener('keydown', e => {
     Sound.init(); if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = Ctl.keys[e.code];
     if (e.code === 'KeyP' || e.code === 'Escape') { if (!e.repeat) onPause(); return; }
@@ -61,13 +61,13 @@ const Input = (() => {
     get(slot) {   // called once per game step; presses are used up
       const o = { x: 0, y: 0, jump: false, atk: false, dodge: false, pow: false, kick: false, hold: false, blk: false };
       if (slot === 0) {
-        o.hold = held('dodge') || hold.dodge; o.blk = held('block') || hold.block;
+        o.hold = held('dodge') || hold.dodge; o.blk = held('block') || hold.block; o.jh = held('jump') || hold.jump;
         o.x = (held('r') ? 1 : 0) - (held('l') ? 1 : 0) || touch.x; o.y = (held('d') ? 1 : 0) - (held('u') ? 1 : 0) || touch.y;
         for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) { if (pressed[k] || touch[k]) o[k] = true; pressed[k] = touch[k] = false; }
       }
       for (const p of frame) if (p.slot === slot) {
         if (p.x || p.y) { o.x = p.x; o.y = p.y; }
-        for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) if (p.hit('_' + k)) o[k] = true; if (p.now._dodge) o.hold = true; if (p.now._block) o.blk = true;
+        for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) if (p.hit('_' + k)) o[k] = true; if (p.now._dodge) o.hold = true; if (p.now._block) o.blk = true; if (p.now._jump) o.jh = true;
       }
       if (Net.host) Net.fill(slot, o);
       return o;

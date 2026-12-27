@@ -129,6 +129,7 @@ function stepFighter(f) {
   for (const k of BTN) { if (i[k]) f.buf[k] = 8; else if (f.buf[k] > 0) f.buf[k]--; }
   if (f.cpu) { if (f.ground && !f.blk && !f.atk && !(f.stun > 0) && !(f.ai.guard > 0) && !G.theater) { const e = Game.nearest(f); if (e && Math.abs(e.x - f.x) < 150 && Math.abs(e.y - f.y) < 90 && Math.random() < (e.atk ? [0.01, 0.035, 0.07] : [0.0008, 0.003, 0.006])[G.level]) f.ai.guard = Math.round(rand(20, 50)); }
     if (i.dodge && f.ground && !f.blk && Math.random() < 0.5) { i.dodge = false; f.ai.guard = Math.round(rand(16, 58)); } if (f.ai.guard > 0) { f.ai.guard--; i.blk = true; i.x = 0; i.jump = i.atk = i.kick = i.pow = false; } }   // CPUs block about half the time they would dodge
+  f.jh = !!i.jh;   // jump held down: jetpacks
   // ---- dash: the same direction twice, fast ----
   { const s = Math.abs(i.x) > 0.6 ? Math.sign(i.x) : 0; if (s && s !== f.held) { if (s === f.tapD && G.t - f.tapT < TUNE.dashTap && !f.cpu) { f.dshw = 8; f.tapD = 0; } else { f.tapD = s; f.tapT = G.t; } } if (s || Math.abs(i.x) < 0.3) f.held = s; if (f.dshw > 0) f.dshw--; if (f.dsc > 0) f.dsc--; if (f.stun > 0 || f.pow || f.dodge > 0 || f.blk > 0 || f.ledge > 0) f.dsh = 0;
     if (f.cpu && s && f.ground && !f.dsc && !f.atk && !G.theater && !G.scroll && Math.random() < [0.002, 0.007, 0.014][G.level]) { const e = Game.nearest(f), p = f.ground; if (e && (e.x - f.x) * s > 230 && Math.abs(e.y - f.y) < 90 && Math.abs(f.x + s * 210 - p.x) < p.w / 2) f.dshw = 2; } }
@@ -209,7 +210,7 @@ function stepFighter(f) {
   // --- move, gravity, landing ---
   if (f.ground) { const p = f.ground; f.x += (p.dx || 0); f.y = p.y; f.vy = 0; if (Math.abs(f.x + f.vx - p.x) > p.w / 2 + 6) { if (f.pow) f.vx = 0; else { f.ground = null; f.coy = 6; } } }
   if (f.coy > 0) f.coy--;
-  if (!f.ground && !f.ledge) { if (!f.pow || (!['slam', 'vortex', 'knives', 'feathers'].includes(f.pow.as || c.move))) f.vy += g * (f.stun > 0 ? 0.82 : 1); if (!f.stun && !f.pow) f.vy = Math.min(f.vy, (i.y > 0.55 ? TUNE.maxFall * 1.45 : TUNE.maxFall) * Math.sqrt(ev.grav || 1)); if (f.stun > 0) { f.vx *= 0.978; if (f.vy < 0) f.vy *= 0.985; } }
+  if (!f.ground && !f.ledge) { if (!f.pow || (!['slam', 'vortex', 'knives', 'feathers', 'storm'].includes(f.pow.as || c.move))) f.vy += g * (f.stun > 0 ? 0.82 : 1); if (!f.stun && !f.pow) f.vy = Math.min(f.vy, (i.y > 0.55 ? TUNE.maxFall * 1.45 : TUNE.maxFall) * Math.sqrt(ev.grav || 1)); if (f.stun > 0) { f.vx *= 0.978; if (f.vy < 0) f.vy *= 0.985; } }
   const oy = f.y, ox = f.x; f.x += f.vx; if (!f.ledge) f.y += f.vy;
   if (f.fall > 0) f.fall--;
   if (!f.ground && !f.ledge && f.vy >= 0) for (const p of G.plats) {

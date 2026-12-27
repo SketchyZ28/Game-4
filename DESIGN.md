@@ -57,7 +57,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Every new world adds a fighter to unlock (`js/brittle.js`). First one: Brittle [x]
 4. Goldgate Castle (`js/castle.js`): the Gilded Guard has been protecting an empty throne. The king was never drawn, so the guards are chess pieces and the boss is a crown and robe with nobody inside (kneel to dodge, hit him while the crown is thrown). Under the throne: the ending planned on day one, where the First Draft gets the crown. He came back and it doesn't fit any more. The Marionette knows that, and the Thief notices. Catapults, chandeliers, slamming gates. Unlocks Princess Ruckus (`js/ruckus.js`), pet Hopkins, map look Castle [x]
 5. Clockwork Theater (`js/theater.js`): the Marionette's betrayal, and why. When her key runs down she stops, and for forty years somebody came in the dark and wound it: the First Draft. She promised him every page the crew found, in return for a key that winds itself. She hands them over, then doesn't use the key. The Thief winds her old one: "You could have just ASKED us." So he has every page now. Street, costume room, makeup room, the cogs, the stage. Boss: The Director (hold your pose, spotlights, props, rewinds everybody, winds down). Unlocks Powderkeg (`js/keg.js`), pet Tock, map look Theater [x]
-6. Truce Harbor: Captain Truce once made a deal with him [ ]
+6. Truce Harbor (`js/harbor.js`): boats crash in the fog and every wall has a wanted poster of a raccoon, Captain Koon, who took the lightning out of the lighthouse. There were two lights: the other was an anglerfish's lure. Boats couldn't tell them apart, so he turned the real one off and walked them home by lantern every night. Captain Truce's secret: the First Draft once came asking for a boat out of the story. Truce refused, and promised to tell nobody he was alive. The light comes back on and shows the lake is already half blank.
 7. Moonlit Lake: Moonfeather is fading [ ]
 8. Finale, past the edge of the page: the space land. The tech pieces get the crew home. Choose: erase him, or finish his drawing and he joins as a fighter [ ]
 
@@ -67,7 +67,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 3. Ember Peak (Cinderfist), playable. Boss: The Destroyer. Pet: Toast. `js/ember.js`
 4. Goldgate Castle (The Gilded Guard), playable. Boss: His Majesty, Nobody. Pet: Hopkins
 5. Clockwork Theater (Midnight Marionette), playable. Boss: The Director. Pet: Tock
-6. Truce Harbor (Captain Truce)
+6. Truce Harbor (Captain Truce), playable. Jetpack stretch: hold jump to fly. Boss: The False Light. Pet: Bosun, who fishes you out of holes. Unlocks Captain Koon (`js/koon.js`), drawn by hand in the character maker
 7. Moonlit Lake (Moonfeather)
 
 ## Pets
