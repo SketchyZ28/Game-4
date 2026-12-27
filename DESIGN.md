@@ -55,7 +55,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Idea: the Throttle Bots fighters come from a robot notebook next door [ ]
    - Every new world adds a fighter to unlock (`js/brittle.js`). First one: Brittle [x]
 4. Goldgate Castle (`js/castle.js`): the Gilded Guard has been protecting an empty throne. The king was never drawn, so the guards are chess pieces and the boss is a crown and robe with nobody inside (kneel to dodge, hit him while the crown is thrown). Under the throne: the ending planned on day one, where the First Draft gets the crown. He came back and it doesn't fit any more. The Marionette knows that, and the Thief notices. Catapults, chandeliers, slamming gates. Unlocks Princess Ruckus (`js/ruckus.js`), pet Hopkins, map look Castle [x]
-5. Clockwork Theater: the Marionette's betrayal, and why [ ]
+5. Clockwork Theater (`js/theater.js`): the Marionette's betrayal, and why. When her key runs down she stops, and for forty years somebody came in the dark and wound it: the First Draft. She promised him every page the crew found, in return for a key that winds itself. She hands them over, then doesn't use the key. The Thief winds her old one: "You could have just ASKED us." So he has every page now. Street, costume room, makeup room, the cogs, the stage. Boss: The Director (hold your pose, spotlights, props, rewinds everybody, winds down). Unlocks Powderkeg (`js/keg.js`), pet Tock, map look Theater [x]
 6. Truce Harbor: Captain Truce once made a deal with him [ ]
 7. Moonlit Lake: Moonfeather is fading [ ]
 8. Finale, past the edge of the page: the space land. The tech pieces get the crew home. Choose: erase him, or finish his drawing and he joins as a fighter [ ]
@@ -65,7 +65,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 2. The Lost Ruins (The Hooded Thief), playable. Boss: Old Rumblestone. Pet: Pebble (took the place of Pickpocket Alley)
 3. Ember Peak (Cinderfist), playable. Boss: The Destroyer. Pet: Toast. `js/ember.js`
 4. Goldgate Castle (The Gilded Guard), playable. Boss: His Majesty, Nobody. Pet: Hopkins
-5. Clockwork Theater (Midnight Marionette)
+5. Clockwork Theater (Midnight Marionette), playable. Boss: The Director. Pet: Tock
 6. Truce Harbor (Captain Truce)
 7. Moonlit Lake (Moonfeather)
 
@@ -109,3 +109,7 @@ Couch play works on several phones and tablets: one is the main screen, the othe
 ## Added while building (not in the notebook, easy to remove)
 - **The Randomizer**: every so often the rules change for everybody (giants, low gravity, ice...). Fits the "Random" in the name. On/off switch in the menu.
 - The 8 Throttle Bots riders are playable guests.
+
+## Costumes
+- [x] Hats and face paint for every fighter (`js/wear.js`), from the notebook's "customize the skins". Three hats and three faces are found backstage in the Clockwork Theater, the rest cost 150 gems each in the Costumes menu
+- [ ] Whole outfits and different weapons

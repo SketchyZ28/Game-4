@@ -5,7 +5,7 @@
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
   { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
-  { name: 'Clockwork Theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
+  { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
@@ -33,7 +33,7 @@ const PETS = {};
 const RIDE_LEVEL = 3, xpNeed = lv => 18 + lv * 12;
 
 // ---- saved on this device ----
-const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0, at: null, pets: [], lands: {}, land: 0, seen: {} };
+const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0, at: null, wear: {}, own: null, pets: [], lands: {}, land: 0, seen: {} };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('urs-save') || '{}')); } catch (e) {}
 if (SAVE.pet) { const i = SAVE.pets.findIndex(p => p.id === SAVE.pet.id); if (i < 0) SAVE.pets.push(SAVE.pet); else SAVE.pets[i] = SAVE.pet; }
 const record = id => id === 'notebook' ? SAVE : SAVE.lands[id] || (SAVE.lands[id] = { cleared: 0, pages: [], best: 0 });   // what you have done in each land
@@ -62,7 +62,7 @@ const Story = {
   },
   bits: L => (L.bits || []).map(([k, x, y, w]) => ({ k, x, y, w: w || 0, t: 0 })),
   owns: id => SAVE.pets.some(p => p.id === id),
-  plats: L => [...L.ground.map(([a, b, y], i) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0, d: 900, sd: i + 1 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...(L.crumble || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, cr: true, ct: 0 })), ...(L.sink || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, sk: true })), ...(L.piston || []).map(([x, y, w, a]) => ({ x, y, w, dx: 0, by: y, pi: a })), ...(L.raft ? [{ x: L.raft.from, y: 0, w: L.raft.w, dx: 0, solid: true, raft: true, d: 90 }] : []), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
+  plats: L => [...L.ground.map(([a, b, y], i) => ({ x: (a + b) / 2, y, w: b - a, solid: true, dx: 0, d: 900, sd: i + 1 })), ...L.plats.map(([x, y, w]) => ({ x, y, w, dx: 0 })), ...(L.crumble || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, cr: true, ct: 0 })), ...(L.sink || []).map(([x, y, w]) => ({ x, y, w, dx: 0, by: y, sk: true })), ...(L.piston || []).map(([x, y, w, a]) => ({ x, y, w, dx: 0, by: y, pi: a })), ...(L.wheel || []).flatMap(([cx, cy, R, n, v, w]) => Array.from({ length: n }, (q, i) => ({ x: cx + Math.cos(i / n * 6.283) * R, y: cy + Math.sin(i / n * 6.283) * R, w, dx: 0, wh: [cx, cy, R, i / n * 6.283, v] }))), ...(L.raft ? [{ x: L.raft.from, y: 0, w: L.raft.w, dx: 0, solid: true, raft: true, d: 90 }] : []), ...L.lift.map(([x, y, w, mx, sp]) => ({ x, y, w, mx, sp, bx: x, dx: 0 }))],
   crew() { const n = opts.friends; return slots.filter((s, i) => i === 0 || !s.cpu || slots.slice(1, i + 1).filter(q => q.cpu).length <= n - slots.slice(1).filter(q => !q.cpu).length); },
   humans: () => G.f.filter(f => !f.cpu), leader() { const h = Story.humans(); return h.find(f => !(f.dead > 0)) || h[0]; },
   floorAt(x) { let b = null, d = 1e9; for (const p of G.plats) if (p.solid) { const q = Math.max(0, Math.abs(x - p.x) - p.w / 2); if (q < d) { d = q; b = p; } } return b; },

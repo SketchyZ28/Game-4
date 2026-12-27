@@ -100,7 +100,7 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 /* kick button, stage picker and map maker */
 #bk{--s:72px;right:22px;bottom:160px;background:#ff9d3c}
 @media(orientation:portrait){#bk{right:112px;bottom:206px}}
-#mapsB{min-height:52px;padding:0 18px;border-radius:14px;background:#ff9d3c;color:var(--ink);font-weight:800;border:4px solid var(--ink)}@media(max-height:460px){#mapsB{min-height:44px;padding:0 13px}}
+#mapsB,#dressB{min-height:52px;padding:0 18px;border-radius:14px;background:#ff9d3c;color:var(--ink);font-weight:800;border:4px solid var(--ink)}@media(max-height:460px){#mapsB,#dressB{min-height:44px;padding:0 13px}}
 #stages{justify-content:flex-start}#stages>*{flex-shrink:0}#stages>:first-child{margin-top:auto}#stages>:last-child{margin-bottom:auto}#stages h2{font-size:clamp(24px,6vmin,42px)}
 #sgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44vw),1fr));gap:12px;width:min(1040px,100%);align-items:start}
 .stg{display:flex;flex-direction:column;gap:5px}#stages .pic{position:relative;padding:0;min-height:0;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--ink);display:flex;flex-direction:column}#stages .stg.me .pic{border-color:var(--sun)}
@@ -136,3 +136,7 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 /* room for unlocked fighters */
 @media(min-width:621px){#tiles,#gTiles{grid-template-columns:repeat(9,minmax(0,1fr))}}@media(max-width:620px){#tiles,#gTiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile span{font-size:10.5px;letter-spacing:0}}
 .petBtns{display:flex;flex-direction:column;gap:6px}.petBtns button{min-height:36px;padding:0 11px;font-size:15px}.petBtns button:disabled{opacity:.45}#resPet{color:#7fe3ff;font-weight:800;margin:0}#resPet:empty{display:none}
+@media(min-width:621px){#tiles,#gTiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
+#dress:not([hidden]){display:flex;flex-direction:row;flex-wrap:wrap;gap:12px 34px;align-items:center;justify-content:center}#drCv{width:min(330px,72vw,68vh);border-radius:22px;border:5px solid #ffd24a}#dress h2{margin:0 0 6px}.pickr{display:flex;align-items:center;gap:8px;margin:6px 0}.pickr b{min-width:9.5em;text-align:center;font-size:19px}.pickr button{min-width:48px;min-height:42px}#drNote{min-height:1.4em;margin:6px 0;max-width:22em}#drGems{font-weight:800;color:#7fe3ff}#drBuy:disabled{opacity:.45}
+
+#dressB{background:#f27ad8}
