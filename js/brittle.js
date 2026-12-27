@@ -8,7 +8,7 @@ const Friends = {   // who has joined the crew on this device
   add(id) { if (Friends.list.includes(id)) return false; Friends.list.push(id); Friends.keep(); return true; }, keep() { try { localStorage.setItem('urs-friends', JSON.stringify(Friends.list)); } catch (e) {} }, open: () => FIGHTERS.filter(Friends.has)
 };
 const NEW = [
-  { id: 'brittle', name: 'BRITTLE', color: '#ff8fc0', accent: '#ffe08a', weight: 1.04, speed: 1.1, pow: 1.17, jump: 1.1, metal: ['#ffd6e8', '#f06ba8', '#7a1f4a'], needs: 'candy', where: 'Sugarcoat',
+  { id: 'brittle', name: 'BRITTLE', color: '#ff8fc0', accent: '#ffe08a', weight: 0.99, speed: 1.1, pow: 1.09, jump: 1.1, metal: ['#ffd6e8', '#f06ba8', '#7a1f4a'], needs: 'candy', where: 'Sugarcoat',
     move: 'shatter', l1: 'I AM', l2: 'TOTALLY FINE!!', bg: ['#7a1f4a', '#ff9cc4'], boom: 'CRRRACK!!', say: "I'm fine. I'm fine. I'm FINE!", tip: 'Hard candy girl. Shatters into pieces, then pulls herself together.' }
 ];
 NEW.forEach(h => { h.hero = h.id; h.head = h.id; FIGHTERS.push(h); });
