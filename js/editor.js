@@ -20,10 +20,11 @@ const Editor = {
   add(k) {
     const L = Editor.lv, c = Editor.cam; if (L.p.length >= LIMIT) return Editor.say('That is the most pieces a map can hold.'); if (k === 'f' && L.p.filter(q => q[0] === 'f').length >= 4) return Editor.say('There are already 4 start spots, one for each fighter.');
     Editor.mark(); const x = Editor.snap(c.x), y = Editor.snap(c.y), under = L.p.filter(q => 'gp'.includes(q[0]) && Math.abs(q[1] - x) < q[3] / 2 && q[2] > y - 200).sort((a, b) => a[2] - b[2])[0], fy = under ? under[2] : y;
-    L.p.push({ g: ['g', x, y, 400, 220, 0], p: ['p', x, y, 220, 0, 0], m: ['m', x, y, 200, 160, 0], s: ['s', x, fy, 0, 0, 0], k: ['k', x, fy, 120, 0, 0], d: ['d', x, fy, 0, 0, 0], f: ['f', x, fy, 0, 0, 0] }[k]); Editor.sel = L.p.length - 1; Editor.dirty(); Editor.ui(); Sound.select();
+    L.p.push({ g: ['g', x, y, 400, 220, 0], p: ['p', x, y, 220, 0, 0], i: ['p', x, y, 260, 0, 0, 1], m: ['m', x, y, 200, 160, 0], s: ['s', x, fy, 0, 0, 0], k: ['k', x, fy, 120, 0, 0], d: ['d', x, fy, 0, 0, 0], f: ['f', x, fy, 0, 0, 0] }[k]); Editor.sel = L.p.length - 1; Editor.dirty(); Editor.ui(); Sound.select();
   },
   copy() { const q = Editor.lv.p[Editor.sel]; if (!q) return; if (Editor.lv.p.length >= LIMIT) return Editor.say('That is the most pieces a map can hold.'); if (q[0] === 'f' && Editor.lv.p.filter(o => o[0] === 'f').length >= 4) return Editor.say('There are already 4 start spots, one for each fighter.'); Editor.mark(); const n = q.slice(); n[1] = clamp(n[1] + Math.max(80, q[3] + 60), -6000, 6000); Editor.lv.p.push(n); Editor.sel = Editor.lv.p.length - 1; Editor.dirty(); Editor.ui(); },
   del() { if (!Editor.lv.p[Editor.sel]) return; Editor.mark(); Editor.lv.p.splice(Editor.sel, 1); Editor.sel = -1; Editor.dirty(); Editor.ui(); Sound.tick(); },
+  freeze() { const q = Editor.lv.p[Editor.sel]; if (!q) return; Editor.mark(); if (q[6]) q.length = 6; else q[6] = 1; Editor.dirty(); Editor.ui(); Sound.tick(); if (q[6]) Editor.say('Brr! That piece is slippery now.'); },
   look() { const q = Editor.lv.p[Editor.sel]; if (!q) return; Editor.mark(); if (q[0] === 'd') q[4] = (q[4] + 1) % 3; if (q[0] === 'm') { const r = Math.max(80, Math.hypot(q[4], q[5])); if (!q[5]) { q[4] = 0; q[5] = Math.min(400, r); } else { q[4] = r; q[5] = 0; } } Editor.dirty(); Editor.ui(); },
   box(q) { const [k, x, y, w, a] = q; return k === 'g' ? [x - w / 2, y - 6, w, a + 6] : 'pm'.includes(k) ? [x - w / 2, y - 6, w, 34] : k === 'k' ? [x - w / 2, y - 34, w, 40] : k === 's' ? [x - 44, y - 38, 88, 44] : k === 'f' ? [x - 32, y - 104, 64, 108] : [x - 48, y - 120, 96, 124]; },
   handles() { const q = Editor.lv.p[Editor.sel]; if (!q) return []; const [k, x, y, w, a, b] = q, o = []; if ('gpmk'.includes(k)) { const h = k === 'g' ? Math.min(a / 2, 110) : 10; const e = (isTouch() ? 12 : 0) / Editor.cam.z; o.push(['l', x - w / 2 - e, y + h], ['r', x + w / 2 + e, y + h]); } if (k === 'g') o.push(['b', x, y + a]); if (k === 'm') o.push(['m', x + a, y - b]); return o; },
@@ -68,7 +69,7 @@ const Editor = {
   },
   ui() {
     const E = Editor, L = E.lv, q = L.p[E.sel]; $('eUndo').disabled = !E.undo.length; $('eRedo').disabled = !E.redo.length; $('eTheme').lastChild.textContent = THEMES[L.th].name; $('eScroll').lastChild.textContent = SPEED_NAMES[L.sc]; $('eSel').hidden = !q; $('eAdd').hidden = !!q; if (!q) return;
-    $('eKind').textContent = E.KIND[q[0]]; $('eLook').hidden = !'dm'.includes(q[0]); $('eLook').textContent = q[0] === 'm' ? (q[5] ? 'Go sideways' : 'Go up and down') : 'Change look';
+    $('eKind').textContent = q[6] ? { g: 'Icy ground', p: 'Ice platform', m: 'Icy mover' }[q[0]] : E.KIND[q[0]]; $('eIce').hidden = !'gpm'.includes(q[0]); $('eIce').textContent = q[6] ? 'Melt it' : 'Make it icy'; $('eLook').hidden = !'dm'.includes(q[0]); $('eLook').textContent = q[0] === 'm' ? (q[5] ? 'Go sideways' : 'Go up and down') : 'Change look';
   },
   play() { const L = Editor.lv; if (!L.p.some(q => 'gpm'.includes(q[0]))) return Editor.say('Add some ground first, or everyone falls!'); Editor.save(); opts.stage = L.id; Editor.testing = true; fight(); }
 };
@@ -90,7 +91,7 @@ $('bStage').onclick = () => { Sound.select(); Stages.open(); }; $('mapsB').oncli
 $('sgAdd').onclick = () => Stages.take($('sgCode').value); $('sgCode').onkeydown = e => { if (e.key === 'Enter') Stages.take($('sgCode').value); };
 document.querySelectorAll('#eAdd button').forEach(b => { b.onclick = () => Editor.add(b.dataset.k); });
 $('eBack').onclick = () => { Editor.save(); Sound.select(); Stages.open(); }; $('ePlay').onclick = () => Editor.play(); $('eUndo').onclick = () => Editor.hop(Editor.undo, Editor.redo); $('eRedo').onclick = () => Editor.hop(Editor.redo, Editor.undo);
-$('eCopy').onclick = () => Editor.copy(); $('eDel').onclick = () => Editor.del(); $('eLook').onclick = () => Editor.look(); $('eDone').onclick = () => { Editor.sel = -1; Editor.ui(); };
+$('eCopy').onclick = () => Editor.copy(); $('eDel').onclick = () => Editor.del(); $('eLook').onclick = () => Editor.look(); $('eIce').onclick = () => Editor.freeze(); $('eDone').onclick = () => { Editor.sel = -1; Editor.ui(); };
 $('eTheme').onclick = () => { Editor.mark(); Editor.lv.th = TH[(TH.indexOf(Editor.lv.th) + 1) % TH.length]; Editor.dirty(); Editor.ui(); Sound.select(); };
 $('eScroll').onclick = () => { Editor.mark(); Editor.lv.sc = (Editor.lv.sc + 1) % 4; Editor.dirty(); Editor.ui(); Sound.select(); Editor.say(Editor.lv.sc ? 'The field moves by itself and repeats. Fall behind the left edge and you are out!' : 'The field stays still and the camera follows the fighters.'); };
 $('eFit').onclick = () => Editor.fit(); $('eName').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };

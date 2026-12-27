@@ -180,7 +180,7 @@ function stepFighter(f) {
     }
     const busy = f.atk && f.ground;
     if (f.ground) {
-      f.crouch = down && !side; const grip = ev.ice ? 0.022 : 0.2; const tx = busy || f.crouch ? 0 : i.x * spd; f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
+      f.crouch = down && !side; const grip = ev.ice ? 0.022 : f.ground.ice ? 0.048 : 0.2; const tx = busy || f.crouch ? 0 : i.x * spd; f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
       if (!busy && Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
       f.walk += Math.abs(f.vx) * 0.052;
       if (down && !f.ground.solid && !f.atk) { if (++f.dropT > 7) { f.y += 3; f.ground = null; f.fall = 12; f.dropT = 0; } } else f.dropT = 0;

@@ -46,7 +46,7 @@ const Maps = {
     if (!m || typeof m !== 'object' || !Array.isArray(m.p)) return null; const num = (v, a, b) => { v = Math.round(+v); return isFinite(v) ? clamp(v, a, b) : 0; }, p = [];
     for (const q of m.p.slice(0, LIMIT)) {
       if (!Array.isArray(q) || typeof q[0] !== 'string' || !'gpmskdf'.includes(q[0]) || q[0].length !== 1) continue; const k = q[0], o = [k, num(q[1], -6000, 6000), num(q[2], -900, 400), 0, 0, 0];
-      if ('gpmk'.includes(k)) o[3] = num(q[3], k === 'k' ? 40 : 80, k === 'g' ? 1600 : 700); if (k === 'g') o[4] = num(q[4], 60, 600); if (k === 'm') { o[4] = num(q[4], -500, 500); o[5] = num(q[5], -400, 400); } if (k === 'd') o[4] = num(q[4], 0, 2); p.push(o);
+      if ('gpmk'.includes(k)) o[3] = num(q[3], k === 'k' ? 40 : 80, k === 'g' ? 1600 : 700); if (k === 'g') o[4] = num(q[4], 60, 600); if (k === 'm') { o[4] = num(q[4], -500, 500); o[5] = num(q[5], -400, 400); } if (k === 'd') o[4] = num(q[4], 0, 2); if (q[6] && 'gpm'.includes(k)) o[6] = 1; p.push(o);   // 7th number: icy
     }
     return { n: String(m.n || 'My map').replace(/[^\p{L}\p{N} '!?.-]/gu, '').trim().slice(0, 20) || 'My map', th: TH.includes(m.th) ? m.th : 'ruins', sc: num(m.sc, 0, 3), p };
   },
@@ -54,12 +54,12 @@ const Maps = {
   decode(s) { const q = /URS1\.([\w-]{8,24000})/.exec(String(s)); if (!q) return null; try { return Maps.clean(JSON.parse(decodeURIComponent(escape(atob(q[1].replace(/-/g, '+').replace(/_/g, '/')))))); } catch (e) { return null; } },
   // ---------------- a map becomes a stage ----------------
   build(m, id) {
-    m = Maps.clean(m) || Maps.clean(BUILTIN[0]); const T = THEMES[m.th], mk = (q, off, i) => { const [k, x, y, w, a, b] = q; return { k, x: x + off, y, w, a, b, sd: i + 1 }; };
+    m = Maps.clean(m) || Maps.clean(BUILTIN[0]); const T = THEMES[m.th], mk = (q, off, i) => { const [k, x, y, w, a, b, ice] = q; return { k, x: x + off, y, w, a, b, ice: !!ice, sd: i + 1 }; };
     let L = m.p.map((q, i) => mk(q, 0, i)); const flat = L.filter(q => 'gpm'.includes(q.k)); if (!flat.length) { const g = mk(['g', 0, 0, 900, 240, 0], 0, 0); L.push(g); flat.push(g); }
     const ext = () => { const f = L.filter(q => 'gpm'.includes(q.k)), r = q => q.w / 2 + (q.k === 'm' ? Math.abs(q.a) : 0); return [Math.min(...f.map(q => q.x - r(q))), Math.max(...f.map(q => q.x + r(q)))]; };
     let [lo, hi] = ext(), len = 0; const starts = L.filter(q => q.k === 'f');
     if (m.sc) { const one = hi - lo + 170, need = 2200 + Math.max(...flat.map(q => q.w + 2 * Math.abs(q.k === 'm' ? q.a : 0))), n = Math.min(12, Math.ceil(need / one)), base = L.slice(); for (let i = 1; i < n; i++) L.push(...base.filter(q => q.k !== 'f').map(q => ({ ...q, x: q.x + i * one }))); len = one * n; }
-    const P = q => ({ x: q.x, y: q.y, w: q.w, bx: q.x, by: q.y, solid: q.k === 'g', d: q.a, mx: q.k === 'm' ? q.a : 0, my: q.k === 'm' ? q.b : 0, sp: q.k === 'm' ? Math.min(0.022, 2.4 / Math.max(60, Math.hypot(q.a, q.b))) : 0, sd: q.sd });
+    const P = q => ({ x: q.x, y: q.y, w: q.w, bx: q.x, by: q.y, solid: q.k === 'g', ice: q.ice, d: q.a, mx: q.k === 'm' ? q.a : 0, my: q.k === 'm' ? q.b : 0, sp: q.k === 'm' ? Math.min(0.022, 2.4 / Math.max(60, Math.hypot(q.a, q.b))) : 0, sd: q.sd });
     const pl = L.filter(q => 'gpm'.includes(q.k)); return { id, name: m.n.toUpperCase(), grav: T.grav, song: T.song, sky: T.sky, body: T.body, top: T.top, th: m.th, multi: true, lv: m, scroll: SPEEDS[m.sc], len, lo, hi, starts,
       plats: [...pl.filter(q => q.k === 'g'), ...pl.filter(q => q.k !== 'g')].map(P), bits: L.filter(q => 'skd'.includes(q.k)).map(q => ({ ...q, bx: q.x, t: 0 })) };
   },
@@ -342,3 +342,13 @@ const MyMaps = {
   put(m) { const i = MyMaps.list.findIndex(q => q.id === m.id); if (i < 0) MyMaps.list.unshift(m); else MyMaps.list[i] = m; return MyMaps.keep(); }
 };
 const stageOf = v => typeof v === 'string' ? (MyMaps.get(v) ? Maps.build(MyMaps.get(v), v) : null) : STAGES[v] || null;
+
+// ---- icy pieces: any ground, platform or mover can be frozen. Slippery to stand on (game.js), and it looks it ----
+Maps.frost = (p, t) => {
+  const x = p.x - p.w / 2, y = p.y, w = p.w, h = p.solid ? 24 : 15, K = '#17324a'; ctx.save(); ctx.lineJoin = 'round'; const n = Math.max(3, Math.round(w / 26)), c = w / n, sd = (p.sd || 1) * 7;
+  ctx.beginPath(); ctx.moveTo(x - 5, y - 4); ctx.lineTo(x + w + 5, y - 4); ctx.lineTo(x + w + 5, y + h * 0.5); for (let i = n; i > 0; i--) { const L = h + 5 + seeded(sd + i) * (p.solid ? 32 : 20); ctx.lineTo(x + i * c, y + h * 0.62); ctx.lineTo(x + (i - 0.5) * c, y + L); } ctx.lineTo(x, y + h * 0.62); ctx.lineTo(x - 5, y + h * 0.5); ctx.closePath();
+  const g = ctx.createLinearGradient(0, y - 4, 0, y + h + 30); g.addColorStop(0, '#f4fdff'); g.addColorStop(0.3, '#b4ecff'); g.addColorStop(1, '#5fbdf0'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = K; ctx.lineWidth = 4; ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); for (let q = 16; q < w - 26; q += 52) { ctx.moveTo(x + q, y + 8); ctx.lineTo(x + q + 12, y + 1); ctx.moveTo(x + q + 11, y + 9); ctx.lineTo(x + q + 19, y + 4); } ctx.stroke();
+  const m = Math.max(1, Math.round(w / 190)); for (let i = 0; i < m; i++) { const k = Math.sin(t * 0.05 + i * 2.1 + sd); if (k < 0.2) continue; const a = x + w * (i + 0.5) / m + 18, b = y - 2, r = 9 * k; shape([[a, b - r], [a + r * 0.22, b - r * 0.22], [a + r, b], [a + r * 0.22, b + r * 0.22], [a, b + r], [a - r * 0.22, b + r * 0.22], [a - r, b], [a - r * 0.22, b - r * 0.22]], '#fff', 0); } ctx.restore();
+};
+for (const k of ['block', 'thin']) { const plain = Maps[k]; Maps[k] = (p, st, ice, t) => { plain.call(Maps, p, st, ice || p.ice, t); if (p.ice) Maps.frost(p, t || 0); }; }
