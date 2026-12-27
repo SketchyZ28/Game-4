@@ -54,7 +54,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Blueprint City (`js/robots.js`): home of the Throttle Bots crew. Every robot has a version number and the old ones get scrapped. They fell through the holes weeks ago, which is why they were already in our fights. Dirt bike stretch, laser gates, boss Version 9 (updates himself twice, overheats). In the scrap heap the First Draft has been repairing the thrown-away robots. The Marionette hides a blueprint of her key, signed X. Unlocks Patch (`js/patch.js`), pet Widget, map look Blueprint [x]
    - Idea: the Throttle Bots fighters come from a robot notebook next door [ ]
    - Every new world adds a fighter to unlock (`js/brittle.js`). First one: Brittle [x]
-4. Goldgate Castle: the Gilded Guard has been protecting an empty throne [ ]
+4. Goldgate Castle (`js/castle.js`): the Gilded Guard has been protecting an empty throne. The king was never drawn, so the guards are chess pieces and the boss is a crown and robe with nobody inside (kneel to dodge, hit him while the crown is thrown). Under the throne: the ending planned on day one, where the First Draft gets the crown. He came back and it doesn't fit any more. The Marionette knows that, and the Thief notices. Catapults, chandeliers, slamming gates. Unlocks Princess Ruckus (`js/ruckus.js`), pet Hopkins, map look Castle [x]
 5. Clockwork Theater: the Marionette's betrayal, and why [ ]
 6. Truce Harbor: Captain Truce once made a deal with him [ ]
 7. Moonlit Lake: Moonfeather is fading [ ]
@@ -64,7 +64,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
 2. The Lost Ruins (The Hooded Thief), playable. Boss: Old Rumblestone. Pet: Pebble (took the place of Pickpocket Alley)
 3. Ember Peak (Cinderfist), playable. Boss: The Destroyer. Pet: Toast. `js/ember.js`
-4. Goldgate Castle (The Gilded Guard)
+4. Goldgate Castle (The Gilded Guard), playable. Boss: His Majesty, Nobody. Pet: Hopkins
 5. Clockwork Theater (Midnight Marionette)
 6. Truce Harbor (Captain Truce)
 7. Moonlit Lake (Moonfeather)
@@ -72,7 +72,9 @@ All the words are in `js/plot.js`. Villain's name can still change.
 ## Pets
 - [x] Babies can only help by hurting enemies
 - [x] A baby is only as powerful as its level. Leveling it up makes it stronger and older
-- [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
+- [x] Your pet comes to regular fights with player 1 and learns there too (counts as level 4 at most, to keep fights fair). Gems buy food: 100 gems = 30 growth
+- [x] Story mode saves after every fight you win. Continue picks up from there
+- [x] At a certain level (3) you can ride it into battle. Riding makes you faster, especially on a fast pet
 - [x] Speed makes your special move come back faster
 - [x] The whole crew's baby pets come along in story mode
 - [~] 7 starter pets (4 made: Fizz the cotton candy lamb, slowly heals you; Blot the ink pup, fast to ride; Pebble the stone turtle, you take less damage; Toast the dragon, you hit harder), one for each of the 7 characters. You get them through story mode

@@ -4,7 +4,7 @@
 // Land 2, The Lost Ruins, is in ruins.js. Copy that file to make another land.
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
-  { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', home: 'gilded', x: 475, y: 110 },
+  { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
   { name: 'Clockwork Theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
@@ -33,7 +33,7 @@ const PETS = {};
 const RIDE_LEVEL = 3, xpNeed = lv => 18 + lv * 12;
 
 // ---- saved on this device ----
-const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0, pets: [], lands: {}, land: 0, seen: {} };
+const SAVE = { gems: 0, cleared: 0, pages: [], pet: null, best: 0, at: null, pets: [], lands: {}, land: 0, seen: {} };
 try { Object.assign(SAVE, JSON.parse(localStorage.getItem('urs-save') || '{}')); } catch (e) {}
 if (SAVE.pet) { const i = SAVE.pets.findIndex(p => p.id === SAVE.pet.id); if (i < 0) SAVE.pets.push(SAVE.pet); else SAVE.pets[i] = SAVE.pet; }
 const record = id => id === 'notebook' ? SAVE : SAVE.lands[id] || (SAVE.lands[id] = { cleared: 0, pages: [], best: 0 });   // what you have done in each land
@@ -48,7 +48,7 @@ const Story = {
     const L = LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] || NOTEBOOK, old = from ? S : null;
     startMatch([{ slot: 0, id: 'buddy', cpu: true }, { slot: 1, id: 'buddy', cpu: true }], STAGES[0], { ...opts, stocks: 3, random: false, pets: false });
     G.count = 0; G.story = true; G.plats = Story.plats(L); G.bits = Story.bits(L);
-    S = { L, en: [], items: [], wave: -1, done: from, lock: null, lives: 5, t: old ? old.t : 0, got: old ? old.got : 0, pages: old ? old.pages : [], tip: null, tips: [], go: 0, clear: 0, boss: null, seen: old ? old.seen : {} };
+    const at = Story.back2 ? SAVE.at : null; Story.back2 = false; S = { L, en: [], items: [], wave: -1, done: from, lock: null, lives: 5, t: at ? at.t : old ? old.t : 0, got: at ? at.got : old ? old.got : 0, pages: at ? [...record(L.id).pages] : old ? old.pages : [], tip: null, tips: [], go: 0, clear: 0, boss: null, seen: old ? old.seen : {} };
     if (L.begin) L.begin(); const x0 = from ? L.waves[from - 1].x : 60;
     G.f = Story.crew().map((s, i) => { const f = makeFighter(s.slot, s.id, s.cpu, 0); f.x = x0 - i * 46; f.face = 1; f.y = -60; f.ground = null; f.hp = 100; f.safe = x0; f.inv = 60; return f; });
     for (const [x, y, n] of L.gems) for (let i = 0; i < n; i++) if (x > x0 - 200) S.items.push({ k: 'gem', x: x + i * 36, y, v: 5, t: i * 7 });
@@ -116,7 +116,7 @@ const Story = {
     // waves
     const next = L.waves[S.done];
     if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(L.bossSong); Story.say(...L.bossSay, true); } }
-    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
+    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; SAVE.at = { id: L.id, d: S.done, got: S.got, t: S.t }; keep(); S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
     if (S.go > 0) S.go--; for (const b of G.bits) if (b.t > 0) b.t--; if (G.bits.length) for (const f of G.f) if (!(f.dead > 0)) Maps.touch(f); if (L.step) L.step(live, lead);
     for (const e of S.en) if (e.stocks > 0) Story.foe(e); S.en = S.en.filter(e => e.stocks > 0);
     // things to pick up
@@ -231,12 +231,13 @@ const Story = {
   map() { demo(); show('map'); Sound.song(7); Story.crewCards(); Story.pick(LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] ? SAVE.land : 0); },
   pick(i) {   // choose a land on the map
     const l = LANDS[i]; if (!l.level) { $('mNote').textContent = record('ruins').cleared ? l.name + ' has gone blank. Nobody remembers what was there.' : l.name + ' is still being drawn.'; Sound.tick(); return; }
-    SAVE.land = i; keep(); const L = LEVELS[l.level], R = record(l.level); $('mNote').textContent = l.name + (R.cleared ? ': cleared. Tap it again or press Start to play it once more.' : ': tap it again or press Start.') + ' Tap a friend to swap them.'; $('mFound').textContent = L.found; $('mPages').textContent = R.pages.length + ' of ' + L.pages.length;
+    SAVE.land = i; keep(); const L = LEVELS[l.level], R = record(l.level); $('mNote').textContent = l.name + (R.cleared ? ': cleared. Tap it again or press Start to play it once more.' : ': tap it again or press Start.') + ' Tap a friend to swap them.'; const on = SAVE.at && SAVE.at.id === L.id && SAVE.at.d > 0; $('mGo').textContent = on ? 'Continue' : 'Start'; $('mNew').hidden = !on; if (on) $('mNote').textContent = l.name + ': saved after fight ' + SAVE.at.d + ' of ' + L.waves.length + '. Continue picks up from there.'; $('mFound').textContent = L.found; $('mPages').textContent = R.pages.length + ' of ' + L.pages.length;
   },
+  go() { const l = LANDS[SAVE.land], a = SAVE.at; if (a && l && a.id === (LEVELS[l.level] || NOTEBOOK).id) { Story.back2 = true; Story.start(a.d); } else Story.start(); },   // carry on from the last fight you won
   turn(d) { let i = SAVE.land; do i = (i + d + LANDS.length) % LANDS.length; while (!LANDS[i].level); Sound.select(); Story.pick(i); },
   crewCards() {
     const on = Story.crew(); [...$('crew').children].forEach((b, i) => { const s = slots[i], here = on.includes(s); b.classList.toggle('out', !here); b.style.setProperty('--c', byId(s.id).color); b.style.setProperty('--b', byId(s.id).bg[0]); b.children[1].textContent = here ? (s.cpu ? 'CPU' : 'Player ' + (i + 1)) : 'Not coming'; b.children[2].textContent = byId(s.id).name; });
-    $('mFriends').textContent = opts.friends; $('mLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('mGems').textContent = SAVE.gems.toLocaleString(); const p = SAVE.pet; $('petBox').hidden = !p; if (p) { if (document.activeElement !== $('petName')) $('petName').value = p.name; $('petLv').textContent = 'Level ' + p.lv + (p.lv >= RIDE_LEVEL ? ', old enough to ride' : ', rides at level ' + RIDE_LEVEL); $('petBar').style.width = 100 * p.xp / xpNeed(p.lv) + '%'; } $('petSwap').hidden = SAVE.pets.length < 2; $('mReset').hidden = !(SAVE.cleared || p); $('mReset').textContent = 'Start over'; Story.sure = false;
+    $('mFriends').textContent = opts.friends; $('mLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('mGems').textContent = SAVE.gems.toLocaleString(); const p = SAVE.pet; $('petBox').hidden = !p; if (p) { if (document.activeElement !== $('petName')) $('petName').value = p.name; $('petLv').textContent = 'Level ' + p.lv + (p.lv >= RIDE_LEVEL ? ', old enough to ride' : ', rides at level ' + RIDE_LEVEL); $('petBar').style.width = 100 * p.xp / xpNeed(p.lv) + '%'; } $('petSwap').hidden = SAVE.pets.length < 2; $('petFeed').disabled = SAVE.gems < Raise.cost; $('petFeed').textContent = 'Feed: ' + Raise.cost + ' gems'; $('mReset').hidden = !(SAVE.cleared || p); $('mReset').textContent = 'Erase save'; Story.sure = false;
   },
   drawMap(t) {
     const c = $('mcv'); toCanvas(c, () => { ctx.scale(c.width / 970, c.height / 350); ctx.fillStyle = '#f3e3b8'; ctx.fillRect(0, 0, 970, 350); ctx.fillStyle = '#9fd3e0'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(i * 130 - 20, 350 + Math.sin(i * 2) * 10, 110, 46, 0, 0, 7); ctx.fill(); } const zones = ['#fdf9ec', '#9ec07a', '#e8785a', '#ffb3d4', '#5fa8e8', '#f2c84b', '#a77ab8', '#63c9bd', '#9c93e0']; const blank = record('ruins').cleared; LANDS.forEach((l, i) => { if (l.portal) { CANDY.portal(l.x, l.y, 0.4, t); if (SAVE.land === i) { ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(l.x, l.y, 50, 62, 0, 0, 7); ctx.stroke(); } return; } ctx.fillStyle = blank && !l.level ? '#fffefa' : zones[i]; ctx.beginPath(); for (let q = 0; q < 14; q++) { const a = q / 14 * 6.283, r = 74 + seeded(q + i * 20) * 22; ctx.lineTo(l.x + Math.cos(a) * r, l.y + Math.sin(a) * r * 0.72); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,50,30,.35)'; ctx.lineWidth = 3; ctx.stroke(); });
@@ -246,7 +247,7 @@ const Story = {
     if (SAVE.pet) toCanvas($('petCv'), () => { ctx.translate(60, SAVE.pet.lv >= RIDE_LEVEL ? 74 : 62); PETS[SAVE.pet.id].draw(SAVE.pet.lv, t, false, 1.15); });
   },
   end(won) {
-const L = S.L, R = record(L.id), first = !R.cleared; if (won) { R.cleared++; const T = Math.round(S.t / 60); if (!R.best || T < R.best) R.best = T; S.got += 200; } SAVE.gems += S.got; for (const p of S.pages) if (!R.pages.includes(p)) R.pages.push(p); const nx = LANDS[SAVE.land + 1]; Story.next = won && first && nx && nx.level && !record(nx.level).cleared ? SAVE.land + 1 : -1; keep(); const T = Math.round(S.t / 60), pet = SAVE.pet;
+const L = S.L, R = record(L.id), first = !R.cleared; if (won) { R.cleared++; const T = Math.round(S.t / 60); if (!R.best || T < R.best) R.best = T; S.got += 200; } SAVE.gems += S.got; for (const p of S.pages) if (!R.pages.includes(p)) R.pages.push(p); const nx = LANDS[SAVE.land + 1]; Story.next = won && first && nx && nx.level && !record(nx.level).cleared ? SAVE.land + 1 : -1; if (SAVE.at && SAVE.at.id === L.id) { if (won) SAVE.at = null; else SAVE.at.got = 0; } keep(); const T = Math.round(S.t / 60), pet = SAVE.pet;
     $('endT').textContent = won ? 'Land cleared!' : L.outPop.replace(/^(.)(.*)$/, (q, a, b) => a + b.toLowerCase()); $('endS').textContent = won ? L.won : L.lost; $('endRows').innerHTML = [['Gems', '+' + S.got], [L.found, S.pages.length + ' of ' + L.pages.length], ['Time', Math.floor(T / 60) + ':' + String(T % 60).padStart(2, '0')]].concat(pet ? [['Pet', 'Level ' + pet.lv]] : []).map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('');
     if (!won) S.got = 0; $('endGo').textContent = Story.next > 0 ? 'Next: ' + LANDS[Story.next].name : won ? 'Play it again' : S.done ? 'Try again from here' : 'Try again'; Story.won = won; show('end'); if (won) { Sound.full(); Sound.song(7); }
   }
@@ -278,12 +279,24 @@ Pets.step = f => {
 };
 
 // ---- buttons ----
-$('story').onclick = () => Story.map(); $('mGo').onclick = () => Story.start(); $('mBack').onclick = () => Menu.open();
+$('story').onclick = () => Story.map(); $('mGo').onclick = () => Story.go(); $('mNew').onclick = () => { SAVE.at = null; keep(); Story.start(); }; $('mBack').onclick = () => Menu.open();
 $('mFriends').parentElement.onclick = () => { opts.friends = (opts.friends + 4) % 5; Sound.select(); Story.crewCards(); }; $('mLevel').parentElement.onclick = () => { opts.level = (opts.level + 1) % 3; Sound.select(); Story.crewCards(); };
 const swap = (s, d) => { let i = FIGHTERS.findIndex(f => f.id === s.id); do i = (i + d + FIGHTERS.length) % FIGHTERS.length; while (!Friends.has(FIGHTERS[i]) || slots.some(q => q !== s && q.id === FIGHTERS[i].id)); s.id = FIGHTERS[i].id; Sound.select(); Story.crewCards(); };
 slots.forEach((s, i) => { const b = document.createElement('button'); b.className = 'mate'; b.innerHTML = '<canvas width="120" height="120"></canvas><small></small><span></span>'; b.onclick = () => swap(s, 1); $('crew').append(b); });
-$('mcv').onclick = e => { const r = $('mcv').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 970, y = (e.clientY - r.top) / r.height * 350, i = LANDS.findIndex(l => Math.hypot(l.x - x, l.y - y) < 60); if (i < 0) return; if (i === SAVE.land && LANDS[i].level) Story.start(); else { if (LANDS[i].level) Sound.select(); Story.pick(i); } };
+$('mcv').onclick = e => { const r = $('mcv').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 970, y = (e.clientY - r.top) / r.height * 350, i = LANDS.findIndex(l => Math.hypot(l.x - x, l.y - y) < 60); if (i < 0) return; if (i === SAVE.land && LANDS[i].level) Story.go(); else { if (LANDS[i].level) Sound.select(); Story.pick(i); } };
 $('petName').oninput = () => { if (SAVE.pet) { SAVE.pet.name = $('petName').value.trim().slice(0, 12) || PETS[SAVE.pet.id].name; keep(); } };
 $('mReset').onclick = () => { if (!Story.sure) { Story.sure = true; $('mReset').textContent = 'Tap again to erase your pet, gems and pages'; return; } Object.assign(SAVE, { gems: 0, cleared: 0, pages: [], pet: null, best: 0, pets: [], lands: {}, land: 0, seen: {} }); Friends.list = []; Friends.keep(); keep(); Story.crewCards(); Story.pick(0); };
 $('petSwap').onclick = () => { const i = SAVE.pets.indexOf(SAVE.pet); SAVE.pet = SAVE.pets[(i + 1) % SAVE.pets.length]; keep(); Sound.select(); Story.crewCards(); };
 $('endGo').onclick = () => { if (Story.next > 0) { SAVE.land = Story.next; Story.next = -1; keep(); Story.start(); return; } Story.start(Story.won ? 0 : S.done); }; $('endMap').onclick = () => Story.map();
+
+$('petFeed').onclick = () => { if (!SAVE.pet || SAVE.gems < Raise.cost) return; SAVE.gems -= Raise.cost; const up = Raise.grow(SAVE.pet, 30); keep(); if (up) Sound.full(); else Sound.select(); Story.crewCards(); $('mNote').textContent = SAVE.pet.name + (up ? ' grew to level ' + SAVE.pet.lv + '!' + (SAVE.pet.lv === RIDE_LEVEL ? ' Big enough to ride now: hold down and press dodge.' : '') : ' ate it all up. Yum.'); };
+
+// ---- raising your pet outside the story: it comes to regular fights with player 1, and learns there too ----
+const Raise = {
+  cost: 100,
+  grow(p, n) { const was = p.lv; p.xp += n; while (p.xp >= xpNeed(p.lv)) { p.xp -= xpNeed(p.lv); p.lv++; } return p.lv - was; },
+  bring(f) { if (!SAVE.pet) return; f.pet.kind = SAVE.pet.id; f.pet.level = Math.min(4, SAVE.pet.lv); f.pet.mine = true; },   // no stronger than level 4 here, so fights stay fair
+  after() { const f = G.f.find(q => q.slot === 0), el = $('resPet'); el.textContent = ''; if (!f || !f.pet || !f.pet.mine || Net.guest) return; const p = SAVE.pet, n = Math.min(60, Math.round(8 + f.kos * 7 + (f.stocks > 0 ? 14 : 0))), up = Raise.grow(p, n); keep(); el.textContent = p.name + (up ? ' grew to level ' + p.lv + '!' : ' learned from that fight: ' + Math.floor(100 * p.xp / xpNeed(p.lv)) + '% of the way to level ' + (p.lv + 1)); }
+};
+const results0 = Menu.results; Menu.results = w => { results0(w); Raise.after(); };
+if (navigator.storage && navigator.storage.persist) addEventListener('pointerdown', () => navigator.storage.persist().catch(() => {}), { once: true });   // ask the browser not to clear the save

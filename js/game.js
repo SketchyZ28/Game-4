@@ -90,7 +90,7 @@ function startMatch(slots, stage, opts) {
   G.story = false; G.cur = null; G.st = stage; G.stocks = opts.stocks; G.random = opts.random; G.level = opts.level; G.demo = !!opts.demo; G.style = opts.style || 0; G.theater = !!opts.theater;
   G.plats = stage.plats.map(p => ({ ...p, bx: p.x, dx: 0 })); fx = []; shots = []; pops = []; G.t = 0; G.ev = {}; G.evT = 0; G.roll = null; G.cut = null; G.over = 0; G.stop = 0; G.slow = 0; G.nextEv = TUNE.randomGap * 60;
   G.f = slots.map((s, i) => makeFighter(s.slot, s.id, s.cpu, slots.length === 1 ? 0 : lerp(-0.26, 0.26, i / (slots.length - 1)) * G.plats[0].w));
-  if (opts.pets) G.f.forEach(f => { f.pet = Pets.make(f); });
+  if (opts.pets) G.f.forEach(f => { f.pet = Pets.make(f); if (f.slot === 0 && !f.cpu && !opts.demo) Raise.bring(f); });
   G.count = opts.demo ? 0 : 170; G.mode = 'fight'; cam.x = 0; cam.y = -140; Maps.begin(stage); if (!opts.demo) Sound.song(stage.song);
 }
 

@@ -135,3 +135,4 @@ html{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 
 /* room for unlocked fighters */
 @media(min-width:621px){#tiles,#gTiles{grid-template-columns:repeat(9,minmax(0,1fr))}}@media(max-width:620px){#tiles,#gTiles{grid-template-columns:repeat(5,minmax(0,1fr))}.tile span{font-size:10.5px;letter-spacing:0}}
+.petBtns{display:flex;flex-direction:column;gap:6px}.petBtns button{min-height:36px;padding:0 11px;font-size:15px}.petBtns button:disabled{opacity:.45}#resPet{color:#7fe3ff;font-weight:800;margin:0}#resPet:empty{display:none}
