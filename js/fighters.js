@@ -26,6 +26,7 @@ const byId = id => FIGHTERS.find(f => f.id === id);
 // ---- draw one fighter. f.x / f.y = the point between its feet ----
 const SCALE = 1.18;
 function drawFighter(f, t) {
+  if (f.c.mine) { Mine.draw(f, t); return; }   // one you made yourself: see mine.js
   const c = f.c, s = SCALE * f.size, flash = f.flash > 0;
   const M = { light: c.metal[0], base: c.metal[1], dark: c.metal[2] };
   if (flash) M.flat = '#ffffff';

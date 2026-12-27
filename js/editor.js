@@ -87,7 +87,7 @@ const Stages = {
   },
   take(s) { const m = Maps.decode(s); if (!m) { $('sgMsg').textContent = 'That code did not work. Copy the whole thing, starting with URS1.'; return; } const c = MyMaps.add(m); opts.stage = c.id; $('sgCode').value = ''; Stages.draw(); $('sgMsg').textContent = 'Added "' + c.n + '". It is picked for your next fight.'; Sound.full(); }
 };
-$('bStage').onclick = () => { Sound.select(); Stages.open(); }; $('mapsB').onclick = $('bStage').onclick; $('sgBack').onclick = () => Menu.open(); $('sgNew').onclick = () => { Sound.select(); Editor.start(Editor.fresh()); };
+$('bStage').onclick = () => { Sound.select(); Stages.from = ''; Stages.open(); }; $('sgBack').onclick = () => { if (Stages.from === 'make') Create.open(); else Menu.open(); }; $('sgNew').onclick = () => { Sound.select(); Editor.start(Editor.fresh()); };
 $('sgAdd').onclick = () => Stages.take($('sgCode').value); $('sgCode').onkeydown = e => { if (e.key === 'Enter') Stages.take($('sgCode').value); };
 document.querySelectorAll('#eAdd button').forEach(b => { b.onclick = () => Editor.add(b.dataset.k); });
 $('eBack').onclick = () => { Editor.save(); Sound.select(); Stages.open(); }; $('ePlay').onclick = () => Editor.play(); $('eUndo').onclick = () => Editor.hop(Editor.undo, Editor.redo); $('eRedo').onclick = () => Editor.hop(Editor.redo, Editor.undo);

@@ -114,5 +114,11 @@ Couch play works on several phones and tablets: one is the main screen, the othe
 - [x] Hats and face paint for every fighter (`js/wear.js`), from the notebook's "customize the skins". Three hats and three faces are found backstage in the Clockwork Theater, the rest cost 150 gems each in the Costumes menu
 - [ ] Whole outfits and different weapons
 
+## Create menu
+- [x] One button on the main menu: Fighters, Costumes, Maps
+- [x] Fighters you draw in the character maker (Game-3/maker) are playable (`js/mine.js`). The maker opens in a window over the game. Both live on sketchyz28.github.io, so they share a save on each device. Pick a type and a power move, up to 8 at once, all on one roster tile
+- [x] `js/kit.js` is the maker's drawing code, copied by `tools/kit.py`. Run that again whenever the maker gets new parts
+- [ ] Hand-made characters as story bosses or friends to find
+
 ## Map maker extras
 - [x] Ice: any ground, platform or mover can be made icy. Saved as a 7th number on the piece, so old map codes still work
