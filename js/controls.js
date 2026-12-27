@@ -64,7 +64,7 @@ function blockHit(by, o, dmg, v, dir) {   // returns true when the hit is dealt 
   if (s >= 1) {   // caught at the peak: nothing gets through, and whoever hit you is left open
     Game.pop(o.x, o.y - 130 * o.size, 'PERFECT BLOCK!', '#ffe14d', true); fx.push({ k: 'halo', x, y, c: '#ffe14d', t: 0, life: 18 }); Game.spark(x, y, '#ffe14d', 18, 11); Game.gain(o, 9); G.stop = Math.max(G.stop, 8); Sound.full(); if (!o.cpu) Input.rumble(o.slot, 120, 0.8);
     const boss = by.en && FOES[by.kind] && FOES[by.kind].boss; if (by !== Maps.env && !boss && Math.hypot(by.x - o.x, by.y - o.y) < 170) { by.stun = 26; by.launch = false; by.atk = null; by.vx = -dir * 6; if (by.en) by.st = by.st === 'fuse' ? 'fuse' : by.st; }
-  } else { const leak = dmg * (1 - s); o.pct = Math.min(999, o.pct + leak); by.dealt += leak; o.last = by; o.lastT = G.t; o.vx = dir * (1.5 + v * 0.45 * (1 - s)); o.blk += Math.round(dmg * 1.6); Game.gain(o, leak * TUNE.meterTake + 1); Game.gain(by, leak); fx.push({ k: 'halo', x, y, c: '#8fd0ff', t: 0, life: 12 }); Game.spark(x, y, '#bfe6ff', 7, 6); G.stop = Math.max(G.stop, 3); Sound.tick(); if (G.story) Story.onHit(by, o, leak); }
+  } else { const leak = dmg * (1 - s); o.pct = Math.min(o.en ? 1e6 : 999, o.pct + leak); by.dealt += leak; o.last = by; o.lastT = G.t; o.vx = dir * (1.5 + v * 0.45 * (1 - s)); o.blk += Math.round(dmg * 1.6); Game.gain(o, leak * TUNE.meterTake + 1); Game.gain(by, leak); fx.push({ k: 'halo', x, y, c: '#8fd0ff', t: 0, life: 12 }); Game.spark(x, y, '#bfe6ff', 7, 6); G.stop = Math.max(G.stop, 3); Sound.tick(); if (G.story) Story.onHit(by, o, leak); }
   o.inv = Math.max(o.inv, 9); return true;
 }
 function drawGuard(f, t) {   // the bubble: small and blue while it builds, big and gold at its best, then red and cracking

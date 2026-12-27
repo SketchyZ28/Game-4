@@ -66,7 +66,7 @@ const Game = {
   },
   hit(by, o, dmg, base, gr, ang, dir) {
     if (o.inv > 0 || o.stocks <= 0 || o.dead > 0) return false; if (o.blk > 0 && blockHit(by, o, dmg, base + gr * 40, dir)) return false;
-    o.pct = Math.min(999, o.pct + dmg); by.dealt += dmg; o.last = by; o.lastT = G.t;
+    o.pct = Math.min(o.en ? 1e6 : 999, o.pct + dmg); by.dealt += dmg; o.last = by; o.lastT = G.t;
     let v = (base + gr * (G.story ? (o.en ? 55 : 18) : o.pct)) * by.c.pow / o.c.weight * TUNE.knockback * (G.ev.kb || 1);
     if (o.cpu !== by.cpu && !o.cpu && G.level === 0) v *= 0.72;   // easy: people get launched a bit less
     if (ang < 0 && o.ground) ang = 70;

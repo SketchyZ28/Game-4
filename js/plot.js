@@ -120,7 +120,7 @@ const Plot = {
 // ---- hooking the story into the levels ----
 const start0 = Story.start, end0 = Story.end, step0 = Story.step;
 Story.start = (from = 0) => { const L = LANDS[SAVE.land] && LANDS[SAVE.land].level || 'notebook', id = L + '_open'; if (!from && SCENES[id] && !Plot.seen(id)) return Plot.play(id, () => start0(0)); start0(from); };
-Story.end = won => { const id = S.L.id + '_end'; if (won && SCENES[id] && !Plot.seen(id)) return Plot.play(id, () => { G.mode = 'over'; end0(true); }); end0(won); };
+Story.end = won => { const id = S.L.id + '_end'; if (won && SCENES[id] && !Plot.seen(id)) return Plot.play(id, () => { G.mode = 'over'; Story.end(true); }); end0(won); };
 Story.step = () => {
   step0(); if (G.mode !== 'fight') return; const T = TALK[S.L.id] || [], x = Math.max(...Story.humans().map(f => f.dead > 0 ? -1e9 : f.x)); S.talk = S.talk || new Set(T.map((q, i) => q[0] < x - 60 ? i : -1)); T.forEach((q, i) => { if (!S.talk.has(i) && x > q[0] && !S.lock && S.tips.length < 2) { S.talk.add(i); Story.say(q[1], q[2]); } });
   if (S.boss && S.boss.mad && !S.madSaid && MAD[S.L.id]) { S.madSaid = 1; Story.say(...MAD[S.L.id], true); }

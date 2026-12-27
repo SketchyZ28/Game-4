@@ -19,7 +19,7 @@ const Menu = {
   }
 };
 function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit', 'scene', 'plot', 'ctl']) $(s).hidden = s !== id; if (id !== 'ctl') document.body.classList.remove('tedit'); document.body.classList.toggle('play', !id); }
-function demo() { const ids = FIGHTERS.map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
+function demo() { const ids = Friends.open().map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }
   let st = opts.stage; if (typeof st === 'string' ? !MyMaps.get(st) : !STAGES[st]) st = -1; if (st === -1) { do st = Math.floor(Math.random() * STAGES.length); while (st === lastStage); lastStage = st; }
@@ -31,17 +31,18 @@ function onPause() { if (!$('ctl').hidden) { Ctl.close(); return; } if (G.mode =
 const tiles = $('tiles');
 FIGHTERS.forEach((c, i) => {
   const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--c', c.color); b.style.setProperty('--b', c.bg[0]); b.setAttribute('aria-label', c.name);
-  b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span><i></i>`; b.onclick = () => { slots[0].id = c.id; Sound.select(); drawMenu(); }; tiles.append(b);
+  b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span><i></i>`; b.onclick = () => { if (!Friends.has(c)) { Sound.tick(); $('tip').textContent = 'Somebody is waiting to be found in ' + c.where + ', in story mode.'; return; } slots[0].id = c.id; Sound.select(); drawMenu(); }; tiles.append(b);
 });
 function toCanvas(c, fn) { const keep = ctx; ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); fn(); ctx = keep; }
 const dummy = (c, x) => ({ c, x: 0, y: 0, vx: 0, vy: 0, face: 1, ground: true, size: 1, pct: 0, meter: 100, slot: 0, walk: 0, ...x });
 function drawMenu() {
-  [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], who = slots.filter((s, i) => !s.off && i < 4 && s.id === c.id); b.classList.toggle('me', slots[0].id === c.id); b.lastChild.innerHTML = who.map(s => `<b style="background:${s.cpu ? '#cfc4d2' : ['#ffe14d', '#ff6b5e', '#5ed0ff', '#7ee06a'][s.slot]}">${s.cpu ? 'CPU' : 'P' + (s.slot + 1)}</b>`).join(''); });
+  for (const s of slots) if (!Friends.has(byId(s.id))) s.id = pick(FIGHTERS.filter(c => !c.needs && !slots.some(q => q.id === c.id))).id;
+  [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], ok = Friends.has(c), who = slots.filter((s, i) => !s.off && i < 4 && s.id === c.id); b.classList.toggle('me', slots[0].id === c.id); b.classList.toggle('lock', !ok); b.children[1].textContent = ok ? c.name : '???'; b.lastChild.innerHTML = who.map(s => `<b style="background:${s.cpu ? '#cfc4d2' : ['#ffe14d', '#ff6b5e', '#5ed0ff', '#7ee06a'][s.slot]}">${s.cpu ? 'CPU' : 'P' + (s.slot + 1)}</b>`).join(''); });
   const c = byId(slots[0].id); $('tip').innerHTML = `<b style="color:${c.color}">${c.l1} ${c.l2}</b> ${c.tip}`;
   document.querySelectorAll('#slots button').forEach((b, i) => { const s = slots[i]; b.textContent = s.off ? 'Empty' : s.cpu ? 'CPU' : 'Player ' + (i + 1); b.dataset.s = s.off ? 'off' : s.cpu ? 'cpu' : 'on'; });
   $('oStage').textContent = !stageOf(opts.stage) ? 'Random' : stageOf(opts.stage).name.toLowerCase().replace(/\b\w/g, q => q.toUpperCase()); $('oStocks').textContent = opts.stocks; $('oLevel').textContent = ['Easy', 'Normal', 'Hard'][opts.level]; $('oRandom').textContent = opts.random ? 'On' : 'Off'; $('oPets').textContent = opts.pets ? 'On' : 'Off'; $('oStyle').textContent = STYLES[opts.style].name;
 }
-document.querySelectorAll('#slots button').forEach((b, i) => b.onclick = () => { const s = slots[i]; if (i === 0) return; if (s.cpu && !s.off) s.off = true; else if (s.off) { s.off = false; s.cpu = true; s.id = pick(FIGHTERS).id; } Sound.select(); drawMenu(); });
+document.querySelectorAll('#slots button').forEach((b, i) => b.onclick = () => { const s = slots[i]; if (i === 0) return; if (s.cpu && !s.off) s.off = true; else if (s.off) { s.off = false; s.cpu = true; s.id = pick(Friends.open()).id; } Sound.select(); drawMenu(); });
 const cyc = { bStocks: () => { opts.stocks = opts.stocks % 5 + 1; }, bLevel: () => { opts.level = (opts.level + 1) % 3; }, bRandom: () => { opts.random = !opts.random; }, bPets: () => { opts.pets = !opts.pets; }, bStyle: () => { opts.style = (opts.style + 1) % STYLES.length; } };
 for (const k in cyc) $(k).onclick = () => { cyc[k](); Sound.select(); drawMenu(); };
 $('go').onclick = fight; $('again').onclick = fight; $('toMenu').onclick = () => Menu.open(); $('quit').onclick = () => { if (!G.story) return Menu.open(); SAVE.gems += S.got; S.got = 0; keep(); Story.map(); }; $('resume').onclick = onPause; $('pbtn').onclick = onPause;
@@ -58,7 +59,7 @@ function theater() {
 function theaterStep() { const f = G.f[0]; if (f.pow || shots.length) { T.wait = 85; return; } if (--T.wait === 0) { G.f.forEach(o => { Object.assign(o, { x: o.home, y: 0, vx: 0, vy: 0, stun: 0, launch: false, pct: o.slot ? 45 : 30, inv: 0, face: o.slot ? -1 : 1 }); o.ground = G.plats[0]; }); f.meter = 100; f.fire = true; } }
 function theaterInput(f) { const o = { x: 0, y: 0, jump: false, atk: false, dodge: false, pow: false }; Input.get(f.slot); if (f.fire) { f.fire = false; o.pow = true; } return o; }
 const sw = (id, fn) => { $(id).onclick = () => { fn(); Sound.select(); theater(); }; };
-sw('sPrev', () => { T.i = (T.i + FIGHTERS.length - 1) % FIGHTERS.length; }); sw('sNext', () => { T.i = (T.i + 1) % FIGHTERS.length; }); sw('sLook', () => { opts.style = (opts.style + 1) % STYLES.length; });
+sw('sPrev', () => { do T.i = (T.i + FIGHTERS.length - 1) % FIGHTERS.length; while (!Friends.has(FIGHTERS[T.i])); }); sw('sNext', () => { do T.i = (T.i + 1) % FIGHTERS.length; while (!Friends.has(FIGHTERS[T.i])); }); sw('sLook', () => { opts.style = (opts.style + 1) % STYLES.length; });
 $('sBack').onclick = () => Menu.open(); $('watch').onclick = () => { T.i = FIGHTERS.findIndex(f => f.id === slots[0].id); theater(); };
 
 // ---- controllers in the menus ----
@@ -67,7 +68,7 @@ function padMenus(frame) {
   if (G.mode === 'scene') { for (const p of frame) if (p.slot === 0) { if (p.hit('a') || p.hit('start') || p.hit('x')) Plot.next(); else if (p.hit('b')) Plot.done(); } return; }
   for (const p of frame) {
     if (p.hit('start')) { if (!$('menu').hidden) { fight(); return; } if (!$('map').hidden) { Story.start(); return; } if (!$('end').hidden) { $('endGo').click(); return; } if (G.mode === 'over') { fight(); return; } onPause(); return; }
-    if (!$('menu').hidden) { const s = slots[p.slot], i = FIGHTERS.findIndex(f => f.id === s.id); let n = i; if (p.hit('r')) n++; if (p.hit('l')) n--; const cols = getComputedStyle(tiles).gridTemplateColumns.split(' ').length; if (p.hit('d')) n += cols; if (p.hit('u')) n -= cols; if (n !== i) { s.id = FIGHTERS[(n + FIGHTERS.length) % FIGHTERS.length].id; Sound.select(); drawMenu(); } if (p.hit('a') && p.slot === 0) { fight(); return; } if (p.hit('b') && p.slot > 0) { /* stay in: put the controller down */ } }
+    if (!$('menu').hidden) { const s = slots[p.slot], i = FIGHTERS.findIndex(f => f.id === s.id); let n = i; if (p.hit('r')) n++; if (p.hit('l')) n--; const cols = getComputedStyle(tiles).gridTemplateColumns.split(' ').length; if (p.hit('d')) n += cols; if (p.hit('u')) n -= cols; if (n !== i) { const go = Math.sign(n - i); n = (n + FIGHTERS.length) % FIGHTERS.length; while (!Friends.has(FIGHTERS[n])) n = (n + go + FIGHTERS.length) % FIGHTERS.length; s.id = FIGHTERS[n].id; Sound.select(); drawMenu(); } if (p.hit('a') && p.slot === 0) { fight(); return; } if (p.hit('b') && p.slot > 0) { /* stay in: put the controller down */ } }
     else if (!$('map').hidden) { if (p.slot === 0 && p.hit('d')) Story.turn(1); if (p.slot === 0 && p.hit('u')) Story.turn(-1); if (p.hit('r')) swap(slots[p.slot], 1); if (p.hit('l')) swap(slots[p.slot], -1); if (p.hit('a') && p.slot === 0) { Story.start(); return; } if (p.hit('b') && p.slot === 0) { Menu.open(); return; } }
     else { const box = !$('pause').hidden ? $('pause') : !$('res').hidden ? $('res') : !$('show').hidden ? $('show') : !$('end').hidden ? $('end') : !$('stages').hidden ? $('stages') : !$('plot').hidden ? $('plot') : !$('ctl').hidden ? $('ctl') : null; if (!box) continue; const b = [...box.querySelectorAll('button')].filter(q => q.offsetParent && !q.disabled); if (p.hit('r') || p.hit('d')) padSel++; if (p.hit('l') || p.hit('u')) padSel--; padSel = (padSel + b.length) % b.length; b[padSel].focus(); if (p.hit('a')) { b[padSel].click(); return; } }
   }
@@ -80,7 +81,7 @@ function loop(now) {
   const fr = Input.poll(); if (fr.length && (G.demo || G.mode !== 'fight' || fr.some(p => p.hit('start')))) { padMenus(fr); if (G.mode === 'fight' && !G.demo) Input.used(); }
   acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { step(); Input.used(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
   render(ticks); Net.tick(now);
-  if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true } : { slot: i }), ticks); }); });
+  if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = FIGHTERS[i], me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true } : { slot: i, flash: Friends.has(c) ? 0 : 5 }), ticks); }); });
   if (!$('map').hidden && Math.abs(ticks - (Story.drawn || -9)) > 2) { Story.drawn = ticks; Story.drawMap(ticks); }
   if (!$('res').hidden && Menu.w) toCanvas($('rcv'), () => { ctx.translate(210, 372); ctx.scale(2.35, 2.35); drawFighter(Menu.w, ticks); });
   if (!G.demo && !G.theater && isTouch()) { const me = G.f.find(f => f.slot === 0); if (me) { $('pw').style.setProperty('--p', me.meter + '%'); $('pw').classList.toggle('full', me.meter >= 100); } }

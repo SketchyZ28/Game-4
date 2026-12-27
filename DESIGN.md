@@ -49,6 +49,10 @@ All the words are in `js/plot.js`. Villain's name can still change.
 1. The Notebook: the doodles are running away from something [x]
 2. The Lost Ruins: a carved hero nobody recognizes. He speaks for the first time, and the rest of the map goes blank [x]
 3. Ember Peak: Cinderfist finds out he was drawn to be a villain [x]. New rule: what the crew remembers, he can't erase. That is how each lost land comes back
+3b. **Portals.** He erased hard enough to tear the paper. Each hole leads to a different drawing, so any kind of world fits, and the crew, pets and villain carry through [x]
+   - Sugarcoat (`js/candy.js`): the artist's little sibling drew it on the back of page one to cheer the First Draft up. Nobody is allowed to be sad there. He never erased it [x]
+   - Idea: the Throttle Bots fighters come from a robot notebook next door [ ]
+   - Every new world adds a fighter to unlock (`js/brittle.js`). First one: Brittle [x]
 4. Goldgate Castle: the Gilded Guard has been protecting an empty throne [ ]
 5. Clockwork Theater: the Marionette's betrayal, and why [ ]
 6. Truce Harbor: Captain Truce once made a deal with him [ ]
@@ -70,7 +74,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 - [x] At a certain level (5) you can ride it into battle. Riding makes you faster, especially on a fast pet
 - [x] Speed makes your special move come back faster
 - [x] The whole crew's baby pets come along in story mode
-- [~] 7 starter pets (3 made: Blot the ink pup, fast to ride; Pebble the stone turtle, you take less damage; Toast the dragon, you hit harder), one for each of the 7 characters. You get them through story mode
+- [~] 7 starter pets (4 made: Fizz the cotton candy lamb, slowly heals you; Blot the ink pup, fast to ride; Pebble the stone turtle, you take less damage; Toast the dragon, you hit harder), one for each of the 7 characters. You get them through story mode
 - [ ] After you collect all 7 starters, the pet gacha opens
 - [ ] Pets can wear armor. Armor boosts different stats
 

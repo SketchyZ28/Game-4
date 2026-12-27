@@ -9,7 +9,7 @@ const EMBER = {
   boss: 'destroyer', bossName: 'THE DESTROYER', found: 'Burnt pages', foundPop: 'BURNT PAGE', outPop: 'BURNED OUT!', boom: 'SCORCHED!!', winPop: 'NOT THE END!!',
   intro: [['cinderfist', 'I grew up here. I remember the heat. I don\'t remember any people.'], [['truce', 'gilded'], 'Then who is that waving at you?']],
   bossSay: ['moonfeather', 'When the floor starts to glow, get up high! He turns to stone when the lava drains.'],
-  won: 'Nobody writes his ending but him. The next land will come back when somebody remembers it.', lost: 'The fire won this time. You keep every gem you found.',
+  won: 'Nobody writes his ending but him. But the sky over Ember Peak has torn wide open.', lost: 'The fire won this time. You keep every gem you found.',
   ground: [[-400, 1250, 0], [1560, 2540, 0], [2860, 3300, -80], [3470, 4640, 0], [6900, 8900, 0]],
   plats: [[560, -140, 190], [810, -255, 180], [1080, -150, 170], [1800, -140, 190], [2070, -255, 200], [2360, -140, 180], [3080, -225, 180], [3740, -140, 190], [4040, -255, 210], [4380, -140, 190], [7560, -145, 210], [8000, -215, 210], [8440, -145, 210]],
   lift: [], sink: [[1405, -10, 170], [2700, -40, 170], [3385, -30, 110]],                             // floating rock that sinks while you stand on it

@@ -38,7 +38,7 @@ const Net = {
     if (!d || typeof d !== 'object' || typeof d.id !== 'string') return; let r = Net.R.find(q => q.cid === d.id); if (!r) { if (Net.R.length > 24) return; r = { cid: d.id, slot: -1, on: false, p: {}, n: null, x: 0, y: 0, q: -1, id: null, pk: 0 }; Net.R.push(r); }
     if (r.c !== c) { r.c = c; r.q = -1; r.n = null; } if (!(d.q > r.q)) return; r.q = d.q; r.last = performance.now(); r.lk = d.lk; r.h = d.h | 0; r.x = clamp(+d.x || 0, -1, 1); r.y = clamp(+d.y || 0, -1, 1);
     if (Array.isArray(d.b)) { if (r.n) Net.B.forEach((k, i) => { if (d.b[i] > r.n[i]) r.p[k] = true; }); if (r.n && d.b[5] > r.n[5] && r.on) onPause(); r.n = d.b; }
-    if (d.pk !== r.pk && byId(d.pick)) { r.pk = d.pk; r.id = d.pick; if (r.on) { slots[r.slot].id = d.pick; Net.redraw(); } }
+    if (d.pk !== r.pk && byId(d.pick) && Friends.has(byId(d.pick))) { r.pk = d.pk; r.id = d.pick; if (r.on) { slots[r.slot].id = d.pick; Net.redraw(); } }
     if (!r.on) Net.claim(r);
   },
   fill(slot, o) { for (const r of Net.R) if (r.on && r.slot === slot) { if (r.h & 1) o.hold = true; if (r.h & 2) o.blk = true; if (r.x || r.y) { o.x = r.x; o.y = r.y; } for (const k of Net.B) if (r.p[k]) { o[k] = true; r.p[k] = false; } } },
@@ -47,7 +47,7 @@ const Net = {
     const w = Net.pack(); for (const r of on) { delete w.L; if (w.lk && r.lk !== w.lk) w.L = G.st.lv; w.you = r.on ? r.slot : -1; w.me = r.on ? slots[r.slot].id : null; try { r.c.send(w); } catch (e) {} } Net.evs = [];
   },
   pack() {
-    const r = v => Math.round(v * 10) / 10, w = { q: ++Net.seq }; if (G.mode === 'scene') { w.m = 'over'; w.tx = 'Story time! Watch the main screen.'; return w; } if (G.demo || G.theater || G.mode === 'menu' || G.mode === 'edit') { w.m = 'menu'; return w; }
+    const r = v => Math.round(v * 10) / 10, w = { q: ++Net.seq }; if (G.mode === 'scene') { w.m = 'over'; w.tx = 'Story time! Watch the main screen.'; return w; } if (G.demo || G.theater || G.mode === 'menu' || G.mode === 'edit') { w.m = 'menu'; w.fr = Friends.list; return w; }
     w.m = G.mode; if (G.mode === 'over') { w.tx = G.story ? $('endT').textContent : $('rname').textContent + ' wins!'; return w; }
     w.g = [G.t, G.count, G.over, G.evT, EVENTS.indexOf(G.ev), G.roll ? [G.roll.t, G.roll.i] : 0, G.cut ? [G.f.indexOf(G.cut.f), G.cut.t] : 0, STAGES.indexOf(G.st), G.story ? 1 : 0, G.style, r(cam.sh)];
     w.f = G.f.map(f => [f.slot, f.c.id, f.cpu ? 1 : 0, r(f.x), r(f.y), r(f.vx), r(f.vy), f.face, f.ground ? 1 : 0, f.atk ? [f.atk.k, f.atk.t, f.atk.alt ? 1 : 0] : 0, f.stun, f.launch ? 1 : 0, f.dodge, f.inv, f.flash, f.ledge, f.crouch ? 1 : 0, Math.round(f.size * 100) / 100, r(f.pct), r(f.meter), f.stocks, f.dead, f.pow ? f.pow.t : -1, r(f.walk), f.beam || 0, f.strs ? f.strs.filter(o => o.stocks > 0 && !(o.dead > 0)).map(o => [r(o.x), r(o.y), o.size]) : 0, f.ride ? 1 : 0, f.pet ? [r(f.pet.x), r(f.pet.y), r(f.pet.vx), f.pet.face, f.pet.dash, f.pet.level, f.pet.kind || 0] : 0, f.hp || 0, f.pal ? [r(f.pal.x), r(f.pal.y), r(f.pal.vx), f.pal.face, f.pal.dash, f.pal.level, f.pal.kind] : 0, f.blk]);
@@ -95,9 +95,11 @@ const Net = {
   ip: () => new Promise(ok => { const p = new RTCPeerConnection(), a = new Set(), end = () => { p.close(); ok([...a]); }; p.createDataChannel('x'); p.onicecandidate = e => { if (!e.candidate) return end(); const v = e.candidate.candidate.split(' ')[4]; if (/^\d+\.\d+\.\d+\.\d+$/.test(v)) a.add(v); }; p.createOffer().then(o => p.setLocalDescription(o)); setTimeout(end, 3000); }),
   muteMusic() { Sound.song = () => {}; try { window.Game.Music.setVolume(0); } catch (e) {} },
   panel(m) { $('gMsg').textContent = m; },
+  known(a) { if (!Array.isArray(a) || a.join() === Friends.seen.join()) return; Friends.seen = a.filter(q => typeof q === 'string').slice(0, 20); [...$('gTiles').children].forEach((b, i) => { b.hidden = !!FIGHTERS[i].needs && !Friends.seen.includes(FIGHTERS[i].id); }); },
   toMenu() { if (!G.demo) { demo(); } if ($('guest').hidden && $('ctl').hidden) show('guest'); },
   fromHost(w) {
     if (!w || !(w.q > (Net.last || 0))) return; Net.last = w.q; { const t = performance.now(); Net.gap = lerp(Net.gap, clamp(t - Net.at, 30, 120), 0.1); Net.at = t; } Net.slot = w.you; $('gYou').textContent = w.you < 0 ? 'All seats are full' : 'You are Player ' + (w.you + 1); if (w.me && !Net.me.pick) Net.mine(w.me);
+    if (w.fr) Net.known(w.fr);
     const seated = w.f && w.f.some(f => f[0] === w.you); if (w.m === 'menu' || w.m === 'over' || !seated && !w.f) { Net.toMenu(); Net.panel(w.you < 0 ? 'Someone has to leave before you can play.' : w.m === 'over' ? w.tx + (w.tx.startsWith('Story time') ? '' : ' Pick a fighter for the next one.') : 'Pick your fighter. Player 1 starts the game on the main screen.'); return; }
     if (!$('guest').hidden) show(null); Net.unpack(w); G.wait = seated ? '' : 'You are in the next round!';
   },
@@ -114,7 +116,7 @@ const Net = {
     if (story && w.S) { const s = w.S, old = S ? S.en : []; if (!w.S.pt) Net.pet = null; S = { L: lv, en: s.e.map(a => { const e = old.find(q => q.uid === a[0]) || { uid: a[0], seed: a[0] / 1000 }; e.kind = a[1]; go(e, a[2], a[3]);[e.face, e.flash, e.ground, e.t, e.stun, e.st, e.n, e.vy, e.mad, e.pct, e.hp] = a.slice(4); e.size = FOES[e.kind].size; e.stocks = 1; return e; }), items: s.i.map(a => ({ k: a[0], x: a[1], y: a[2], t: a[3], drop: a[4], hatch: a[5] })), lock: s.l < 0 ? null : lv.waves[s.l], lives: s.v, got: s.g, go: s.o, done: s.d, clear: s.c, tips: s.t ? [s.t] : [], pages: [] }; S.boss = S.en.find(e => e.uid === s.b) || null; if (lv.unpack) lv.unpack(s); Net.pet = s.pt ? { lv: s.pt[0], xp: s.pt[1] } : null; }
   },
   loop(now, dt) {   // replaces the normal game loop on a phone that joined
-    const fr = Input.poll(), m = Net.me; if (!$('guest').hidden) { for (const p of fr) { let i = FIGHTERS.findIndex(f => f.id === m.pick); const n = i, cols = getComputedStyle($('gTiles')).gridTemplateColumns.split(' ').length; if (p.hit('r')) i++; if (p.hit('l')) i--; if (p.hit('d')) i += cols; if (p.hit('u')) i -= cols; if (i !== n) { Net.mine(FIGHTERS[(i + FIGHTERS.length) % FIGHTERS.length].id); m.pk++; Sound.select(); } } }
+    const fr = Input.poll(), m = Net.me; if (!$('guest').hidden) { for (const p of fr) { let i = FIGHTERS.findIndex(f => f.id === m.pick); const n = i, cols = getComputedStyle($('gTiles')).gridTemplateColumns.split(' ').length; if (p.hit('r')) i++; if (p.hit('l')) i--; if (p.hit('d')) i += cols; if (p.hit('u')) i -= cols; if (i !== n) { const go = Math.sign(i - n); i = (i + FIGHTERS.length) % FIGHTERS.length; while (!Friends.has(FIGHTERS[i])) i = (i + go + FIGHTERS.length) % FIGHTERS.length; Net.mine(FIGHTERS[i].id); m.pk++; Sound.select(); } } }
     else for (const p of fr) if (p.hit('start')) m.b[5]++;
     const o = Input.get(0); Input.used(); let ch = Math.abs(o.x - m.x) > 0.08 || Math.abs(o.y - m.y) > 0.08 || (!o.x && m.x) || (!o.y && m.y); Net.B.forEach((k, i) => { if (o[k]) { m.b[i]++; ch = true; } }); const hd = (o.hold ? 1 : 0) | (o.blk ? 2 : 0); if (hd !== m.h) { m.h = hd; ch = true; } m.x = o.x; m.y = o.y;
     if (Net.con && Net.con.open && (ch || now - Net.sent > 60)) { Net.sent = now; try { Net.con.send({ id: Net.cid, q: ++m.q, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100, b: m.b.slice(), pick: m.pick, pk: m.pk, h: m.h, lk: Net.lk || '' }); } catch (e) {} }
@@ -127,7 +129,7 @@ const Net = {
   snd: ['jump', 'swing', 'dodge', 'hit', 'ko', 'full', 'power', 'boom', 'tick']
 };
 for (const k of Net.snd) { const f = Sound[k]; Sound[k] = (...a) => { if (Net.host && Net.evs.length < 8 && !G.demo) Net.evs.push([k, ...a]); f(...a); }; }
-FIGHTERS.forEach(c => { const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--c', c.color); b.style.setProperty('--b', c.bg[0]); b.setAttribute('aria-label', c.name); b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span>`; b.onclick = () => { Net.mine(c.id); Net.me.pk++; Sound.select(); }; $('gTiles').append(b); });
+FIGHTERS.forEach(c => { const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--c', c.color); b.style.setProperty('--b', c.bg[0]); b.setAttribute('aria-label', c.name); b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span>`; b.hidden = !!c.needs; b.onclick = () => { Net.mine(c.id); Net.me.pk++; Sound.select(); }; $('gTiles').append(b); });
 for (const id of ['nFix', 'gFix']) $(id).firstChild.onclick = () => Net.fix(id);
 Net.allowed().then(y => { Net.fixed = y; if (y) for (const id of ['nFix', 'gFix']) Net.showIp(id); });
 $('phones').onclick = () => Net.open(); $('nGo').onclick = () => Menu.open(); $('nJoinGo').onclick = () => Net.join($('nIn').value); $('nIn').onkeydown = e => { if (e.key === 'Enter') Net.join($('nIn').value); };
