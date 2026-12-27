@@ -5,6 +5,7 @@ const FONT = '"Bowlby One", "Arial Black", Impact, sans-serif';
 const isTouch = () => document.body.classList.contains('touch');
 function text(s, x, y, size, fill, edge = '#1a0f1e', ew = size * 0.22, align = 'center') { ctx.font = `${size}px ${FONT}`; ctx.textAlign = align; ctx.lineJoin = 'round'; if (ew) { ctx.strokeStyle = edge; ctx.lineWidth = ew; ctx.strokeText(s, x, y); } ctx.fillStyle = fill; ctx.fillText(s, x, y); }
 
+let FLIP = 1;   // -1 while the story is inside the lake's reflection (js/lake.js)
 function render(t) {
   if (G.mode === 'edit') { Editor.draw(t); return; } if (G.mode === 'scene') { Plot.draw(t); return; }
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -19,7 +20,7 @@ function render(t) {
   }
   const hud = isTouch() || G.story ? 0 : 20, sh = cam.sh; cam.sh = sh > 0.4 ? sh * 0.88 : 0; const jx = sh ? rand(-sh, sh) : 0, jy = sh ? rand(-sh, sh) : 0;
   if (G.story) Story.bg(vh); else if (G.multi) Maps.bg(G.st, W, H); else drawBg(G.st, cam, W, H);
-  ctx.save(); ctx.translate(W / 2 + jx, vh / 2 + 14 - hud + jy); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  ctx.save(); ctx.translate(W / 2 + jx, vh / 2 + 14 - hud + jy); FLIP = G.story && S && S.fk !== undefined ? (Math.abs(S.fk) < 0.06 ? 0.06 : S.fk) : 1; ctx.scale(cam.z, cam.z * FLIP); ctx.translate(-cam.x, -cam.y);
   const ice = !!G.ev.ice; if (G.story) Story.world(t); else if (G.multi) Maps.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
   drawShots(t, true);
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) { shadow(f); Pets.draw(f, t); }
@@ -28,8 +29,8 @@ function render(t) {
     drawFighter(f, t); drawGuard(f, t); if (f.beam) beam(f, t); drawStrings(f, t); swoosh(f);
   }
   drawShots(t, false); drawFx(); if (G.multi) Maps.chaser(t, vh);
-  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 14 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
-  pops = pops.filter(p => { p.t++; const k = p.t < 7 ? p.t / 7 * 1.25 : p.t < 11 ? 1.25 - (p.t - 7) * 0.06 : 1; ctx.save(); ctx.translate(p.x, p.y - p.t * 0.5); ctx.rotate(p.r); ctx.scale(k, k); ctx.globalAlpha = clamp((54 - p.t) / 12, 0, 1); if (p.big) burst(0, -12, 74, 50, '#fff', p.x); text(p.s, 0, 0, p.big ? 42 : 24, p.big ? '#ff4a3d' : p.c); ctx.restore(); return p.t < 54; });
+  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 14 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); if (FLIP < 0) { ctx.save(); ctx.translate(f.x, y - 12); ctx.scale(1, -1); text(tag, 0, 0, z, f.cpu ? '#e9e0ea' : f.c.color); ctx.restore(); } else text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
+  pops = pops.filter(p => { p.t++; const k = p.t < 7 ? p.t / 7 * 1.25 : p.t < 11 ? 1.25 - (p.t - 7) * 0.06 : 1; ctx.save(); ctx.translate(p.x, p.y - p.t * 0.5); if (FLIP < 0) ctx.scale(1, -1); ctx.rotate(p.r); ctx.scale(k, k); ctx.globalAlpha = clamp((54 - p.t) / 12, 0, 1); if (p.big) burst(0, -12, 74, 50, '#fff', p.x); text(p.s, 0, 0, p.big ? 42 : 24, p.big ? '#ff4a3d' : p.c); ctx.restore(); return p.t < 54; });
   ctx.restore();
   if (G.demo) return;
   if (G.story) Story.hud(t, vh); else if (!G.theater) { bubbles(vh); hudCards(t); } banner(t, vh); if (G.cut) cutIn(G.cut, t, vh);

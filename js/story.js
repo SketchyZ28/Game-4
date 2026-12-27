@@ -5,7 +5,7 @@
 // =========================================================
 const LANDS = [   // seven lands, one per starter. Only lands with a level can be played
   { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
-  { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', home: 'moonfeather', x: 880, y: 235 }
+  { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', level: 'lake', home: 'moonfeather', x: 880, y: 235 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
@@ -143,7 +143,7 @@ const Story = {
     if (F.fly) { e.x += e.vx; e.y += e.vy; e.y = Math.min(e.y, Story.floorAt(e.x).y - 8); return; }
     if (e.ground) { const p = e.ground; e.x += p.dx || 0; e.y = p.y; e.vy = 0; if (!p.solid && o && o.y > e.y + 60) { e.ground = null; e.y += 6; e.fall = 14; } else if (p.solid && Math.abs(e.x + e.vx - p.x) > p.w / 2 - 14 && !(e.stun > 0)) e.vx = 0; if (Math.abs(e.x - p.x) > p.w / 2) e.ground = null; } else e.vy = Math.min(16, e.vy + 0.6);
     if (e.fall > 0) e.fall--; if (e.y < -620 && !F.boss) e.vy = Math.max(e.vy, 2);
-    const oy = e.y; e.x += e.vx; e.y += e.vy; if (S.lock) e.x = clamp(e.x, S.lock.l + 30, S.lock.r - 30);
+    const oy = e.y; e.x += e.vx; e.y += e.vy; if (S.lock && e.x > S.lock.l - 60 && e.x < S.lock.r + 60) e.x = clamp(e.x, S.lock.l + 30, S.lock.r - 30);   // only the ones in this fight. The others wait where they are
     if (!e.ground && e.vy >= 0) for (const p of G.plats) if ((p.solid || (!F.boss && !(e.fall > 0))) && Math.abs(e.x - p.x) < p.w / 2 && oy <= p.y + 5 && e.y >= p.y) { e.y = p.y; e.vy = 0; e.ground = p; e.launch = false; break; }
     if (e.y > 500) { if (F.boss) { e.x = (S.lock.l + S.lock.r) / 2; e.y = -300; } else Story.kill(e, null); }
   },
