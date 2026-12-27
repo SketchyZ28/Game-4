@@ -175,4 +175,4 @@ Object.assign(ART, {
 });
 // ---- beating a world can add someone to the crew ----
 const end1 = Story.end;
-Story.end = won => { const c = won && S.L.friend && byId(S.L.friend), fresh = c && !Friends.list.includes(c.id) && G.mode === 'over'; end1(won); if (fresh && G.mode === 'over') { Friends.add(c.id); $('joinedN').textContent = c.name; $('joinedT').textContent = 'joined the crew! Pick her in any fight, or in story mode.'; } $('joined').hidden = !(fresh && G.mode === 'over'); if (fresh) toCanvas($('joinedC'), () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, { win: true }), 20); }); drawMenu(); };
+Story.end = won => { const c = won && S.L.friend && byId(S.L.friend), fresh = c && !Friends.list.includes(c.id) && G.mode === 'over'; end1(won); if (fresh && G.mode === 'over') { Friends.add(c.id); $('joinedN').textContent = c.name; $('joinedT').textContent = 'joined the crew! Now in every fight, and in story mode.'; } $('joined').hidden = !(fresh && G.mode === 'over'); if (fresh) toCanvas($('joinedC'), () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, { win: true }), 20); }); drawMenu(); };

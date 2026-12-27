@@ -200,7 +200,7 @@ function stepFighter(f) {
   // --- move, gravity, landing ---
   if (f.ground) { const p = f.ground; f.x += (p.dx || 0); f.y = p.y; f.vy = 0; if (Math.abs(f.x + f.vx - p.x) > p.w / 2 + 6) { if (f.pow) f.vx = 0; else { f.ground = null; f.coy = 6; } } }
   if (f.coy > 0) f.coy--;
-  if (!f.ground && !f.ledge) { if (!f.pow || (!['slam', 'vortex', 'knives', 'feathers'].includes(c.move))) f.vy += g * (f.stun > 0 ? 0.82 : 1); if (!f.stun && !f.pow) f.vy = Math.min(f.vy, (i.y > 0.55 ? TUNE.maxFall * 1.45 : TUNE.maxFall) * Math.sqrt(ev.grav || 1)); if (f.stun > 0) { f.vx *= 0.978; if (f.vy < 0) f.vy *= 0.985; } }
+  if (!f.ground && !f.ledge) { if (!f.pow || (!['slam', 'vortex', 'knives', 'feathers'].includes(f.pow.as || c.move))) f.vy += g * (f.stun > 0 ? 0.82 : 1); if (!f.stun && !f.pow) f.vy = Math.min(f.vy, (i.y > 0.55 ? TUNE.maxFall * 1.45 : TUNE.maxFall) * Math.sqrt(ev.grav || 1)); if (f.stun > 0) { f.vx *= 0.978; if (f.vy < 0) f.vy *= 0.985; } }
   const oy = f.y, ox = f.x; f.x += f.vx; if (!f.ledge) f.y += f.vy;
   if (f.fall > 0) f.fall--;
   if (!f.ground && !f.ledge && f.vy >= 0) for (const p of G.plats) {

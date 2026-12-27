@@ -60,7 +60,7 @@ function drawFighter(f, t) {
   if (stun) { lean = -0.5; sF = -1.9 + Math.sin(t * 0.8) * 0.4; sB = 1.7 + Math.cos(t * 0.8) * 0.4; eF = eB = -0.2; h1 = -0.9; h2 = 0.2; k1 = 0.5; k2 = 0.9; if (f.launch) spin = -t * 0.42 * (Math.sign(f.vx) * f.face || 1) * -1; }
   if (f.dodge > 0) { spin = (24 - f.dodge) * 0.27 * (Math.sign(f.vx || 1) * f.face); h1 = -1.4; k1 = 2; h2 = -1.2; k2 = 2; }
   if (f.pow) {
-    const m = c.move, pt = f.pow.t;
+    const m = f.pow.as || c.move, pt = f.pow.t;
     if (m === 'rush') { lean = 0.6; sF = -1.6 + Math.sin(pt * 1.4) * 0.8; sB = -1.6 + Math.cos(pt * 1.4) * 0.8; eF = eB = 0; }
     else if (m === 'slam' && f.vy > 0) { h1 = -0.1; h2 = 0.1; k1 = k2 = 0; sF = -2.8; sB = 2.8; }
     else if (m === 'howl') { lean = -0.4; sF = 0.8; sB = 1.1; }

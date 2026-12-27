@@ -51,6 +51,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 3. Ember Peak: Cinderfist finds out he was drawn to be a villain [x]. New rule: what the crew remembers, he can't erase. That is how each lost land comes back
 3b. **Portals.** He erased hard enough to tear the paper. Each hole leads to a different drawing, so any kind of world fits, and the crew, pets and villain carry through [x]
    - Sugarcoat (`js/candy.js`): the artist's little sibling drew it on the back of page one to cheer the First Draft up. Nobody is allowed to be sad there. He never erased it [x]
+   - Blueprint City (`js/robots.js`): home of the Throttle Bots crew. Every robot has a version number and the old ones get scrapped. They fell through the holes weeks ago, which is why they were already in our fights. Dirt bike stretch, laser gates, boss Version 9 (updates himself twice, overheats). In the scrap heap the First Draft has been repairing the thrown-away robots. The Marionette hides a blueprint of her key, signed X. Unlocks Patch (`js/patch.js`), pet Widget, map look Blueprint [x]
    - Idea: the Throttle Bots fighters come from a robot notebook next door [ ]
    - Every new world adds a fighter to unlock (`js/brittle.js`). First one: Brittle [x]
 4. Goldgate Castle: the Gilded Guard has been protecting an empty throne [ ]
