@@ -153,10 +153,10 @@ Object.assign(SCENES, {
     [{ art: 'twohands', cap: 'There was a big hand. And there was a smaller one, holding a pencil.' }, { art: 'pencildrop', cap: 'One end draws. The other end erases.', say: ['truce', "I don't think this one is ours to decide."] }]] },
   edge_erase: { name: 'The other end', pages: [
     [{ art: 'rubbed', cap: 'They rubbed him out. It was easy. It only took a second.' }, { art: 'face', who: 'marionette', dark: 1, say: ['marionette', 'Who used to wind my key?'], say2: ['thief', '...What do you mean, who?'] }],
-    [{ art: 'gapincrew', cap: 'There was a gap where they had been standing around something. Nobody could remember what.' }, { art: 'pencildrop', cap: 'But it was only pencil. Pencil can be changed.' }]] },
+    [{ art: 'gapincrew', cap: 'They were all standing in a circle around nothing. Nobody could remember why.' }, { art: 'pencildrop', cap: 'But it was only pencil. Pencil can be changed.' }]] },
   edge_finish: { name: 'Not the last page', pages: [
     [{ art: 'newfeet', cap: 'The last leg went on first. Then the colors. The red X came off last.' }, { art: 'face', who: 'original', say: ['original', 'I have FEET. Have you SEEN these? I have TWO of them!'] }],
-    [{ art: 'pagesback', cap: 'He gave every page back. All nine lands, in the right order, with the corners smoothed out.' }, { art: 'face', who: 'cinderfist', say: ['cinderfist', 'Somebody has to lose on the last page. So we just will not HAVE one.'] }],
+    [{ art: 'pagesback', cap: 'He gave every page back. All nine lands, in the right order, with the corners smoothed out.' }, { art: 'face', who: 'cinderfist', say: ['cinderfist', "Somebody has to lose on the last page. So we just won't HAVE one."] }],
     [{ art: 'kidnote', cap: 'At the bottom of page one there was some new handwriting.' }],
     [{ art: 'shelf', cap: 'And past the last star, there was a whole shelf of other books. Most of them were still blank.' }, { art: 'face', who: 'original', say: ['original', 'So. Where do we start?'] }]] }
 });
