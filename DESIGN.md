@@ -60,7 +60,8 @@ All the words are in `js/plot.js`. Villain's name can still change.
 6. Truce Harbor (`js/harbor.js`): boats crash in the fog and every wall has a wanted poster of a raccoon, Captain Koon, who took the lightning out of the lighthouse. There were two lights: the other was an anglerfish's lure. Boats couldn't tell them apart, so he turned the real one off and walked them home by lantern every night. Captain Truce's secret: the First Draft once came asking for a boat out of the story. Truce refused, and promised to tell nobody he was alive. The light comes back on and shows the lake is already half blank.
 7. Moonlit Lake (`js/lake.js`): Moonfeather has been fading since the Notebook and told nobody. She always asks how everyone else is, and nobody ever asked her. What the crew remembers can't be erased, but nobody knows her favorite song, so they sit down and ask. Her reflection, Ripple, is "the part that wasn't fine". The boss, The Hush, is everything nobody said out loud. The First Draft overhears it all: "Nobody ever asked me, either." In the morning the paper ends and there are only stars [x]
    - The thinking land: fakes with no reflection, owls that move when you look away, a turtle to kick over, holes in the page, a stretch upside down inside the reflection, a boss you have to color in. Hints at once on Easy, after a few tries on Normal, after many on Hard
-8. Finale, past the edge of the page: the space land. The tech pieces get the crew home. Choose: erase him, or finish his drawing and he joins as a fighter [ ]
+8. The Edge of the Page (`js/edge.js`): the finale. Everything that ever fell out of the book floats out here. Find three rocket parts (engine, nose cone, star map), fly the rocket with star cannons, then face the First Draft behind the nine lands' pages. Hit his paper balls back to knock the pages loose. Afterwards Moonfeather asks him his favorite song. Then somebody opens the box: the artist, grown up, and the artist's kid, holding a pencil. The player chooses: erase him (nobody can remember who wound the key, and pencil can be changed, so you choose again) or finish him and pick his colors. He joins as The Original (`js/original.js`). The kid writes "Can I draw the next one?" [x]
+9. What comes next: a shelf of other books. The map has pages (`pg` in LANDS, `js/story.js`), so there is no limit. The Songbook, The Cookbook and The Atlas are only names so far [ ]
 
 ## The Land (names are suggestions; the kids can change them)
 1. The Notebook (Sir Inkwell), playable. Boss: The Scribble King. Pet: Blot
@@ -70,6 +71,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 5. Clockwork Theater (Midnight Marionette), playable. Boss: The Director. Pet: Tock
 6. Truce Harbor (Captain Truce), playable. Jetpack stretch: hold jump to fly. Boss: The False Light. Pet: Bosun, who fishes you out of holes. Unlocks Captain Koon (`js/koon.js`), drawn by hand in the character maker
 7. Moonlit Lake (Moonfeather), playable. Boss: The Hush. Pet: Mochi, who floats and spots fakes. Unlocks Ripple (`js/ripple.js`). Moon crown, Water lily and Moondust to find
+8. The Edge of the Page, playable, page two of the map. Boss: The First Draft. Pet: Orbit, a baby planet that pulls gems in. Unlocks The Original. Space helmet and Constellation to find
 
 ## Pets
 - [x] Babies can only help by hurting enemies

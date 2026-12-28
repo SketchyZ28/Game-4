@@ -5,6 +5,19 @@
 // =========================================================
 const LN = '#101a44', LAKE_LOOK = { id: 'lake', th: 'lake', sky: THEMES.lake.sky, body: THEMES.lake.body, top: THEMES.lake.top }, KICKS = ['kick', 'round', 'flip', 'slide', 'stomp', 'fly', 'spin'], GUARD = {};
 function hint(k, s, who = 'ripple') { if (!S.hints) S.hints = {}; const h = S.hints[k] = (S.hints[k] || 0) + 1; if (h === [1, 4, 14][G.level]) Story.say(who, s, true); }
+// ---- holes in the page: somebody is erasing the ground. Any land can use these ----
+const Holes = {
+  WARN: () => [115, 90, 66][G.level],
+  step(all, lead, go, avoid) { const W0 = Holes.WARN();
+    if (go && !S.clear && --S.blT <= 0) { S.blT = [230, 180, 135][G.level]; const w = [150, 175, 200][G.level], x = clamp(lead.x + rand(-30, 150) * lead.face, S.lock.l + w, S.lock.r - w); if (S.bl.length < 2 && G.plats.some(p => p.solid && Math.abs(x - p.x) < p.w / 2 - w / 2) && !S.bl.some(b => Math.abs(b.x - x) < w + 60) && !avoid.some(q => Math.abs(q - x) < w / 2 + 50)) { S.bl.push({ x: Math.round(x), w, t: 0 }); hint('hole', "He's erasing the ground! When you see the dotted line, get off it!"); } }
+    for (const b of S.bl) { b.t++; if (b.t === W0) { Sound.dodge(); Game.shake(6); } const on = b.t >= W0 && b.t < W0 + 220; for (const f of all) { const d = f.x - b.x; if (f.cpu && b.t > W0 * 0.4 && b.t < W0 + 220 && Math.abs(d) < b.w / 2 + 24 && !f.hole) { f.vx = (Math.sign(d) || 1) * 8; continue; } if (on && !f.hole && f.ground && f.ground.solid && Math.abs(d) < b.w / 2 - 12 && !f.pow) { f.hole = { x: f.x, y: f.y, n: 0, e: b.x + (Math.sign(d) || 1) * (b.w / 2 + 70) }; f.ride = false; Game.pop(f.x, f.y - 120, 'NO FLOOR!', '#fff', true); } } }
+    S.bl = S.bl.filter(b => b.t < W0 + 250); if (!S.lock) S.bl = S.bl.filter(b => b.t < W0);
+    for (const f of all) if (f.hole) { const h = f.hole; h.n++; Object.assign(f, { x: h.x, y: h.y + h.n * h.n * 0.7, vx: 0, vy: 6, ground: null, atk: null }); if (h.n > 17) { f.hole = null; f.safe = h.e; Story.fell(f); } }
+  },
+  draw(t, see) {
+    for (const b of S.bl) if (see(b.x)) { const g = Story.floorAt(b.x), W0 = Holes.WARN(), x0 = b.x - b.w / 2, k = b.t < W0 ? 0 : b.t < W0 + 220 ? Math.min(1, (b.t - W0) / 7) : Math.max(0, 1 - (b.t - W0 - 220) / 30); if (k > 0) { ctx.fillStyle = '#fbfcff'; ctx.beginPath(); ctx.moveTo(b.x - b.w / 2 * k, g.y - 7); for (let i = 0; i <= 14; i++) ctx.lineTo(b.x + (b.w / 2 + (i % 2 ? 9 : -5)) * k, g.y - 7 + i * 40); for (let i = 14; i >= 0; i--) ctx.lineTo(b.x - (b.w / 2 + (i % 2 ? -4 : 10)) * k, g.y - 7 + i * 40); ctx.fill(); pencil('#b8c0d8', 2); ctx.beginPath(); for (let i = 1; i < 9; i++) { ctx.moveTo(b.x - b.w / 2 * k + 12, g.y + i * 38); ctx.lineTo(b.x + b.w / 2 * k - 12, g.y + i * 38); } ctx.stroke(); } if (b.t < W0) { const hot = b.t > W0 * 0.6 && Math.floor(t / 4) % 2; ctx.setLineDash([13, 9]); ctx.lineDashOffset = -t; ctx.strokeStyle = hot ? '#ff4a6a' : '#fff'; ctx.lineWidth = 6; ctx.strokeRect(x0, g.y - 5, b.w, 74); ctx.setLineDash([]); ctx.lineDashOffset = 0; const q = x0 + b.w * (0.5 + 0.4 * Math.sin(b.t * 0.3)); ctx.save(); ctx.translate(q, g.y - 16); ctx.rotate(0.3); rr(-16, -26, 32, 34, 7); ctx.fillStyle = '#ff9ab8'; ctx.fill(); ctx.strokeStyle = LN; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); } }
+  }
+};
 const LAKE = {
   id: 'lake', name: 'Moonlit Lake', end: 9300, song: 4, bossSong: 6, pet: 'mochi', friend: 'ripple',
   boss: 'hush', bossName: 'THE HUSH', found: 'Letters', foundPop: 'LETTER', outPop: 'BLANK!', boom: 'SPLOOSH!!', winPop: 'NOT SO QUIET NOW!!',
@@ -28,18 +41,14 @@ const LAKE = {
   strays: [['dart', 460], ['glim', 1780], ['dart', 3060], ['snap', 3640], ['dart', 5120], ['dart', 5700], ['snap', 6620], ['dart', 6300], ['glim', 7360], ['owl', 7560]],
   begin() { S.bl = []; S.blT = 200; S.ly = [0, 0, 0]; S.blob = null; S.fk = 1; S.wore = {}; S.hints = {}; },
   over: (x, pad = 0) => G.plats.some(p => p.solid && Math.abs(x - p.x) < p.w / 2 + pad), inside: x => x > LAKE.under[0] && x < LAKE.under[1],
-  WARN: () => [115, 90, 66][G.level],
   step(live, lead) {
-    const all = G.f.filter(f => !(f.dead > 0)), W0 = LAKE.WARN();
+    const all = G.f.filter(f => !(f.dead > 0));
     // ---- the reflection: the picture turns over, and everything weighs less ----
     const un = LAKE.inside(lead.x), to = un ? -1 : 1; if (S.fk !== to) { if (Math.abs(S.fk) === 1) { Sound.power(); Game.pop(lead.x, lead.y - 130, un ? 'SPLASH!' : 'POP!', '#5ff0e0', true); if (un && !S.flew) { S.flew = 1; Story.say('ripple', "Now you're on MY side. Everything still works. You just fall slower.", true); } } S.fk = clamp(S.fk + to * 0.085, -1, 1); }
     if (un) for (const f of all) if (LAKE.inside(f.x) && !f.ground && !f.pow && !f.hole) f.vy -= 0.24;
     // ---- holes in the page ----
     const wv = S.lock ? S.L.waves.indexOf(S.lock) : -1;
-    if (wv >= 1 && !S.clear && --S.blT <= 0) { S.blT = [230, 180, 135][G.level]; const w = [150, 175, 200][G.level], x = clamp(lead.x + rand(-30, 150) * lead.face, S.lock.l + w, S.lock.r - w); if (S.bl.length < 2 && LAKE.over(x, -w / 2) && !S.bl.some(b => Math.abs(b.x - x) < w + 60) && !(wv === 3 && LAKE.lilies.some(q => Math.abs(q - x) < w / 2 + 50))) { S.bl.push({ x: Math.round(x), w, t: 0 }); hint('hole', "He's erasing the ground! When you see the dotted line, get off it!"); } }
-    for (const b of S.bl) { b.t++; if (b.t === W0) { Sound.dodge(); Game.shake(6); } const on = b.t >= W0 && b.t < W0 + 220; for (const f of all) { const d = f.x - b.x; if (f.cpu && b.t > W0 * 0.4 && b.t < W0 + 220 && Math.abs(d) < b.w / 2 + 24 && !f.hole) { f.vx = (Math.sign(d) || 1) * 8; continue; } if (on && !f.hole && f.ground && f.ground.solid && Math.abs(d) < b.w / 2 - 12 && !f.pow) { f.hole = { x: f.x, y: f.y, n: 0, e: b.x + (Math.sign(d) || 1) * (b.w / 2 + 70) }; f.ride = false; Game.pop(f.x, f.y - 120, 'NO FLOOR!', '#fff', true); } } }
-    S.bl = S.bl.filter(b => b.t < W0 + 250); if (!S.lock) S.bl = S.bl.filter(b => b.t < W0);
-    for (const f of all) if (f.hole) { const h = f.hole; h.n++; Object.assign(f, { x: h.x, y: h.y + h.n * h.n * 0.7, vx: 0, vy: 6, ground: null, atk: null }); if (h.n > 17) { f.hole = null; f.safe = h.e; Story.fell(f); } }
+    Holes.step(all, lead, wv >= 1, wv === 3 ? LAKE.lilies : []);
     for (const f of all) if (!f.hole && f.y > 90 && !LAKE.over(f.x)) { fx.push({ k: 'boom', x: f.x, y: 82, r: 56, c: '#8fb8ff', t: 0, life: 18 }); Game.spark(f.x, 82, '#eaf4ff', 16, 8); Sound.boom(); Story.fell(f); }
     for (const e of S.en) if (e.stocks > 0 && !FOES[e.kind].fly && e.y > 90 && !LAKE.over(e.x)) Story.kill(e, null);
     // ---- the glowing flowers ----
@@ -67,7 +76,7 @@ const LAKE = {
     const me = Story.leader(); if (me && !un && !(me.dead > 0) && me.c.id !== 'ripple' && !G.demo && LAKE.over(me.x, -10)) { const g = Story.floorAt(me.x); ctx.save(); ctx.beginPath(); ctx.rect(g.x - g.w / 2, g.y + 16, g.w, 400); ctx.clip(); ctx.translate(me.x, g.y + 14 + Math.max(0, g.y - me.y) * 0.5); ctx.scale(1, -0.92); ctx.globalAlpha = 0.66; drawFighter(dummy(byId('ripple'), { ground: me.ground, vx: me.vx, vy: me.vy, walk: me.walk, face: me.face, meter: 0, slot: 1, scene: true }), t); ctx.restore(); }
     for (const e of S.en) if (e.stocks > 0 && see(e.x) && (e.kind === 'glim' || e.kind === 'hush' && e.st !== 'enter')) { const g = Story.floorAt(e.x), big = e.kind === 'hush'; ctx.save(); ctx.beginPath(); ctx.rect(g.x - g.w / 2, g.y + 16, g.w, 400); ctx.clip(); ctx.globalAlpha = 0.6; ctx.translate(e.x, g.y + 14 + Math.max(0, g.y - e.y) * (big ? 0.25 : 1)); ctx.scale(e.face, -0.85); (big ? hushArt : glimArt)(e, t, false); ctx.restore(); }
     for (const x of LAKE.under) if (see(x)) LAKE.gate(x, t);
-    for (const b of S.bl) if (see(b.x)) { const g = Story.floorAt(b.x), W0 = LAKE.WARN(), x0 = b.x - b.w / 2, k = b.t < W0 ? 0 : b.t < W0 + 220 ? Math.min(1, (b.t - W0) / 7) : Math.max(0, 1 - (b.t - W0 - 220) / 30); if (k > 0) { ctx.fillStyle = '#fbfcff'; ctx.beginPath(); ctx.moveTo(b.x - b.w / 2 * k, g.y - 7); for (let i = 0; i <= 14; i++) ctx.lineTo(b.x + (b.w / 2 + (i % 2 ? 9 : -5)) * k, g.y - 7 + i * 40); for (let i = 14; i >= 0; i--) ctx.lineTo(b.x - (b.w / 2 + (i % 2 ? -4 : 10)) * k, g.y - 7 + i * 40); ctx.fill(); pencil('#b8c0d8', 2); ctx.beginPath(); for (let i = 1; i < 9; i++) { ctx.moveTo(b.x - b.w / 2 * k + 12, g.y + i * 38); ctx.lineTo(b.x + b.w / 2 * k - 12, g.y + i * 38); } ctx.stroke(); } if (b.t < W0) { const hot = b.t > W0 * 0.6 && Math.floor(t / 4) % 2; ctx.setLineDash([13, 9]); ctx.lineDashOffset = -t; ctx.strokeStyle = hot ? '#ff4a6a' : '#fff'; ctx.lineWidth = 6; ctx.strokeRect(x0, g.y - 5, b.w, 74); ctx.setLineDash([]); ctx.lineDashOffset = 0; const q = x0 + b.w * (0.5 + 0.4 * Math.sin(b.t * 0.3)); ctx.save(); ctx.translate(q, g.y - 16); ctx.rotate(0.3); rr(-16, -26, 32, 34, 7); ctx.fillStyle = '#ff9ab8'; ctx.fill(); ctx.strokeStyle = LN; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); } }
+    Holes.draw(t, see);
     LAKE.lilies.forEach((x, i) => { if (see(x)) LAKE.lily(x, i, t); });
     if (S.blob) { const b = S.blob, k = Math.min(1, b.t / 9), a = Math.min(1, (34 - b.t) / 12), c = ['#ff7ac8', '#ffd24a', '#5ff0e0'][b.c]; ctx.globalAlpha = a * 0.8; for (let i = 0; i < 16; i++) { const q = -Math.PI * (0.06 + 0.88 * seeded(i)), R = (120 + seeded(i + 5) * 150) * k; dot(b.x + Math.cos(q) * R, -40 + Math.sin(q) * R, 16 + seeded(i + 9) * 24, c); } ctx.globalAlpha = 1; }
     for (const [x, part, k] of LAKE.hats) if (see(x) && !(S.wore && S.wore[x])) { const y = -78 + Math.sin(t * 0.06) * 6; shape([[x - 30, 0], [x - 22, -34], [x + 22, -34], [x + 30, 0]], '#8fa4d8', 4.4, LN); glow(x, y, 56, 'rgba(255,255,255,.55)'); ctx.save(); ctx.translate(x, y + 12); ctx.scale(1.7, 1.7); (part === 'h' ? HATS : FACES)[k].draw(t); ctx.restore(); }

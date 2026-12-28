@@ -173,8 +173,8 @@ function stepFighter(f) {
       const k = up && !side ? 'flip' : f.ground ? (down && !side || f.dsh > 0 ? 'slide' : side ? 'round' : 'kick') : (down && !side ? 'stomp' : side ? 'fly' : 'spin');
       f.atk = { k, d: ATK[k], t: 0, hit: new Set(), alt: false }; f.dropT = 0;
       if (k === 'slide') f.vx = f.face * 11; if (k === 'round') f.vx = f.face * 3.5; if (k === 'fly') { f.vx = f.face * 9.5; f.vy = Math.min(f.vy, -2); } if (k === 'stomp') { f.vy = 10; f.vx *= 0.4; } if (k === 'flip' && f.ground) { f.vy = -7.5 * Math.sqrt(G.st.grav); f.ground = null; }
-    } else if (G.story && down && f.ground && want('dodge') && Story.canRide(f)) {
-      use('dodge'); f.ride = !f.ride; f.dcd = 14; Sound.select(); Game.spark(f.x, f.y - 20, '#7fe3ff', 14, 7);
+    } else if (G.story && f.ground && Story.canRide(f) && ((down && want('dodge')) || f.rideB)) {
+      if (f.rideB) f.rideB = 0; else use('dodge'); f.ride = !f.ride; f.dcd = 14; Sound.select(); Game.spark(f.x, f.y - 20, '#7fe3ff', 14, 7);
     } else if (i.blk && f.ground && !f.dcd && !f.atk) { use('dodge'); f.blk = 1; f.own = true; f.still = false; Sound.swing();
     } else if (want('dodge') && f.ground && Math.abs(i.x) <= 0.3 && !f.dcd && !f.atk && i.hold) { use('dodge'); f.blk = 1; f.own = false; f.still = true; Sound.swing();
     } else if (want('dodge') && !f.dcd && !f.atk && (f.ground || f.airDodge)) {
