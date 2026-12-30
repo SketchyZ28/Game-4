@@ -128,7 +128,7 @@ Couch play works on several phones and tablets: one is the main screen, the othe
 - [x] Ice: any ground, platform or mover can be made icy. Saved as a 7th number on the piece, so old map codes still work
 
 ## Costumes and makeup (`js/makeup.js`, v2.1)
-Tabs: hats, face paint, eyes, lips, moustaches, scars, bruises. Makeup stacks (up to 12 on one face), has colors, and can be dragged, resized and turned. Hats and face paint are found or bought; makeup, scars, bruises and all but the fancy moustache are free. Battle bruises (`Look.bumps`) appear by themselves as a fighter takes hits; the switch is in the Bruises tab. `FACE_AT` says where each fighter's eyes and mouth are: add a line there for every new fighter.
+Tabs: hats, face paint, eyes, lips, moustaches, scars, bruises. Makeup stacks (up to 12 on one face), has colors, and can be dragged, resized and turned. Hats and face paint are found or bought; makeup, scars, bruises and all but the fancy moustache are free. Battle bruises (`Look.bumps`) appear by themselves as a fighter takes hits; the switch is in the Bruises tab. The bump (`f.bump`) grows with every hit of 12 or more, wobbles when they run, and pushes hats up. `FACE_AT` says where each fighter's eyes and mouth are: add a line there for every new fighter.
 
 ## Outlines (`js/lines.js`)
 `THIN.k` sets how thick every outline is: 0.64 now, 1 was the old look. Fighters from the maker keep their own.
