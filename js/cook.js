@@ -68,7 +68,7 @@ const COOK = {
   hot: x => S.fi.some(q => Math.abs(q.x - x) < 58 && q.s > 0.3),
   near: (f, s, r = 44) => Math.abs(f.x - s.x) < r && f.y > s.y - 70 && f.y < s.y + 20,
   chef(all) {   // everything about cooking, once a frame
-    const O = S.or, H = all.filter(f => !f.cpu), T = [[380, 420, 460][G.level], [900, 600, 440][G.level]], N = [260, [250, 180, 130][G.level]];
+    const O = S.or, H = all.filter(f => !f.cpu), T = [[380, 420, 460][G.level], [900, 600, 440][G.level]], N = [260, [250, 180, 130][G.level]], down = f => { S.dr.push({ ...f.hd, x: clamp(f.x - f.face * 90, S.lock.l + 40, S.lock.r - 40), y: Story.floorAt(f.x).y, t: 0 }); f.hd = null; };
     for (const s of O.st) {
       const fire = COOK.hot(s.x); s.m = Math.max(0, (s.m || 0) - 1);
       if (s.k === 'cooker' && s.on) { s.n++; if (s.n === T[0]) { Sound.full(); Game.pop(s.x, s.y - 130, 'DING!', '#ffe14d', true); } if (s.n > T[0] + T[1]) { Object.assign(s, { on: 0, n: 0 }); Game.pop(s.x, s.y - 130, 'BURNT!', '#ff5a4d', true); Sound.boom(); COOK.burn(s.x + 74); } }
@@ -80,14 +80,15 @@ const COOK = {
         else if (s.k === 'board') {
           if (!s.on && h && !h.st && at && h.k !== 'rice' && h.k !== 'noodle') { s.on = h.k; s.n = 0; f.hd = null; Sound.tick(); }
           else if (s.on && s.n < 9 && hx && hit) { s.n += [3.1, 2.3, 1.9][G.level]; s.m = 8; Sound.hit(4); Game.spark(s.x, s.y - 52, FOOD[s.on][1], 9, 7); Game.pop(s.x + rand(-20, 20), s.y - 110, 'CHOP!', '#fff'); if (s.n >= 9) { Sound.full(); Game.pop(s.x, s.y - 140, 'CHOPPED!', '#7dffb0', true); } }
+          else if (s.on && s.n >= 9 && at && h && !h.st && h.k !== 'rice' && h.k !== 'noodle') { f.hd = { k: s.on, st: 1 }; s.on = h.k; s.n = 0; Sound.select(); }   // swap
           else if (s.on && s.n >= 9 && at && !h && !hit) { f.hd = { k: s.on, st: 1 }; s.on = 0; s.n = 0; Sound.select(); }
         } else if (s.k === 'cooker') {
           if (!s.on && h && h.k === 'rice' && !h.st && at) { s.on = 'rice'; s.n = 0; f.hd = null; Sound.tick(); }
-          else if (s.on && s.n >= T[0] && at && !h) { f.hd = { k: 'rice', st: 1 }; s.on = 0; s.n = 0; Sound.select(); }
+          else if (s.on && s.n >= T[0] && (at && !h || h && hx && hit)) { if (h) down(f); f.hd = { k: 'rice', st: 1 }; s.on = 0; s.n = 0; Sound.select(); }
           else if (s.on && s.n < T[0] && hx && hit && !s.m) { s.m = 40; s.n = Math.max(0, s.n - 100); Game.pop(s.x, s.y - 140, 'NO PEEKING!', '#ff9ab0', true); Sound.dodge(); for (let q = 0; q < 6; q++) fx.push({ k: 'smoke', x: s.x + rand(-20, 20), y: s.y - 80, vy: -2, r: rand(10, 18), t: 0, life: 26 }); }
         } else if (s.k === 'pot') {
           if (!s.on && h && h.k === 'noodle' && !h.st && at) { s.on = 'noodle'; s.n = 0; f.hd = null; Sound.tick(); Game.pop(s.x, s.y - 140, 'SPLOOSH', '#fff'); hint('pot', 'Watch the marker over the pot. When it reaches the GREEN, hit the pot to scoop them out!', 'pepper'); }
-          else if (s.on && hx && hit && !h && !s.m) { s.m = 26; if (s.n < N[0]) { Game.pop(s.x, s.y - 150, 'TOO CRUNCHY!', '#ffe08a', true); Sound.tick(); hint('crunch', 'Not yet! Wait for the green part.', 'pepper'); } else if (s.n <= N[0] + N[1]) { f.hd = { k: 'noodle', st: 1 }; s.on = 0; s.n = 0; Game.pop(s.x, s.y - 150, 'PERFECT!', '#7dffb0', true); Sound.full(); } else { s.on = 0; s.n = 0; Game.pop(s.x, s.y - 150, 'MUSH!', '#ff9ab0', true); Sound.dodge(); Game.spark(s.x, s.y - 90, '#ffe08a', 14, 8); hint('mush', 'That is glue. Grab new noodles and scoop them out sooner.', 'pepper'); } }
+          else if (s.on && hx && hit && !s.m) { s.m = 26; if (h) down(f); if (s.n < N[0]) { Game.pop(s.x, s.y - 150, 'TOO CRUNCHY!', '#ffe08a', true); Sound.tick(); hint('crunch', 'Not yet! Wait for the green part.', 'pepper'); } else if (s.n <= N[0] + N[1]) { f.hd = { k: 'noodle', st: 1 }; s.on = 0; s.n = 0; Game.pop(s.x, s.y - 150, 'PERFECT!', '#7dffb0', true); Sound.full(); } else { s.on = 0; s.n = 0; Game.pop(s.x, s.y - 150, 'MUSH!', '#ff9ab0', true); Sound.dodge(); Game.spark(s.x, s.y - 90, '#ffe08a', 14, 8); hint('mush', 'That is glue. Grab new noodles and scoop them out sooner.', 'pepper'); } }
         } else if (s.k === 'plate' && h && at && !O.ok) {
           if (!h.st) { if (G.t - (S.rawT || -99) > 120) { S.rawT = G.t; const k = h.k; Game.pop(s.x, s.y - 130, k === 'rice' || k === 'noodle' ? 'COOK IT FIRST!' : 'CHOP IT FIRST!', '#ffe14d', true); } }
           else if (O.need.includes(h.k)) { O.got.push(h.k); f.hd = null; s.m = 20; Sound.full(); Game.pop(s.x, s.y - 130, 'IN IT GOES!', '#7dffb0', true); if (O.got.length >= O.need.length) COOK.serve(s); }
@@ -96,7 +97,7 @@ const COOK = {
       }
     }
     // dropped things
-    S.dr = S.dr.filter(d => { d.t++; if (d.t > 40) for (const f of H) if (!f.hd && Math.abs(f.x - d.x) < 36 && Math.abs(f.y - d.y) < 60) { f.hd = { k: d.k, st: d.st }; Sound.select(); return false; } return true; });
+    S.dr = S.dr.filter(d => { if (++d.t > 1200) { Game.spark(d.x, d.y - 18, '#fff', 8, 5); return false; } if (d.t > 40) for (const f of H) if (!f.hd && Math.abs(f.x - d.x) < 36 && Math.abs(f.y - d.y) < 60) { f.hd = { k: d.k, st: d.st }; Sound.select(); return false; } return true; });
     // nobody left, but the order isn't done: somebody hungry wanders in
     if (!O.ok && S.wave === 1 && S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length < (G.level ? 2 : 1) && --S.tr <= 0) { S.tr = [520, 380, 270][G.level]; Story.spawn(pick(['chil', 'fork', 'flou']), Math.random() < 0.5 ? S.lock.l + 60 : S.lock.r - 60); }
     if (O.w > 0 && !O.ok && --S.fT <= 0) { S.fT = [800, 560, 400][G.level]; const s = pick(O.st.filter(q => q.y === 0 && q.k !== 'ext')); COOK.burn(s.x + pick([-50, 50])); Game.pop(s.x, -150, 'FIRE!', '#ff8a2e', true); }
@@ -154,7 +155,7 @@ const COOK = {
   lick(x, y, t) { const h = 14 + Math.sin(t * 0.5) * 5; shape([[x - 6, y], [x, y - h * 0.4, x, y - h], [x + 2, y - h * 0.4, x + 6, y]], '#ff8a1f', 0); shape([[x - 3, y], [x, y - h * 0.5], [x + 3, y]], '#ffe14d', 0); },
   next(f) {   // where to go next, for the bouncing arrow (not on Hard)
     const O = S.or, h = f.hd, st = k => O.st.find(s => s.k === k); if (!O || O.ok) return null; if (h && h.k === 'ext') return S.fi.length ? { x: S.fi[0].x, y: S.fi[0].y } : null; if (h) return h.st ? st('plate') : st(h.k === 'rice' ? 'cooker' : h.k === 'noodle' ? 'pot' : 'board');
-    const b = O.st.find(s => s.k === 'board' && s.on || s.k === 'cooker' && s.on && s.n >= 380 || s.k === 'pot' && s.on && s.n > 150); if (b) return b; const k = O.need.find((q, i) => !COOK.busy(q) && (O.w < 2 || i === 0)); return k ? O.st.find(s => s.f === k) : null;
+    if (S.dr && S.dr.length) return S.dr[0]; const b = O.st.find(s => s.k === 'board' && s.on || s.k === 'cooker' && s.on && s.n >= 380 || s.k === 'pot' && s.on && s.n > 150); if (b) return b; const k = O.need.find((q, i) => !COOK.busy(q) && (O.w < 2 || i === 0)); return k ? O.st.find(s => s.f === k) : null;
   },
   toaster(x, t, b) { shape([[x - 38, 0], [x - 42, -40, x - 28, -44], [x + 28, -44], [x + 42, -40, x + 38, 0]], '#e0584a', 4.4, KN); stroke([[x - 26, -34], [x - 28, -14]], '#ff9a8a', 4); const u = b.t > 0 ? 18 + b.t * 0.7 : 9; for (const q of [-11, 11]) { shape([[x + q - 9, -40], [x + q - 9, -40 - u], [x + q, -48 - u, x + q + 9, -40 - u], [x + q + 9, -40]], '#e8b068', 3.4, KN); } stroke([[x - 30, -43], [x + 30, -43]], KN, 5); shape([[x + 38, -30], [x + 48, -30], [x + 48, -22], [x + 38, -22]], '#ffd24a', 3, KN); },
   world(t) {
