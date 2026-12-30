@@ -24,7 +24,7 @@ const seeded = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return
 
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function servo(x, y, r, col = '#546e7a') {
-  ctx.fillStyle = '#15171c'; ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#15171c'; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.fill();
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.arc(x, y, r * 0.35, 0, 7); ctx.fill();
 }

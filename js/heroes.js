@@ -32,9 +32,9 @@ for (const k in EXTRA) { const f = byId(k); f.boom = EXTRA[k][0]; f.say = EXTRA[
 // ---------------- drawing helpers ----------------
 let MOOD = '';        // 'fierce' | 'shout' | 'wink' while a power move scene is playing
 const LINE = '#15131a';
-function shape(pts, fill, lw = 1.6, line = LINE) { ctx.beginPath(); pts.forEach((p, i) => p.length === 2 ? (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])) : ctx.quadraticCurveTo(p[0], p[1], p[2], p[3])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = line; ctx.lineJoin = 'round'; ctx.stroke(); } }
-const dot = (x, y, r, c, lw = 0) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = LINE; ctx.stroke(); } };
-const stroke = (pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => p.length === 2 ? (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])) : ctx.quadraticCurveTo(p[0], p[1], p[2], p[3])); ctx.stroke(); };
+function shape(pts, fill, lw = 1.6, line = LINE) { ctx.beginPath(); pts.forEach((p, i) => p.length === 2 ? (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])) : ctx.quadraticCurveTo(p[0], p[1], p[2], p[3])); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = line; ctx.lineJoin = 'round'; THIN.mode = 'all'; ctx.stroke(); THIN.mode = ''; } }
+const dot = (x, y, r, c, lw = 0) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = c; ctx.fill(); if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = LINE; THIN.mode = 'all'; ctx.stroke(); THIN.mode = ''; } };
+const stroke = (pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => p.length === 2 ? (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])) : ctx.quadraticCurveTo(p[0], p[1], p[2], p[3])); THIN.mode = 'under'; ctx.stroke(); THIN.mode = ''; };
 function feather(x, y, L, a, c, edge = '#7d73b8') { ctx.save(); ctx.translate(x, y); ctx.rotate(a); shape([[0, 0], [L * 0.24, L * 0.3, L * 0.16, L * 0.72], [L * 0.1, L * 0.95, 0, L], [-L * 0.2, L * 0.7, -L * 0.13, L * 0.3], [-L * 0.08, L * 0.1, 0, 0]], c, 1.1, edge); stroke([[0, L * 0.04], [0, L * 0.9]], edge, 0.8); ctx.restore(); }
 const lit = (y0, y1, a, b) => { const g = ctx.createLinearGradient(-8, y0, 8, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
 

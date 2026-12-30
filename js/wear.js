@@ -29,7 +29,7 @@ const Wear = {
 };
 const drawHeadW = drawHead, drawFighterW = drawFighter, makeFighterW = makeFighter;
 drawHead = function (r, v, t) { drawHeadW(r, v, t); Wear.draw(Wear.now, t); };
-drawFighter = function (f, t) { const o = Wear.now; Wear.now = f.wear || null; try { drawFighterW(f, t); } finally { Wear.now = o; } };
+drawFighter = function (f, t) { const o = Wear.now; Wear.now = f.wear || (Look.hurt ? {} : null); try { drawFighterW(f, t); } finally { Wear.now = o; } };
 makeFighter = function (slot, id, cpu, x) { const f = makeFighterW(slot, id, cpu, x); if (!G.theater) f.wear = Wear.of(id) || null; return f; };
 // ---- the Costumes screen: filled in by js/makeup.js ----
 const Dress = {};

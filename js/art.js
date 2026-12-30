@@ -319,7 +319,7 @@ function drawHead(rider, v, t) {
   if (rider.head === 'amelia' || rider.head === 'tommy' || rider.head === 'bunny') { drawCritterHead(rider.head, v, t, scared, hype); return; }
   if (rider.head === 'maniac') { drawManiacHead(v, t, scared, hype); return; }
   if (rider.head === 'cube') {
-    ctx.fillStyle = metal; ctx.fillRect(-10, -10, 20, 18); ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.strokeRect(-10, -10, 20, 18);
+    ctx.fillStyle = metal; ctx.fillRect(-10, -10, 20, 18); ctx.strokeStyle = edge; ctx.lineWidth = 1.6; ctx.strokeRect(-10, -10, 20, 18);
     ctx.fillStyle = '#4fc3f7'; ctx.beginPath(); ctx.moveTo(1, -6); ctx.lineTo(11, -6); ctx.lineTo(11, 1); ctx.lineTo(4, 1); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#80d8ff'; ctx.beginPath(); ctx.moveTo(-3, -10); ctx.lineTo(0, -16); ctx.lineTo(3, -10); ctx.closePath(); ctx.fill();
     ctx.fillStyle = neon; ctx.shadowColor = neon; ctx.shadowBlur = 6;
@@ -327,7 +327,7 @@ function drawHead(rider, v, t) {
     ctx.shadowBlur = 0;
     return;
   }
-  rr(-10, -9, 21, 17, 5); ctx.fillStyle = metal; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke();
+  rr(-10, -9, 21, 17, 5); ctx.fillStyle = metal; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.6; ctx.stroke();
   ctx.fillStyle = '#90a4ae'; ctx.fillRect(-10, 2, 21, 3);
   if (rider.head === 'hound') {
     ctx.fillStyle = '#90a4ae'; ctx.strokeStyle = edge; ctx.lineWidth = 1.2;

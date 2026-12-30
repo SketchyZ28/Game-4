@@ -45,7 +45,12 @@ const MAKEUP = {
   lump: { tab: 'b', name: 'Big bump', at: 'face', p: [2, -9.6], many: true, draw(c, t) { shape([[-3.8, 1.4], [-3.4, -5, 0, -5.2], [3.4, -5, 3.8, 1.4], [0, 0.4, -3.8, 1.4]], '#f27a86', 0.9, MK); stroke([[-1.4, -3.2], [-0.6, -3.9, 0.4, -3.8]], '#fff', 0.8); for (let i = 0; i < 3; i++) { const a = t * 0.07 + i * 2.09; dot(Math.cos(a) * 5.6, -4.6 + Math.sin(a) * 1.6, 0.9, '#ffe14d', 0.4, MK); } } }
 };
 const Look = {   // drawing the stack
-  max: 12, order: 'elcbs', at: c => FACE_AT[c && c.id] || FACE_ANY, who: null,
+  max: 12, hurt: null,
+  // ---- battle bruises: the more a fighter has been hit, the worse he looks. Lose a life or heal, and they go away. Metal cracks instead ----
+  steps: [35, 65, 95, 125, 155], metal: ['inkwell', 'gilded', 'cinderfist', 'maniac', 'hound', 'beanie', 'cube', 'visor', 'patch'],
+  sets: { skin: [[['bruise', 0, 0], ['scrape', 0, 0], ['shiner', 0, 0], ['xtape', 0, 0], ['lump', 0, 0]], [['scrape', 0, 0], ['plaster', -4.6, 0.6], ['bruise', 10.4, 1], ['shiner', 0, 0], ['lump', -3, 0]]], metal: [[['crack', 0, 0], ['xtape', 11, 9], ['crack', 12, 3], ['plaster', -3.4, 1.6], ['lump', 0, 0]]] },
+  bumps(f) { if (SAVE.clean || f.scene && !f.pct || !(f.pct > 0)) return null; const p = G.story && f.hp ? f.pct / f.hp * 165 : f.pct, n = Look.steps.filter(s => p >= s).length; if (!n) return null; const S = Look.sets[Look.metal.includes(f.c.id) ? 'metal' : 'skin'], L = S[(f.slot || 0) % S.length]; return L.slice(0, n).map(([k, x, y]) => [k, x, y, 0.92, 0, 0]); },
+  order: 'elcbs', at: c => FACE_AT[c && c.id] || FACE_ANY, who: null,
   spots(m, A, dx, dy) { const [a, b, c, d, r, mx, my] = A, p = m.p || [0, 0], ex = (a + c) / 2, ey = (b + d) / 2; return m.at === 'eyes' ? [[a + dx, b + dy, -1, r], [c + dx, d + dy, 1, r]] : m.at === 'eye1' ? [[c + dx, d + dy, 1, r]] : m.at === 'cheeks' ? [[a - 2.4 + dx, b + r + 2.4 + dy, -1, r], [c + 1.4 + dx, d + r + 2.2 + dy, 1, r]] : m.at === 'mouth' ? [[mx + p[0] + dx, my + p[1] + dy, 1, r]] : [[ex + p[0] + dx, ey + p[1] + dy, 1, r]]; },
   mid(q, c) { const m = MAKEUP[q[0]], s = Look.spots(m, Look.at(c), q[1], q[2]); return [s.reduce((n, p) => n + p[0], 0) / s.length, s.reduce((n, p) => n + p[1], 0) / s.length]; },
   draw(x, c, t) { const L = x.filter(q => MAKEUP[q[0]]).map((q, i) => [q, i]).sort((a, b) => Look.order.indexOf(MAKEUP[a[0][0]].tab) - Look.order.indexOf(MAKEUP[b[0][0]].tab) || a[1] - b[1]); for (const [[k, dx, dy, z, turn, col]] of L) { const m = MAKEUP[k], T = m.tint ? TINT[m.tint] : null; for (const [px, py, s, r] of Look.spots(m, Look.at(c), dx, dy)) { ctx.save(); ctx.translate(px, py); ctx.rotate((turn || 0) * 0.3927 * (m.at === 'eyes' || m.at === 'cheeks' ? s : 1)); ctx.scale(z || 1, z || 1); m.draw(T ? T[col] || T[0] : null, t, s, r); ctx.restore(); } } }
@@ -56,8 +61,8 @@ const tidyWear = w => { if (w && w.m === 'curl') { delete w.m; w.x = [...(w.x ||
 for (const k in SAVE.wear || {}) tidyWear(SAVE.wear[k]);
 Wear.any = w => !!(w && (w.h || w.m || (w.x && w.x.length)));
 Wear.put = (id, part, k) => { SAVE.wear = SAVE.wear || {}; const w = { ...SAVE.wear[id] }; if (k && (part !== 'x' || k.length)) w[part] = k; else delete w[part]; tidyWear(w); if (Wear.any(w)) SAVE.wear[id] = w; else delete SAVE.wear[id]; keep(); return SAVE.wear[id] || null; };
-Wear.draw = (w, t) => { if (!w) return; const m = window.__metal; if (m && m.flat) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (w.m && FACES[w.m]) FACES[w.m].draw(t); if (w.x && w.x.length) Look.draw(w.x, Look.who, t); if (w.h && HATS[w.h]) HATS[w.h].draw(t); ctx.restore(); };
-const drawFighterK = drawFighter; drawFighter = function (f, t) { const o = Look.who; Look.who = f.c; try { drawFighterK(f, t); } finally { Look.who = o; } };
+Wear.draw = (w, t) => { if (!w && !Look.hurt) return; w = w || {}; const m = window.__metal; if (m && m.flat) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (w.m && FACES[w.m]) FACES[w.m].draw(t); if (w.x && w.x.length) Look.draw(w.x, Look.who, t); if (Look.hurt) Look.draw(Look.hurt, Look.who, t); if (w.h && HATS[w.h]) HATS[w.h].draw(t); ctx.restore(); };
+const drawFighterK = drawFighter; drawFighter = function (f, t) { const o = Look.who, h = Look.hurt; Look.who = f.c; Look.hurt = Look.bumps(f); try { drawFighterK(f, t); } finally { Look.who = o; Look.hurt = h; } };
 
 // ================= the Costumes screen =================
 const TABS = [['h', 'Hats'], ['m', 'Face paint'], ['e', 'Eyes'], ['l', 'Lips'], ['s', 'Moustaches'], ['c', 'Scars'], ['b', 'Bruises']];
@@ -83,7 +88,7 @@ Object.assign(Dress, {
   },
   show() {
     const W = Dress.w, need = Dress.need(), cost = need.length * Wear.price, q = W.x[Dress.sel], m = q && MAKEUP[q[0]]; $('drWho').textContent = Dress.me().name; $('drGems').textContent = SAVE.gems.toLocaleString() + ' gems'; Dress.save();
-    for (const b of $('drGrid').children) { const on = Dress.has(b.dataset.k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('drTool').hidden = !q; $('drZoom').textContent = Dress.full ? 'Close up' : 'Whole body'; $('drWash').hidden = !Wear.any(W);
+    for (const b of $('drGrid').children) { const on = Dress.has(b.dataset.k); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } $('drTool').hidden = !q; $('drAuto').hidden = Dress.tab !== 'b'; $('drAuto').textContent = 'Battle bruises: ' + (SAVE.clean ? 'Off' : 'On'); $('drZoom').textContent = Dress.full ? 'Close up' : 'Whole body'; $('drWash').hidden = !Wear.any(W);
     const s = $('drTint'); s.textContent = ''; if (m && m.tint) TINT[m.tint].forEach((c, i) => { const b = document.createElement('button'); b.style.background = c; b.className = q[5] === i ? 'on' : ''; b.setAttribute('aria-label', 'Color ' + (i + 1)); b.setAttribute('aria-pressed', q[5] === i); b.onclick = () => { q[5] = i; Sound.select(); Dress.show(); $('drTint').children[i].focus(); }; s.append(b); });
     $('drBuy').hidden = !need.length; $('drBuy').textContent = 'Buy for ' + cost + ' gems'; $('drBuy').disabled = SAVE.gems < cost; $('drNote').textContent = Dress.say || (need.length ? (SAVE.gems < cost ? 'Win gems in story mode, or find it there.' : 'Just trying it on.') : q ? MAKEUP[q[0]].name + ': drag it on the picture to move it.' : Wear.any(W) ? 'Saved! Wear it in any fight.' : 'Tap a picture to try it on.'); Dress.say = '';
   },
@@ -99,7 +104,7 @@ Object.assign(Dress, {
   cv.addEventListener('pointermove', e => { const q = Dress.w.x[Dress.sel]; if (!g || !q) return; const [x, y] = Dress.at(e); q[1] = Math.round(clamp(x - g[0], -15, 15) * 10) / 10; q[2] = Math.round(clamp(y - g[1], -16, 16) * 10) / 10; }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { if (g) { g = null; Dress.show(); } }); }
 const drSel = f => () => { const q = Dress.w.x[Dress.sel]; if (q) { f(q); Sound.select(); Dress.show(); } };
 $('drSm').onclick = drSel(q => q[3] = Math.max(0.5, Math.round((q[3] - 0.15) * 100) / 100)); $('drLg').onclick = drSel(q => q[3] = Math.min(2, Math.round((q[3] + 0.15) * 100) / 100)); $('drTurn').onclick = drSel(q => q[4] = (q[4] + 1) % 16); $('drOff').onclick = drSel(() => { Dress.w.x.splice(Dress.sel, 1); Dress.sel = -1; });
-$('drZoom').onclick = () => { Dress.full = !Dress.full; Sound.select(); Dress.show(); }; $('drWash').onclick = () => { Dress.w = { x: [] }; Dress.sel = -1; Sound.dodge(); Dress.say = 'All clean!'; Dress.show(); }; $('drW0').onclick = () => Dress.who(-1); $('drW1').onclick = () => Dress.who(1);
+$('drAuto').onclick = () => { SAVE.clean = SAVE.clean ? 0 : 1; keep(); Sound.select(); Dress.say = SAVE.clean ? 'Faces stay clean in fights.' : 'Fighters get bruised as they take hits.'; Dress.show(); }; $('drZoom').onclick = () => { Dress.full = !Dress.full; Sound.select(); Dress.show(); }; $('drWash').onclick = () => { Dress.w = { x: [] }; Dress.sel = -1; Sound.dodge(); Dress.say = 'All clean!'; Dress.show(); }; $('drW0').onclick = () => Dress.who(-1); $('drW1').onclick = () => Dress.who(1);
 $('drBuy').onclick = () => { const need = Dress.need(), cost = need.length * Wear.price; if (SAVE.gems < cost) return; SAVE.gems -= cost; need.forEach(Wear.give); keep(); Sound.full(); Dress.grid(); Dress.show(); };
 $('drBack').onclick = () => { Dress.sel = -1; Create.open(); };
-const faceOf = (f, x, y, z, t) => Dress.face(f.c, f.wear, x, y, z, t);   // the little face pictures during a fight
+const faceOf = (f, x, y, z, t) => { const h = Look.hurt; Look.hurt = Look.bumps(f); try { Dress.face(f.c, f.wear, x, y, z, t); } finally { Look.hurt = h; } };   // the little face pictures during a fight

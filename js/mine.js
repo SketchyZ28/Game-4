@@ -104,4 +104,5 @@ for (const [id, key, d] of [['myK0', 'kind', -1], ['myK1', 'kind', 1], ['myP0', 
 
 // fighters in the roster that were drawn in the maker (Captain Koon) get their measurements here
 for (const c of FIGHTERS) if (c.raw) { const F = Mine.fighter(Kit.norm(c.raw), {}); Object.assign(c, { mine: F.mine, white: F.white, tall: F.tall, k: F.k, glow: 'rgba(199,155,255,.5)' }); }
+for (const k of ['drawChar', 'headOnly']) { const f = Kit[k]; Kit[k] = (...a) => { THIN.skip++; try { return f(...a); } finally { THIN.skip--; } }; }   // their own line thickness
 Mine.load(); addEventListener('load', () => { Mine.read(); drawMenu(); });
