@@ -13,7 +13,9 @@ window.Game.Music = (function () {
   let playing = false, muted = false, timerId = null;
   let track = 0, step = 0, nextTime = 0;
   let gongSteps = 0, gongIdx = 0;
-  let songE = null, songBus = null, songBar = 0;           // arranged-song player state
+  let songE = null, songBus = null, songBar = 0, bars = [], beats = 0;   // bars: when the last few bars start, for beat()
+  const live = () => { const X = window.Soundtrack; return X && X.at && performance.now() - X.at < 400 ? X : null; };   // a land that steers the music says so every frame
+  //           // arranged-song player state
 
   // The original Spare Parts Smash drum & gong beat (by the game's creator), used as a boss-entrance stinger
   const GONG = {
@@ -270,7 +272,7 @@ window.Game.Music = (function () {
       tempoMult += (target - tempoMult) * 0.6;                       // same glide as the loop tracks, per bar
       const hot = mood === 'boss' || mood === 'overdrive';
       if (hot && (songBar < song.hot || songBar >= song.hot + 8) && (songBar - song.loop[0]) % 4 === 0) songBar = song.hot;
-      const bpm = song.bpm * tempoMult;
+      const bpm = song.bpm * tempoMult * ((live() || {}).rate || 1); bars.push([nextTime, beats, bpm]); if (bars.length > 6) bars.shift(); beats += (song.steps || 16) / 4;
       try { song.play(songBar, window.MusicSongs.stepTimer(song, nextTime, bpm), songE); } catch (e) { console.error(e); }
       nextTime += 60 / bpm * (song.steps || 16) / 4;
       if (++songBar >= song.loop[1]) songBar = song.loop[0];
@@ -302,7 +304,7 @@ window.Game.Music = (function () {
     if (ctx.state === 'suspended') ctx.resume();
     const want = Math.max(0, Math.min(TRACKS.length - 1, trackIdx ?? track));
     if (playing && want === track) return;
-    track = want; step = 0; songBar = 0;
+    track = want; step = 0; songBar = 0; bars = []; beats = 0;
     fadeSong();
     const song = songOf(track);
     if (song) {   // fresh engine on its own bus, so switching tracks can fade the old one out
@@ -342,6 +344,7 @@ window.Game.Music = (function () {
     start, stop, gongStinger,
     setVolume(v) { vol = v; if (out) out.gain.setTargetAtTime(v, ctx.currentTime, 0.05); if (v <= 0.001) stop(); },
     get playing() { return playing; },
+    beat() { if (!playing || !ctx || !bars.length || !songOf(track)) return -1; const now = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); let b = bars[0]; for (const q of bars) if (q[0] <= now) b = q; return Math.max(0, b[1] + (now - b[0]) * b[2] / 60); },   // how many beats in, as heard
     setMuted(m) { muted = m; if (m) stop(); else start(track); },
     get track() { return track; }, get mood() { return mood; }, NAMES
   };

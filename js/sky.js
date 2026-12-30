@@ -7,6 +7,7 @@ const Sky = {
   ok: true, gl: null, cv: null, slow: 0, res: 1, last: 0, extra: {},
   // mw: Milky Way, st: stars, cl: clouds, cv: how open the sky is, ch: how stretched the clouds are, sun: where the light is, ray: light shafts, glow: haze low down, sp: how fast it drifts, hz: how much haze goes over it
   LOOKS: {
+    music: { mw: 0.7, st: 1, cl: 0.6, cv: 0.52, ch: 3.6, sun: [0.5, 0.2], ray: 0.3, sp: 0.9, hz: 0.1 },
     lake: { mw: 1, st: 1, cl: 0.3, cv: 0.56, ch: 4.6, sun: [0.69, 0.7], ray: 0.1, sp: 0.6, hz: 0.06 }, space: { mw: 1.15, st: 1, cl: 0.42, cv: 0.5, ch: 1.5, sun: [0.3, 0.1], ray: 0, sp: 0.3, hz: 0.06, neb: 1 }, moon: { mw: 1.2, st: 1, cl: 0, cv: 1, ch: 1, sun: [0.1, 0.9], ray: 0, sp: 0.3, hz: 0.1 },
     theater: { mw: 0.55, st: 0.9, cl: 0.45, cv: 0.55, ch: 3.4, sun: [0.7, 0.7], ray: 0.12, sp: 0.8, hz: 0.12 }, rooftop: { mw: 0.35, st: 0.6, cl: 0.85, cv: 0.5, ch: 4, sun: [0.5, 0.37], ray: 0.24, sp: 1, hz: 0.14 }, castle: { mw: 0.3, st: 0.5, cl: 0.9, cv: 0.49, ch: 3.4, sun: [0.28, 0.4], ray: 0.26, sp: 0.8, hz: 0.12 },
     harbor: { mw: 0, st: 0, cl: 0.75, cv: 0.4, ch: 3, sun: [0.7, 0.65], ray: 0.3, sp: 1.5, hz: 0.12 }, ember: { mw: 0, st: 0, cl: 0.95, cv: 0.42, ch: 2.2, sun: [0.5, 0.02], ray: 0.1, sp: 1.8, hz: 0.12, dark: 1 },

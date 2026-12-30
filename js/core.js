@@ -2,7 +2,7 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-30f  v2.5.1';
+const BUILD = '2026-12-30g  v2.6';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at
@@ -66,6 +66,7 @@ const Sound = (() => {
     power() { tone(110, 880, 0.5, 'sawtooth', 0.1); noise(0.4, 0.15, 3000); },
     boom() { noise(0.5, 0.4, 900); tone(120, 28, 0.5, 'sine', 0.25); },
     tick: () => tone(900, 900, 0.03, 'square', 0.04), select: () => tone(520, 780, 0.07, 'square', 0.05, true),
+    note(m, v = 0.16) { const f = 440 * Math.pow(2, (m - 69) / 12); tone(f, f, 0.55, 'triangle', v, true); tone(f * 2, f * 2, 0.3, 'sine', v * 0.5, true); },   // one clear note, for bells and piano keys
     try: () => { tone(187, 50, 0.13, 'square', 0.1, true); }
   };
 })();

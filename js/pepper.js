@@ -23,7 +23,7 @@ WEAPON.pepper = function (tot, t, o) {   // a frying pan. There is an egg in it.
 };
 const heroBackPe = heroBack, heroChestPe = heroChest;
 heroBack = function (c, f, v, t, lean) {   // the apron strings
-  if (c.hero !== 'pepper') return heroBackPe(c, f, v, t, lean); const b = Math.min(1, v.speed / 8), w = Math.sin(t * 0.16) * 4; for (const y of [0, 7]) stroke([[-9, -14], [-20 - b * 12, -14 + y + w, -26 - b * 16, -4 + y * 1.6 + w - b * 12]], window.__metal.flat || (y ? '#e0a01a' : '#ffc83a'), 3.4);
+  if (c.hero !== 'pepper') return heroBackPe(c, f, v, t, lean); const b = Math.min(1, v.speed / 8), w = Math.sin(t * 0.16) * 4; for (const y of [0, 7]) stroke([[-9, -38], [-20 - b * 12, -38 + y + w, -26 - b * 16, -28 + y * 1.6 + w - b * 12]], window.__metal.flat || (y ? '#e0a01a' : '#ffc83a'), 3.4);
 };
 heroChest = function (c, f, t) {
   if (c.hero !== 'pepper') return heroChestPe(c, f, t); const fl = window.__metal.flat, F = q => fl || q, w = Math.sin(t * 0.13) * 1.3;

@@ -38,6 +38,11 @@ const TUNES = [
   { id: 'edge', name: 'No Gravity, No Manners', say: 'In space, nobody can hear you showing off.', boss: 'First Draft Energy', bsay: 'He is unfinished, he is upset, and he has a point.', key: 60, scale: 'minor', bpm: 122, lead: 'spook', alt: 'saw', comp: 'arp', drums: 'drive', sass: [], bbpm: 146, blead: 'saw',
     a: ['1 6 3 7 1 6 4 5+', "5.6 3.2 5.4 1'.4|1'.6 6.2 3'.8|7.4 5.4 3'.8|2'.12 -.4|5.6 3.2 5.4 1'.4|3'.6 2'.2 1'.4 6.4|4.4 6.4 1'.8|7.8 2'.8"],
     b: ['6 7 1 3 6 7 1 1', "3'.4 3'.2 4'.2 3'.4 1'.4|2'.4 2'.2 3'.2 2'.4 7.4|1'.4 3'.4 5'.8|5'.4 3'.4 7.8|3'.4 3'.2 4'.2 3'.4 6'.4|4'.6 3'.2 2'.8|5'.4 3'.4 1'.8|1'.12 -.4"] },
+  // ans / bns: the second singer. Only heard once the duet has its other half (Soundtrack.duet, or the land is cleared)
+  { id: 'song', name: 'Solo (For Two)', say: 'There are gaps in this one. They are not mistakes.', boss: 'Stuck in Your Head', bsay: 'You will be humming this at 3 a.m. You are welcome.', key: 58, scale: 'major', bpm: 120, lead: 'horns', alt: 'toy', comp: 'bounce', drums: 'swing', sass: [1, 3], bbpm: 150, blead: 'saw',
+    a: ['1 6 4 5 1 6 2 5', "5.2 5.2 6.2 5.2 1'.4 -.4|-.16|6.2 6.2 5.2 4.2 6.4 -.4|-.16|5.2 5.2 6.2 5.2 1'.4 3'.4|3'.4 2'.2 1'.2 6.8|2.2 4.2 6.2 1'.2 6.4 4.4|5.8 -.8"],
+    b: ['4 5 3 6 4 5 1 1', "6.4 1'.4 4'.6 3'.2|2'.4 7.4 5.8|5.4 7.4 3'.6 2'.2|1'.8 6.8|6.4 1'.4 4'.6 5'.2|5'.4 4'.2 2'.2 7.8|1'.6 3'.2 2'.2 1'.2 5.4|1'.12 -.4"],
+    ans: "-.16|3'.2 3'.2 2'.2 1'.2 6.4 -.4|-.16|2'.2 2'.2 1'.2 7.2 5.4 -.4|-.16|-.16|-.16|-.8 7.2 1'.2 2'.4", bns: "4.4 6.4 1'.8|7.4 5.4 2'.8|3.4 5.4 7.8|6.8 3'.8|4.4 6.4 1'.8|2'.8 5.8|5.6 1'.2 5.4 3.4|3'.12 -.4" },
   { id: 'cook', name: 'Too Many Cooks', say: 'Order up. Eyebrows down.', boss: 'Boil Over It', bsay: 'If you cannot stand the heat, turn the knobs.', key: 58, scale: 'mixo', bpm: 126, swing: 0.16, lead: 'marimba', alt: 'wah', comp: 'oom', drums: 'swing', spice: 'pots', sass: [1, 3, 7], bbpm: 154, blead: 'horns',
     a: ['1 1 4 1 2 5 1 5', "5.2 6.2 1'.2 5.2 -.2 3.2 5.4|5.2 3.2 2.2 1.2 3.8|6.2 1'.2 4.2 6.2 -.2 1'.2 6.4|5.2 3.2 5.2 1'.10|4.2 4.2 6.2 4.2 2.4 4.4|2.2 4.2 5.2 7.2 2'.8|1'.4 5.2 3.2 5.4 3.4|2.8 -.8"],
     b: ['4 4 1 6 2 5 1 5', "4.2 6.2 1'.2 4'.2 3'.2 1'.2 6.4|1'.2 1'.2 6.2 4.2 6.8|3.2 5.2 1'.2 3'.2 2'.2 1'.2 5.4|1'.2 1'.2 6.2 3.2 6.8|4.2 6.2 2'.2 4'.2 2'.4 6.4|7.2 2'.2 5'.4 4'.2 2'.2 7.4|1'.4 3'.2 5'.2 1'.8|2'.4 7.4 5.8"] }
@@ -92,7 +97,7 @@ window.Soundtrack = (() => {
 
   function build(T, bad) {
     const steps = T.steps || 16, sc = SCALES[bad ? T.scale === 'major' || T.scale === 'mixo' ? 'minor' : T.id === 'ruins' ? 'evil' : T.scale : T.scale], up = T.up || 0;
-    const part = p => ({ ch: p[0].split(' ').map(s => chordOf(T, sc, bad && s === '5' ? '5+' : s)), mel: parse(p[1], steps, T.id) }), A = part(T.a), B = part(T.b);
+    const part = (p, second) => ({ two: second ? parse(second, steps, T.id) : null, ch: p[0].split(' ').map(s => chordOf(T, sc, bad && s === '5' ? '5+' : s)), mel: parse(p[1], steps, T.id) }), A = part(T.a, T.ans), B = part(T.b, T.bns);
     // where each bar comes from. The land: intro, tune, chorus, tune again on another instrument, a breather, chorus. The boss: entrance, chorus, riff, tune, chorus up a key
     const plan = [], add = (sec, P, from, n, o) => { for (let i = 0; i < n; i++) plan.push({ sec, P, i: from + i, last: i === n - 1, first: i === 0, ...o }); };
     if (bad) { add('in', A, 0, 2); add('b', B, 0, 8); add('riff', A, 0, 4, { taunt: 1 }); add('a', A, 0, 8); add('riff', A, 4, 4, { taunt: 1 }); add('b', B, 0, 8, { key: 2 }); }
@@ -100,6 +105,8 @@ window.Soundtrack = (() => {
     const song = {
       id: T.id + (bad ? '-boss' : ''), title: bad ? T.boss : T.name, say: bad ? T.bsay : T.say, tune: T.id, bad, steps, bpm: bad ? T.bbpm : T.bpm, swing: bad ? 0 : T.swing || 0, bars: plan.length, loop: [2, plan.length], hot: 2, plan, tonic: T.key, gain: bad ? 0.88 : { theater: 1.35, lake: 1.25, castle: 1.12, map: 1.1, ember: 0.88 }[T.id] || 1,
       play(bar, at, E) {
+        const X = window.Soundtrack, me = X.at && performance.now() - X.at < 400 ? X : {}, on = me.band ?? 7, duet = !bad && (me.at ? me.duet : X.sung && X.sung(T.id)); if (me.hush) return;   // a land can wake the band one at a time (band: 1 drums, 2 bass, 4 tune), or ask for quiet
+        if (on < 7) { const E0 = E, no = () => {}; E = Object.create(E0); if (!(on & 1)) for (const k of ['kick', 'snare', 'hat', 'tom', 'crash', 'shaker', 'clank']) E[k] = no; if (!(on & 2)) E.bass = no; }
         const p = plan[bar], c = p.P.ch[p.i], k = p.key || 0, st = 60 / song.bpm / 4, mel = p.P.mel[p.i], fight = bad || window.Soundtrack.heat > 0, q = steps / 4, lite = E.lite;
         const line = (who, list, v, oct = 0) => { for (const [s, d, l] of list) { let m = T.key + up + deg(sc, d) + k + oct; if (c.hot && m % 12 === (c.flat + k) % 12) m++; BAND[who](E, at(s), low(m), l * st * 0.93, v); } };
         const chord = (s, l, who, v) => c.up.forEach(n => BAND[who](E, at(s), n + k, l * st, v)), bass = (s, n, l, v, kind) => E.bass(at(s), c.root + k + n, l * st * 0.88, v, { kind });
@@ -123,9 +130,9 @@ window.Soundtrack = (() => {
           if (full || calm || X === 'slow' || X === 'arp') if (!lite || !fight || full) c.up.forEach(m => E[full ? 'strings' : 'pad'](at(0), m, steps * st * 0.92, full ? 0.62 : 0.75, { pan: -0.3 }));
         }
         // ---- the tune ----
-        if (p.sec === 'a' || p.sec === 'b') { const who = bad ? T.blead : p.alt ? T.alt : T.lead; line(who, mel, bad ? 0.95 : 1); if (p.both && !lite) line(T.alt, mel.filter(e => e[2] >= 4), 0.4, T.alt === 'horns' || T.alt === 'saw' ? -12 : 0); }
+        if (p.sec === 'a' || p.sec === 'b') { const who = bad ? T.blead : p.alt ? T.alt : T.lead; if (on & 4) { line(who, mel, bad ? 0.95 : 1); if (duet && p.P.two) line(T.alt, p.P.two, 1.15); } if (p.both && !lite) line(T.alt, mel.filter(e => e[2] >= 4), 0.4, T.alt === 'horns' || T.alt === 'saw' ? -12 : 0); }
         // ---- the horn that talks back: it fills the gap at the end of a line, and in a boss fight it laughs ----
-        if (!bad && p.sec === 'a' && T.sass.includes(p.i)) { const h = c.up[1], s = steps - 6; BAND.wah(E, at(s), h, st * 1.6, 0.8); BAND.wah(E, at(s + 2), h, st * 1.2, 0.65); BAND.droop(E, at(s + 3), h - 1, st * 3, 0.95); }
+        if (!bad && p.sec === 'a' && T.sass.includes(p.i) && !(duet && p.P.two) && on & 4) { const h = c.up[1], s = steps - 6; BAND.wah(E, at(s), h, st * 1.6, 0.8); BAND.wah(E, at(s + 2), h, st * 1.2, 0.65); BAND.droop(E, at(s + 3), h - 1, st * 3, 0.95); }
         if (p.taunt) { const h = c.up[2] + k; if (p.i % 2) [0, 1, 2].forEach(i => BAND.wah(E, at(steps - 8 + i * 2), h - i, st * 1.6, 0.9)); if (p.i % 2) BAND.droop(E, at(steps - 2), h - 3, st * 3, 1.1); }
         if (!bad && p.sec === 'rest') { if (p.i % 2) { BAND.wah(E, at(steps - 4), c.up[0], st * 1.5, 0.7); BAND.droop(E, at(steps - 2), c.up[0], st * 2.4, 0.85); } else if (T.sass.length) BAND[T.lead](E, at(0), low(T.key + up + deg(sc, 5)), st * 3, 0.7); }
         // ---- drums ----

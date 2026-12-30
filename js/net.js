@@ -130,7 +130,7 @@ const Net = {
     render(ticks); if (!G.demo) { if (G.mode === 'pause') text('PAUSED', W / 2, H * 0.4, Math.min(W * 0.12, 80), '#ffe14d'); if (G.wait) text(G.wait, W / 2, H * 0.3, Math.min(W * 0.05, 30), '#fff'); const f = G.f.find(q => q.slot === Net.slot); if (f) { $('pw').style.setProperty('--p', f.meter + '%'); $('pw').classList.toggle('full', f.meter >= 100); } }
     else if (!$('guest').hidden) [...$('gTiles').children].forEach((b, i) => { if (ticks % FIGHTERS.length === i || FIGHTERS[i].id === m.pick) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(FIGHTERS[i], { slot: i, win: FIGHTERS[i].id === m.pick }), ticks); }); });
   },
-  snd: ['jump', 'swing', 'dodge', 'hit', 'ko', 'full', 'power', 'boom', 'tick']
+  snd: ['note', 'jump', 'swing', 'dodge', 'hit', 'ko', 'full', 'power', 'boom', 'tick']
 };
 for (const k of Net.snd) { const f = Sound[k]; Sound[k] = (...a) => { if (Net.host && Net.evs.length < 8 && !G.demo) Net.evs.push([k, ...a]); f(...a); }; }
 FIGHTERS.forEach(c => { const b = document.createElement('button'); b.className = 'tile'; b.style.setProperty('--c', c.color); b.style.setProperty('--b', c.bg[0]); b.setAttribute('aria-label', c.name); b.innerHTML = `<canvas width="176" height="176"></canvas><span>${c.name}</span>`; b.hidden = !!c.needs; b.onclick = () => { Net.mine(c.id); Net.me.pk++; Sound.select(); }; $('gTiles').append(b); });

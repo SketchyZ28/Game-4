@@ -1,4 +1,5 @@
 // THE MUSIC ROOM: play any tune in the game. A boss tune opens up once you have met that boss.
+Soundtrack.sung = id => record(id).cleared > 0;   // a finished duet stays finished
 const Juke = {
   back: 'menu',
   met(id) { SAVE.heard = { ...SAVE.heard, [id]: 1 }; keep(); },
