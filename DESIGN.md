@@ -131,4 +131,8 @@ Couch play works on several phones and tablets: one is the main screen, the othe
 Tabs: hats, face paint, eyes, lips, moustaches, scars, bruises. Makeup stacks (up to 12 on one face), has colors, and can be dragged, resized and turned. Hats and face paint are found or bought; makeup, scars, bruises and all but the fancy moustache are free. Battle bruises (`Look.bumps`) appear by themselves as a fighter takes hits; the switch is in the Bruises tab. The bump (`f.bump`) grows with every hit of 12 or more, wobbles when they run, and pushes hats up. `FACE_AT` says where each fighter's eyes and mouth are: add a line there for every new fighter.
 
 ## Outlines (`js/lines.js`)
-`THIN.k` sets how thick every outline is: 0.64 now, 1 was the old look. Fighters from the maker keep their own.
+`THIN.k` sets how thick every outline is: 0.46 now, to match Captain Koon, 1 was the old look. Fighters from the maker keep their own.
+
+## Living skies (js/sky.js)
+The sky is a small WebGL picture (the Throttle Bots sky shader), drawn under the painted sun/moon/Earth. Sky.LOOKS has one line per theme: give a new land a line there, or it keeps its painted sky. Controls has "Moving skies: On/Off". Slow frames make it smaller, then switch it off; no WebGL = the painted sky.
+The character maker draws finer lines (LW 1.75); tools/kit.py turns that back into 2.6 for the game, which THIN.k is matched to.

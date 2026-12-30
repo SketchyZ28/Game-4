@@ -326,13 +326,13 @@ const Maps = {
     }
   },
   bg(st, vw, vh) {   // the far scenery repeats (every other copy is mirrored) so it never runs out
-    if (st.th === 'paper') return Story.bg(vh); const [sky, far] = paintBg(st), k = Math.max(vw / 1280, vh / 720), fh = Math.max(vh * 0.62, 230), fw = fh / 0.31; ctx.drawImage(sky, (vw - 1280 * k) / 2, (vh - 720 * k) / 2, 1280 * k, 720 * k);
+    if (st.th === 'paper') return Story.bg(vh); const [sky, far] = paintBg(st), k = Math.max(vw / 1280, vh / 720), fh = Math.max(vh * 0.62, 230), fw = fh / 0.31; if (!Sky.draw(st, vw, vh, Maps.small)) ctx.drawImage(sky, (vw - 1280 * k) / 2, (vh - 720 * k) / 2, 1280 * k, 720 * k);
     const s = cam.x * 0.13 * cam.z * 1.6 + fw * 40 - fw * 0.1, i0 = Math.floor(s / fw), y = vh - fh * 0.93 - clamp(cam.y * 0.1 * k, -90, 60); for (let i = i0; i * fw - s < vw; i++) { ctx.save(); ctx.translate(i * fw - s, y); if (i % 2) { ctx.translate(fw, 0); ctx.scale(-1, 1); } ctx.drawImage(far, 0, 0, fw + 1, fh); ctx.restore(); }
-    ctx.fillStyle = st.th === 'space' ? '#1a0a2e' : st.sky[3]; ctx.globalAlpha = 0.2; ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1;
+    ctx.fillStyle = st.th === 'space' ? '#1a0a2e' : st.sky[3]; ctx.globalAlpha = Maps.small ? 0.2 : Sky.hz(st, 0.2); ctx.fillRect(0, 0, vw, vh); ctx.globalAlpha = 1;
   },
   thumb(cv0, st) {   // a little picture of a stage
     const k = [W, H, cam.x, cam.y, cam.z, G.st, G.plats, G.bits, G.t, G.multi, G.scroll, G.ev], keep = ctx, lo = st.multi ? st.lo : -620, hi = st.multi ? st.hi : 620; ctx = cv0.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); W = cv0.width; H = cv0.height; let a = lo, b = hi; if (b - a > 3000) { a = Math.max(lo, -900); b = a + 2600; }
-    cam.x = (a + b) / 2; cam.z = Math.min(W / (b - a + 120), H / 760); cam.y = -90; G.st = st; G.plats = st.plats.map(p => ({ ...p })); G.bits = st.bits || []; G.ev = {}; G.scroll = null; if (st.multi) Maps.bg(st, W, H); else drawBg(st, cam, W, H);
+    cam.x = (a + b) / 2; cam.z = Math.min(W / (b - a + 120), H / 760); cam.y = -90; G.st = st; G.plats = st.plats.map(p => ({ ...p })); G.bits = st.bits || []; G.ev = {}; G.scroll = null; Maps.small = true; try { if (st.multi) Maps.bg(st, W, H); else drawBg(st, cam, W, H); } finally { Maps.small = false; }
     ctx.save(); ctx.translate(W / 2, H * 0.56); ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y); if (st.multi) Maps.world(0); else for (const p of G.plats) drawPlat(p, st, false, 0); ctx.restore(); [W, H, cam.x, cam.y, cam.z, G.st, G.plats, G.bits, G.t, G.multi, G.scroll, G.ev] = k; ctx = keep;
   }
 };

@@ -114,3 +114,5 @@ $('drAuto').onclick = () => { SAVE.clean = SAVE.clean ? 0 : 1; keep(); Sound.sel
 $('drBuy').onclick = () => { const need = Dress.need(), cost = need.length * Wear.price; if (SAVE.gems < cost) return; SAVE.gems -= cost; need.forEach(Wear.give); keep(); Sound.full(); Dress.grid(); Dress.show(); };
 $('drBack').onclick = () => { Dress.sel = -1; Create.open(); };
 const faceOf = (f, x, y, z, t) => { const h = Look.hurt; Look.hurt = Look.bumps(f); Look.jelly(f); try { Dress.face(f.c, f.wear, x, y, z, t); } finally { Look.hurt = h; Look.run = Look.boing = 0; } };   // the little face pictures during a fight
+// ---- moving skies on or off, in Controls ----
+const skyB = () => { $('cSky').textContent = 'Moving skies: ' + (SAVE.still ? 'Off' : 'On'); }; skyB(); $('cSky').onclick = () => { SAVE.still = SAVE.still ? 0 : 1; if (!SAVE.still) { Sky.ok = true; Sky.res = 1; Sky.slow = 16; } keep(); Sound.select(); skyB(); };

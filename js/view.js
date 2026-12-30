@@ -7,6 +7,7 @@ function text(s, x, y, size, fill, edge = '#1a0f1e', ew = size * 0.22, align = '
 
 let FLIP = 1;   // -1 while the story is inside the lake's reflection (js/lake.js)
 function render(t) {
+  Sky.watch();
   if (G.mode === 'edit') { Editor.draw(t); return; } if (G.mode === 'scene') { Plot.draw(t); return; }
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const vh = H > W && isTouch() && !G.demo ? H * 0.66 : H, m = G.plats[0]; if (!m) return;
