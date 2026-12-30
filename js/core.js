@@ -2,7 +2,7 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-30e  v2.5';
+const BUILD = '2026-12-30f  v2.5.1';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at
@@ -39,16 +39,18 @@ const Sound = (() => {
     playSong(song);
   }
   // n is a number (the first ten songs, music.js) or a name from songs.js
-  const level = () => muted ? 0 : 0.2 * (typeof SAVE === 'undefined' || SAVE.vol === undefined ? 1 : SAVE.vol);
+  // the mixer: 1 is normal for each. vol = music, sfx = fights and buttons, back = the fight going on behind the menus
+  const mix = (k, d) => typeof SAVE === 'undefined' || SAVE[k] === undefined ? d : SAVE[k], level = () => muted ? 0 : 0.32 * mix('vol', 1);
+  const loud = ui => 0.72 * mix('sfx', 1) * (!ui && typeof G !== 'undefined' && G.demo ? mix('back', 0.15) : 1);
   function playSong(n) { song = n; if (AC && music()) { const v = level(), s = typeof n === 'string' && window.Soundtrack.find(q => q.id === n); music().setVolume(v); if (v > 0) music().start(s ? s.no : typeof n === 'number' ? n : 7); } }
-  function tone(f1, f2, dur, type = 'square', vol = 0.1) {
-    if (!AC || muted) return;
+  function tone(f1, f2, dur, type = 'square', vol = 0.1, ui) {
+    vol *= loud(ui); if (!AC || muted || vol < 0.002) return;
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
   }
   function noise(dur, vol, freq) {
-    if (!AC || muted) return;
+    vol *= loud(); if (!AC || muted || vol < 0.002) return;
     const n = Math.floor(AC.sampleRate * dur), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = vol;
@@ -63,6 +65,7 @@ const Sound = (() => {
     full() { [660, 880, 1320].forEach((f, i) => setTimeout(() => tone(f, f, 0.12, 'square', 0.05), i * 70)); },
     power() { tone(110, 880, 0.5, 'sawtooth', 0.1); noise(0.4, 0.15, 3000); },
     boom() { noise(0.5, 0.4, 900); tone(120, 28, 0.5, 'sine', 0.25); },
-    tick: () => tone(900, 900, 0.03, 'square', 0.04), select: () => tone(520, 780, 0.07, 'square', 0.05)
+    tick: () => tone(900, 900, 0.03, 'square', 0.04), select: () => tone(520, 780, 0.07, 'square', 0.05, true),
+    try: () => { tone(187, 50, 0.13, 'square', 0.1, true); }
   };
 })();

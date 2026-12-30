@@ -150,3 +150,4 @@ Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `sec
 - A level names its songs with `song:` and `bossSong:`, a map theme with `song:`. A new land needs one entry in `TUNES`
 - `Soundtrack.heat`: 0 while just walking, 1 when there is a fight. `Juke.heat()` sets it
 - `js/juke.js`: the music room and the music volume (`SAVE.vol`). Boss tunes open once you meet the boss (`SAVE.heard`)
+- The mixer (`Mixer` in `js/juke.js`): Music, Sound effects and the fight behind the menu, on the Sound screen, the pause screen and Controls. Saved as `SAVE.vol`, `SAVE.sfx` and `SAVE.back`. Any `<div class="mix">` in index.html gets the sliders
