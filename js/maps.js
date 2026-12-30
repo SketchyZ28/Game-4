@@ -217,6 +217,7 @@ const Maps = {
     ctx.restore();
   },
   thin(p, st, ice, t) {
+    if (p.hid) return;   // a floor inside a hidden room (routes.js draws it)
     const th = st.th, x = p.x - p.w / 2, y = p.y, w = p.w, K = '#1c1420'; ctx.save(); ctx.lineJoin = 'round';
     if (th === 'paper') { ctx.fillStyle = p.sp ? '#ffd23a' : '#f7a64a'; ctx.strokeStyle = '#2d2a26'; ctx.lineWidth = 4; rr(x + 20, y, w - 46, 20, 3); ctx.fill(); ctx.stroke(); shape([[x + w - 27, y], [x + w, y + 10], [x + w - 27, y + 20]], '#f3dcb8', 4, '#2d2a26'); shape([[x + w - 9, y + 7], [x + w, y + 10], [x + w - 9, y + 13]], '#2d2a26', 0); rr(x, y, 22, 20, 5); ctx.fillStyle = '#ff8fb0'; ctx.fill(); ctx.stroke(); }
     else if (th === 'ruins') { if (p.sp) { ctx.strokeStyle = '#5a4a30'; ctx.lineWidth = 5; ctx.beginPath(); for (const s of [0.12, 0.88]) { ctx.moveTo(x + w * s, y); ctx.lineTo(x + w * s, y - 1400); } ctx.stroke(); } shape([[x, y], [x + w, y], [x + w - 7, y + 15], [x + w - 22, y + 24], [x + w * 0.6, y + 21], [x + w * 0.4, y + 27], [x + 20, y + 22], [x + 5, y + 14]], '#c4af86', 4, K); ctx.strokeStyle = 'rgba(60,42,26,.5)'; ctx.lineWidth = 3; ctx.beginPath(); for (let q = 34; q < w - 20; q += 44) { ctx.moveTo(x + q, y + 8); ctx.lineTo(x + q - 4, y + 20); } ctx.stroke(); }

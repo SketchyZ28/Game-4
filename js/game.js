@@ -192,7 +192,7 @@ function stepFighter(f) {
       f.crouch = down && !side; const grip = ev.ice ? 0.022 : f.ground.ice ? 0.048 : 0.2; const tx = busy || f.crouch ? 0 : i.x * spd; f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
       if (!busy && Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
       f.walk += Math.abs(f.vx) * 0.052;
-      if (down && !f.ground.solid && !f.atk) { if (++f.dropT > 7) { f.y += 3; f.ground = null; f.fall = 12; f.dropT = 0; } } else f.dropT = 0;
+      if (down && !f.ground.solid && !(G.story && f.ground.y > 60) && !f.atk) { if (++f.dropT > 7) { f.y += 3; f.ground = null; f.fall = 12; f.dropT = 0; } } else f.dropT = 0;
     } else { f.vx = clamp(f.vx + i.x * 0.55, -Math.max(spd * 0.95, Math.abs(f.vx)), Math.max(spd * 0.95, Math.abs(f.vx))); if (Math.abs(i.x) < 0.2) f.vx *= 0.975; if (down && f.vy > -2 && !f.atk) f.vy += 0.55; }
     if (f.dsh > 0) { f.dsh--; f.vx = f.dshd * spd * (f.dsh > 3 ? TUNE.dash : 1.35); if (!f.ground) f.vy = -g; if (f.dsh % 3 === 0) fx.push({ k: 'zip', x: f.x, y: f.y, d: f.dshd, c: c.color, t: 0, life: 13 }); }
   }
@@ -220,13 +220,14 @@ function stepFighter(f) {
   }
   if (G.multi) { if (!f.ledge) Maps.walls(f, ox); Maps.ledge(f, i.x); Maps.touch(f); if (Maps.out(f)) knockOut(f); return; }
   // sides and underside of the main floor
-  if (!f.ground && f.y > m.y + 6 && f.y - 80 * f.size < m.y + 120 && Math.abs(f.x - m.x) < m.w / 2 + 14) {
+  const free = G.story && Routes.free(f);
+  if (!free && !f.ground && f.y > m.y + 6 && f.y - 80 * f.size < m.y + 120 && Math.abs(f.x - m.x) < m.w / 2 + 14) {
     if (Math.abs(f.x - m.x) > m.w / 2 - 60) { const s = Math.sign(f.x - m.x); f.x = m.x + s * (m.w / 2 + 14); f.vx = f.launch ? -f.vx * 0.5 : 0; }
     else if (f.vy < 0) { f.vy = 2; f.y = m.y + 120 + 80 * f.size; }
   }
   // ledge: get close to the edge while falling and you pull yourself up
   const ex = Math.abs(f.x - m.x) - m.w / 2;
-  if (!f.ground && !f.stun && !f.pow && !f.dodge && !f.noLedge && !f.ledge && f.vy > -1 && ex > -4 && ex < 40 && f.y > m.y + 24 && f.y < m.y + 132 && (i.x * (m.x - f.x) >= 0)) { f.ledge = 16; f.atk = null; f.face = Math.sign(m.x - f.x); f.x = m.x - f.face * (m.w / 2 + 14); f.y = m.y + 84; }
+  if (!free && !f.ground && !f.stun && !f.pow && !f.dodge && !f.noLedge && !f.ledge && f.vy > -1 && ex > -4 && ex < 40 && f.y > m.y + 24 && f.y < m.y + 132 && (i.x * (m.x - f.x) >= 0)) { f.ledge = 16; f.atk = null; f.face = Math.sign(m.x - f.x); f.x = m.x - f.face * (m.w / 2 + 14); f.y = m.y + 84; }
   if (G.story) { if (f.y > 430) Story.fell(f); return; }
   // blast zones
   if (Math.abs(f.x - m.x) > m.w / 2 + 540 || f.y > 520 || f.y < -960) knockOut(f);

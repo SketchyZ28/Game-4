@@ -139,4 +139,6 @@ The sky is a small WebGL picture (the Throttle Bots sky shader), drawn under the
 The character maker draws finer lines (LW 1.75); tools/kit.py turns that back into 2.6 for the game, which THIN.k is matched to.
 
 ## Routes (js/routes.js)
-Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `secret` (a cover over a hidden place that fades when you step behind it) and `high` (how far up the camera may follow). The Cookbook has a towel up to a high route over the stove, a bread bin and a cooker hood to look inside. Next: put these into the older lands, with moving obstacles [ ]
+Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `secret` (a cover over a hidden place that fades when you step behind it) and `high` (how far up the camera may follow). The Cookbook has a towel up to a high route over the stove, a bread bin and a cooker hood to look inside. Also `cave` (a room inside solid ground), `swing` (logs and maces that knock you away) and `chests` (100 gems the first time, counted on the map as secrets). Rooms below ground have firm floors.
+- `js/paths.js` adds these to older lands: Lost Ruins (vines over the boulder, swinging logs, stone face room, crystal cave) and Goldgate Castle (chains to the ramparts, maces, tower room, cellar hatch) [x]
+- Still to do: Notebook, Ember Peak, Sugarcoat, Blueprint City, Clockwork Theater, Truce Harbor, Moonlit Lake, The Edge of the Page [ ]
