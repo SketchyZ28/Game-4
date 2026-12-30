@@ -21,6 +21,6 @@ limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, le
   const [id, k] = PARTS[(isLeg ? 'leg' : 'arm') + (x > 0 ? 1 : 0)], m = byId(id).metal, M = window.__metal; if (!M.flat) window.__metal = { light: m[0], base: m[1], dark: m[2] }; limbP(c, x, y, a1, a2, wr, u, l, w * (x > 0 ? 1.12 : 0.92), fill, k, isLeg, armId, time, legId, o); window.__metal = M;
 };
 POWERS.borrow = { step(f, t) {
-  if (!f.pow.as) { const all = ['rush', 'beam', 'slam', 'vortex', 'howl', 'rain', 'spikes', 'orbital', 'ink', 'lava', 'knives', 'spear', 'strings', 'timeout', 'feathers', 'bell', 'powder', 'storm', 'mirror', 'redraw'].filter(q => q !== f.lastAs); f.pow.as = f.lastAs = pick(all); const o = FIGHTERS.find(c => c.move === f.pow.as); Game.pop(f.x, f.y - 160, 'BORROWED: ' + o.name, o.color === '#ffffff' ? '#e8b93a' : o.color); }
+  if (!f.pow.as) { const all = ['rush', 'beam', 'slam', 'vortex', 'howl', 'rain', 'spikes', 'orbital', 'ink', 'lava', 'knives', 'spear', 'strings', 'timeout', 'feathers', 'bell', 'powder', 'storm', 'mirror', 'redraw', 'orderup'].filter(q => q !== f.lastAs); f.pow.as = f.lastAs = pick(all); const o = FIGHTERS.find(c => c.move === f.pow.as); Game.pop(f.x, f.y - 160, 'BORROWED: ' + o.name, o.color === '#ffffff' ? '#e8b93a' : o.color); }
   return POWERS[f.pow.as].step(f, t);
 } };

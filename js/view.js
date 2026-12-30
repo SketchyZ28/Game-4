@@ -22,14 +22,14 @@ function render(t) {
   const hud = isTouch() || G.story ? 0 : 20, sh = cam.sh; cam.sh = sh > 0.4 ? sh * 0.88 : 0; const jx = sh ? rand(-sh, sh) : 0, jy = sh ? rand(-sh, sh) : 0;
   if (G.story) Story.bg(vh); else if (G.multi) Maps.bg(G.st, W, H); else drawBg(G.st, cam, W, H);
   ctx.save(); ctx.translate(W / 2 + jx, vh / 2 + 14 - hud + jy); FLIP = G.story && S && S.fk !== undefined ? (Math.abs(S.fk) < 0.06 ? 0.06 : S.fk) : 1; ctx.scale(cam.z, cam.z * FLIP); ctx.translate(-cam.x, -cam.y);
-  const ice = !!G.ev.ice; if (G.story) Story.world(t); else if (G.multi) Maps.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
+  const ice = !!G.ev.ice; if (G.story) { Story.world(t); Routes.under(t); } else if (G.multi) Maps.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
   drawShots(t, true);
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) { shadow(f); Pets.draw(f, t); }
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) {
     if (f.meter >= 100) { ctx.save(); ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.25); const s = f.size, g = ctx.createRadialGradient(f.x, f.y - 50 * s, 10, f.x, f.y - 50 * s, 90 * s); g.addColorStop(0, f.c.color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y - 50 * s, 90 * s, 0, 7); ctx.fill(); ctx.restore(); }
     drawFighter(f, t); drawGuard(f, t); if (f.beam) beam(f, t); drawStrings(f, t); swoosh(f);
   }
-  drawShots(t, false); drawFx(); if (G.multi) Maps.chaser(t, vh);
+  if (G.story && S) Routes.over(t); drawShots(t, false); drawFx(); if (G.multi) Maps.chaser(t, vh);
   for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 14 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); if (FLIP < 0) { ctx.save(); ctx.translate(f.x, y - 12); ctx.scale(1, -1); text(tag, 0, 0, z, f.cpu ? '#e9e0ea' : f.c.color); ctx.restore(); } else text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
   pops = pops.filter(p => { p.t++; const k = p.t < 7 ? p.t / 7 * 1.25 : p.t < 11 ? 1.25 - (p.t - 7) * 0.06 : 1; ctx.save(); ctx.translate(p.x, p.y - p.t * 0.5); if (FLIP < 0) ctx.scale(1, -1); ctx.rotate(p.r); ctx.scale(k, k); ctx.globalAlpha = clamp((54 - p.t) / 12, 0, 1); if (p.big) burst(0, -12, 74, 50, '#fff', p.x); text(p.s, 0, 0, p.big ? 42 : 24, p.big ? '#ff4a3d' : p.c); ctx.restore(); return p.t < 54; });
   ctx.restore();

@@ -7,7 +7,7 @@ const LANDS = [   // seven lands, one per starter. Only lands with a level can b
   { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
   { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', level: 'lake', home: 'moonfeather', x: 880, y: 200 },
   // pg: 1 is the second page of the map. Any number of pages can follow, with up to about nine lands on each. Leave out level and a land shows as still being drawn
-  { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', pg: 1, x: 835, y: 120 }
+  { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', level: 'cook', home: 'pepper', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', pg: 1, x: 835, y: 120 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
@@ -118,8 +118,8 @@ const Story = {
     // waves
     const next = L.waves[S.done];
     if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(L.bossSong); Story.say(...L.bossSay, true); } }
-    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; SAVE.at = { id: L.id, d: S.done, got: S.got, t: S.t }; keep(); S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
-    if (S.go > 0) S.go--; for (const b of G.bits) if (b.t > 0) b.t--; if (G.bits.length) for (const f of G.f) if (!(f.dead > 0)) Maps.touch(f); if (L.step) L.step(live, lead);
+    if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n && !(L.hold && L.hold())) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; SAVE.at = { id: L.id, d: S.done, got: S.got, t: S.t }; keep(); S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
+    if (S.go > 0) S.go--; for (const b of G.bits) if (b.t > 0) b.t--; if (G.bits.length) for (const f of G.f) if (!(f.dead > 0)) Maps.touch(f); if (L.step) L.step(live, lead); Routes.step();
     for (const e of S.en) if (e.stocks > 0) Story.foe(e); S.en = S.en.filter(e => e.stocks > 0);
     // things to pick up
     S.items = S.items.filter(i => {
@@ -178,7 +178,7 @@ const Story = {
   // ---------------- drawing ----------------
   camera(vh) {
     const H = Story.humans().filter(f => !(f.dead > 0)), z = Math.min(W / 960, vh / 590), vw = W / z / 2; let x = H.length ? H.reduce((s, f) => s + f.x, 0) / H.length + (H.length === 1 ? H[0].face * 70 : 0) : cam.x, y = H.length ? H.reduce((s, f) => s + f.y, 0) / H.length : 0;
-    const a = S.lock ? S.lock.l : -330, b = S.lock ? S.lock.r : S.L.end; x = b - a < vw * 2 ? (a + b) / 2 : clamp(x, a + vw, b - vw); cam.z = lerp(cam.z, z, 0.2); cam.x = lerp(cam.x, x, 0.07); cam.y = lerp(cam.y, clamp(y * 0.7, -190, 0) - vh / z * 0.27, 0.07);
+    const a = S.lock ? S.lock.l : -330, b = S.lock ? S.lock.r : S.L.end; x = b - a < vw * 2 ? (a + b) / 2 : clamp(x, a + vw, b - vw); cam.z = lerp(cam.z, z, 0.2); cam.x = lerp(cam.x, x, 0.07); cam.y = lerp(cam.y, Routes.camY(y) - vh / z * 0.27, 0.07);
   },
   bg(vh) {   // a sheet of lined paper with pencil drawings on it
     if (G.story && S && S.L.bg) return S.L.bg(vh);
