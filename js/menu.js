@@ -82,7 +82,7 @@ function loop(now) {
   const fr = Input.poll(); if (fr.length && (G.demo || G.mode !== 'fight' || fr.some(p => p.hit('start')))) { padMenus(fr); if (G.mode === 'fight' && !G.demo) Input.used(); }
   acc += dt; let n = 0; while (acc >= 1000 / 60 && n < 5) { step(); Input.used(); ticks++; acc -= 1000 / 60; n++; } if (n === 5) acc = 0;
   render(ticks); Net.tick(now);
-  if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = tileOf(i); if (!c) return; const me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true } : { slot: i, flash: Friends.has(c) ? 0 : 5 }), ticks); }); });
+  if (!$('menu').hidden) [...tiles.children].forEach((b, i) => { const c = tileOf(i); if (!c) return; const me = slots[0].id === c.id; if (ticks % FIGHTERS.length === i || me) toCanvas(b.firstChild, () => { ctx.translate(86, 168); ctx.scale(0.98, 0.98); drawFighter(dummy(c, me ? { win: true, wear: Wear.of(c.id) } : { slot: i, flash: Friends.has(c) ? 0 : 5 }), ticks); }); });
   if (!$('map').hidden && Math.abs(ticks - (Story.drawn || -9)) > 2) { Story.drawn = ticks; Story.drawMap(ticks); }
   if (!$('res').hidden && Menu.w) toCanvas($('rcv'), () => { ctx.translate(210, 372); ctx.scale(2.35, 2.35); drawFighter(Menu.w, ticks); });
   if (!G.demo && !G.theater && isTouch()) { const me = G.f.find(f => f.slot === 0); if (me) { $('pw').style.setProperty('--p', me.meter + '%'); $('pw').classList.toggle('full', me.meter >= 100); } }

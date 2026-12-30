@@ -31,18 +31,5 @@ const drawHeadW = drawHead, drawFighterW = drawFighter, makeFighterW = makeFight
 drawHead = function (r, v, t) { drawHeadW(r, v, t); Wear.draw(Wear.now, t); };
 drawFighter = function (f, t) { const o = Wear.now; Wear.now = f.wear || null; try { drawFighterW(f, t); } finally { Wear.now = o; } };
 makeFighter = function (slot, id, cpu, x) { const f = makeFighterW(slot, id, cpu, x); if (!G.theater) f.wear = Wear.of(id) || null; return f; };
-// ---- the Costumes screen ----
-const Dress = {
-  at: { h: -1, m: -1 }, tab: 'h', back: null,
-  open() { const w = Wear.of(slots[0].id) || {}; Dress.at = { h: Wear.key.h.indexOf(w.h), m: Wear.key.m.indexOf(w.m) }; show('dress'); Dress.show(); Dress.loop(); },
-  look: () => ({ h: Wear.key.h[Dress.at.h], m: Wear.key.m[Dress.at.m] }),
-  show() {
-    const L = Dress.look(), need = [L.h, L.m].filter(k => k && !Wear.own(k)); $('drWho').textContent = byId(slots[0].id).name; $('drHat').textContent = L.h ? HATS[L.h].name : 'No hat'; $('drFace').textContent = L.m ? FACES[L.m].name : 'No face paint'; $('drGems').textContent = SAVE.gems.toLocaleString() + ' gems';
-    for (const [p, k] of [['h', L.h], ['m', L.m]]) if (!k || Wear.own(k)) Wear.put(slots[0].id, p, k); const cost = need.length * Wear.price; $('drBuy').hidden = !need.length; $('drBuy').textContent = 'Buy for ' + cost + ' gems'; $('drBuy').disabled = SAVE.gems < cost; $('drNote').textContent = need.length ? (SAVE.gems < cost ? 'Win gems in story mode, or find it in story mode.' : 'Just trying it on.') : L.h || L.m ? 'Saved! Wear it in any fight.' : 'Pick something. It works on every fighter.';
-  },
-  turn(p, d) { const n = Wear.key[p].length + 1; Dress.at[p] = (Dress.at[p] + 1 + d + n) % n - 1; Sound.select(); Dress.show(); },
-  who(d) { let i = FIGHTERS.findIndex(f => f.id === slots[0].id); do i = (i + d + FIGHTERS.length) % FIGHTERS.length; while (!Friends.has(FIGHTERS[i]) || slots.slice(1).some(q => q.id === FIGHTERS[i].id)); slots[0].id = FIGHTERS[i].id; Sound.select(); const w = Wear.of(slots[0].id) || {}; Dress.at = { h: Wear.key.h.indexOf(w.h), m: Wear.key.m.indexOf(w.m) }; Dress.show(); },
-  loop() { if ($('dress').hidden) return; toCanvas($('drCv'), () => { const t = performance.now() / 16.7; ctx.fillStyle = byId(slots[0].id).bg[0]; ctx.fillRect(0, 0, 360, 360); glow(180, 170, 200, 'rgba(255,230,170,.4)'); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; dot(180 + Math.cos(a) * 166, 180 + Math.sin(a) * 166, 8, Math.floor(t / 12 + i) % 3 ? '#ffe9a8' : '#fff', 0); } ctx.translate(174, 330); ctx.scale(2, 2); drawFighter(dummy(byId(slots[0].id), { wear: Dress.look() }), t); }); requestAnimationFrame(Dress.loop); }
-};
-$('drBack').onclick = () => Create.open(); $('drBuy').onclick = () => { const L = Dress.look(), need = [L.h, L.m].filter(k => k && !Wear.own(k)), cost = need.length * Wear.price; if (SAVE.gems < cost) return; SAVE.gems -= cost; need.forEach(Wear.give); keep(); Sound.full(); Dress.show(); };
-for (const [id, f] of [['drH0', () => Dress.turn('h', -1)], ['drH1', () => Dress.turn('h', 1)], ['drF0', () => Dress.turn('m', -1)], ['drF1', () => Dress.turn('m', 1)], ['drW0', () => Dress.who(-1)], ['drW1', () => Dress.who(1)]]) $(id).onclick = f;
+// ---- the Costumes screen: filled in by js/makeup.js ----
+const Dress = {};

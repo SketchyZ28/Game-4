@@ -82,7 +82,7 @@ function drawFx() {
 }
 // fighters launched off the screen show up in a bubble at the edge
 function bubbles(vh) {
-  for (const f of G.f) { if (f.stocks <= 0 || f.dead > 0) continue; const sx = W / 2 + (f.x - cam.x) * cam.z, sy = vh / 2 + (f.y - 50 - cam.y) * cam.z; if (sx > -10 && sx < W + 10 && sy > -10 && sy < vh + 10) continue; const x = clamp(sx, 36, W - 36), y = clamp(sy, 110, vh - 40); ctx.fillStyle = f.c.color; ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); ctx.stroke(); drawFace(f.c, x, y + 3, 1.05, G.t); }
+  for (const f of G.f) { if (f.stocks <= 0 || f.dead > 0) continue; const sx = W / 2 + (f.x - cam.x) * cam.z, sy = vh / 2 + (f.y - 50 - cam.y) * cam.z; if (sx > -10 && sx < W + 10 && sy > -10 && sy < vh + 10) continue; const x = clamp(sx, 36, W - 36), y = clamp(sy, 110, vh - 40); ctx.fillStyle = f.c.color; ctx.strokeStyle = '#1a0f1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill(); ctx.stroke(); faceOf(f, x, y + 3, 1.05, G.t); }
 }
 const heat = p => p < 40 ? '#ffffff' : p < 80 ? '#ffe14d' : p < 120 ? '#ff9a3c' : '#ff4a3d';
 function hudCards(t) {
@@ -90,7 +90,7 @@ function hudCards(t) {
   G.f.forEach((f, i) => {
     const x = x0 + i * (cw + 6); ctx.save(); ctx.translate(x, y); ctx.scale(k, k); if (f.stocks <= 0) ctx.globalAlpha = 0.4;
     rr(0, 0, 226, 78, 14); ctx.fillStyle = 'rgba(26,15,30,.84)'; ctx.fill(); ctx.strokeStyle = f.cpu ? 'rgba(255,255,255,.28)' : f.c.color; ctx.lineWidth = 4; ctx.stroke();
-    ctx.save(); rr(2, 2, 72, 74, 12); ctx.clip(); ctx.fillStyle = f.c.bg[0]; ctx.fillRect(0, 0, 76, 78); drawFace(f.c, 36, 48, 2, t); ctx.restore();
+    ctx.save(); rr(2, 2, 72, 74, 12); ctx.clip(); ctx.fillStyle = f.c.bg[0]; ctx.fillRect(0, 0, 76, 78); faceOf(f, 36, 48, 2, t); ctx.restore();
     text(Math.round(f.pct) + '%', 214, 38, f.flash ? 38 : 33, heat(f.pct), '#1a0f1e', 6, 'right');
     for (let s = 0; s < f.stocks; s++) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.arc(87 + s * 13, 14, 5, 0, 7); ctx.fill(); }
     const full = f.meter >= 100; rr(82, 48, 134, 18, 9); ctx.fillStyle = '#0d0710'; ctx.fill(); if (f.meter > 3) { rr(84, 50, Math.max(14, 130 * f.meter / 100), 14, 7); ctx.fillStyle = full && Math.floor(t / 7) % 2 ? '#fff' : f.c.color; ctx.fill(); }
