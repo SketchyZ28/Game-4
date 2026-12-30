@@ -36,7 +36,7 @@ const ORDERS = [
     st: [['crate', 3570, 0, 'noodle'], ['crate', 3690, -140, 'carrot'], ['crate', 3790, -140, 'onion'], ['crate', 4010, -255, 'mush'], ['crate', 4110, -255, 'fish'], ['crate', 4330, -140, 'corn'], ['crate', 4430, -140, 'chili'], ['board', 3880, 0], ['pot', 4090, 0], ['ext', 4270, 0], ['plate', 4490, 0]] }
 ];
 const COOK = {
-  id: 'cook', name: 'The Cookbook', end: 9300, song: 2, bossSong: 6, pet: 'kettle', friend: 'pepper',
+  id: 'cook', name: 'The Cookbook', end: 9300, song: 'cook', bossSong: 'cook-boss', pet: 'kettle', friend: 'pepper',
   boss: 'boil', bossName: 'THE BOILOVER', found: 'Recipe cards', foundPop: 'RECIPE CARD', outPop: 'COOKED!', boom: 'SPLAT!!', winPop: 'SIMMER DOWN!!',
   intro: [['pepper', 'You! Can you chop? Anybody? Orders are backed up to the CEILING!'], [['cinderfist', 'truce'], 'I can stand next to the fire. I’m good at that.']],
   get bossSay() { return ['pepper', G.level ? "It's boiling, you can't touch it! Think! What do you DO when a pot boils over?" : "It's boiling, you can't touch it! Turn the heat down! HIT all three stove knobs!"]; },

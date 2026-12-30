@@ -4,7 +4,7 @@
 // =========================================================
 const HB = '#0c1c2a', SEA = 82, HARBOR_LOOK = { id: 'harbor', th: 'harbor', sky: THEMES.harbor.sky, body: THEMES.harbor.body, top: THEMES.harbor.top };
 const HARBOR = {
-  id: 'harbor', name: 'Truce Harbor', end: 9300, song: 2, bossSong: 6, pet: 'bosun', friend: 'koon',
+  id: 'harbor', name: 'Truce Harbor', end: 9300, song: 'harbor', bossSong: 'harbor-boss', pet: 'bosun', friend: 'koon',
   boss: 'angler', bossName: 'THE FALSE LIGHT', found: 'Log pages', foundPop: 'LOG PAGE', outPop: 'OVERBOARD!', boom: 'SPLASH!!', winPop: 'LIGHTS OUT!!',
   intro: [['truce', 'This is my town. We have one rule: nobody fights.'], [['cinderfist', 'thief'], 'Something is fighting your boats, Captain.']],
   bossSay: ['koon', "Do NOT walk to the light! Run from it! When his teeth get stuck in the dock, let him have it!"],

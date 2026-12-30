@@ -10,7 +10,7 @@ const LANDS = [   // seven lands, one per starter. Only lands with a level can b
   { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', level: 'cook', home: 'pepper', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', pg: 1, x: 835, y: 120 }
 ];
 const NOTEBOOK = {
-  id: 'notebook', name: 'The Notebook', end: 7000, song: 4, bossSong: 6, pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
+  id: 'notebook', name: 'The Notebook', end: 7000, song: 'notebook', bossSong: 'notebook-boss', pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
   intro: [['inkwell', 'Doodles. Hundreds of them, and every one is terrified.'], [['truce', 'gilded'], 'Scared things still bite. Stay close.']], bossSay: ['inkwell', 'The Scribble King! When he crashes, he gets dizzy. Hit him then!'],
   won: 'The Notebook is quiet. The road to The Lost Ruins is open.', lost: 'The doodles got you this time. You keep every gem you found.',
   ground: [[-400, 1560, 0], [1720, 2760, 0], [2930, 3360, -70], [3530, 4760, 0], [5230, 7100, 0]],   // [left, right, height]
@@ -117,7 +117,7 @@ const Story = {
       if (f.cpu && (Math.abs(f.x - lead.x) > 820 || (S.lock && (f.x < a || f.x > b)))) { f.pct = Math.max(0, f.pct - 1); const k = f.pct; Story.fell(f); f.pct = k; } }
     // waves
     const next = L.waves[S.done];
-    if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(L.bossSong); Story.say(...L.bossSay, true); } }
+    if (!S.lock && next && live.some(f => f.x > next.x)) { S.lock = next; S.wave = 0; next.foes.forEach(([k, x]) => Story.spawn(k, x)); if (next.boss) { Sound.song(L.bossSong); Juke.met(L.bossSong); Story.say(...L.bossSay, true); } }
     if (S.lock && !S.clear) { const n = S.en.filter(e => e.stocks > 0 && e.x > S.lock.l - 100 && e.x < S.lock.r + 100).length; if (S.wave === 0 && n <= 1 && S.lock.more.length) { S.wave = 1; S.lock.more.forEach(([k, x]) => Story.spawn(k, x)); } else if (!n && !(L.hold && L.hold())) { if (S.lock.egg && !Story.owns(L.pet)) { Story.egg(S.lock.egg); Story.say(lead.c.id, 'Is that... an egg?'); } S.lock = null; S.done++; SAVE.at = { id: L.id, d: S.done, got: S.got, t: S.t }; keep(); S.go = 200; S.lives = Math.max(S.lives, 3); Sound.full(); for (const f of G.f) f.pct = Math.max(0, f.pct - 25); } }
     if (S.go > 0) S.go--; for (const b of G.bits) if (b.t > 0) b.t--; if (G.bits.length) for (const f of G.f) if (!(f.dead > 0)) Maps.touch(f); if (L.step) L.step(live, lead); Routes.step();
     for (const e of S.en) if (e.stocks > 0) Story.foe(e); S.en = S.en.filter(e => e.stocks > 0);
@@ -230,7 +230,7 @@ const Story = {
   },
 
   // ---------------- the map, the crew, the results ----------------
-  map() { demo(); show('map'); Sound.song(7); Story.crewCards(); Story.pick(LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] ? SAVE.land : 0); },
+  map() { demo(); show('map'); Soundtrack.heat = 0; Sound.song('map'); Story.crewCards(); Story.pick(LEVELS[LANDS[SAVE.land] && LANDS[SAVE.land].level] ? SAVE.land : 0); },
   pick(i) {   // choose a land on the map
     const l = LANDS[i]; Story.mp = l.pg || 0; if (!l.level) { $('mNote').textContent = l.pg ? l.name + ' is another book on the shelf. It is still being drawn.' : record('ruins').cleared ? l.name + ' has gone blank. Nobody remembers what was there.' : l.name + ' is still being drawn.'; Sound.tick(); return; }
     SAVE.land = i; keep(); const L = LEVELS[l.level], R = record(l.level); $('mNote').textContent = l.name + (R.cleared ? ': cleared. Tap it again or press Start to play it once more.' : ': tap it again or press Start.') + ' Tap a friend to swap them.'; const on = SAVE.at && SAVE.at.id === L.id && SAVE.at.d > 0; $('mGo').textContent = on ? 'Continue' : 'Start'; $('mNew').hidden = !on; if (on) $('mNote').textContent = l.name + ': saved after fight ' + SAVE.at.d + ' of ' + L.waves.length + '. Continue picks up from there.'; $('mFound').textContent = L.found; $('mPages').textContent = R.pages.length + ' of ' + L.pages.length + (L.chests ? ', secrets ' + (R.sec || []).length + ' of ' + L.chests.length : '');

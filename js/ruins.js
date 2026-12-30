@@ -3,7 +3,7 @@
 // A new land needs: a level like RUINS below, FOES + MOBS for its monsters, and a line in LANDS (story.js).
 // =========================================================
 const RUINS = {
-  id: 'ruins', name: 'The Lost Ruins', end: 8600, art: 'ruins', song: 5, bossSong: 6, pet: 'pebble',
+  id: 'ruins', name: 'The Lost Ruins', end: 8600, art: 'ruins', song: 'ruins', bossSong: 'ruins-boss', pet: 'pebble',
   boss: 'golem', bossName: 'OLD RUMBLESTONE', found: 'Golden idols', foundPop: 'GOLDEN IDOL', outPop: 'KNOCKED OUT!', boom: 'RUMBLE!!', winPop: 'ROCK BOTTOM!!',
   intro: [['thief', 'Left at the dead tree, past the big stone head. Like I said. Easy.'], [['gilded', 'truce'], 'And now every statue in the place is awake. Wonderful.']],
   bossSay: ['thief', 'Old Rumblestone! Make him roll into a wall, then hit the crystal in his chest!'],

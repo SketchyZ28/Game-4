@@ -4,7 +4,7 @@
 // =========================================================
 const CHOC = 80, CANDY_LOOK = { id: 'candy', th: 'candy', sky: THEMES.candy.sky, body: THEMES.candy.body, top: THEMES.candy.top };
 const CANDY = {
-  id: 'candy', name: 'Sugarcoat', end: 8700, song: 7, bossSong: 6, pet: 'fizz', friend: 'brittle',
+  id: 'candy', name: 'Sugarcoat', end: 8700, song: 'candy', bossSong: 'candy-boss', pet: 'fizz', friend: 'brittle',
   boss: 'queen', bossName: 'HER ROYAL SWEETNESS', found: 'Wrapper notes', foundPop: 'WRAPPER NOTE', outPop: 'SUGAR CRASH!', boom: 'CRUNCH!!', winPop: 'MELTDOWN!!',
   intro: [['brittle', 'Welcome, welcome! Remember to smile! It is not a suggestion!'], [['truce', 'gilded'], 'Why does that sound like a threat?']],
   bossSay: ['truce', 'When she yells SMILE, block it! Then hit her while her frosting slides off.'],

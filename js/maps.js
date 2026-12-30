@@ -7,18 +7,18 @@
 //   s spring   k spikes   d scenery (a = which one)   f where fighters start
 // =========================================================
 const THEMES = {
-  ruins:   { name: 'Ancient ruins', grav: 1, song: 5, sky: ['#17364f', '#3f8f96', '#f2c983', '#fff0c2'], body: ['#b9a47c', '#5d5140'], top: '#7fb651' },
+  ruins:   { name: 'Ancient ruins', grav: 1, song: 'ruins', sky: ['#17364f', '#3f8f96', '#f2c983', '#fff0c2'], body: ['#b9a47c', '#5d5140'], top: '#7fb651' },
   site:    { name: 'Construction site', grav: 1, song: 2, sky: ['#2b6cb8', '#6db8ea', '#ffd49a', '#fff0d2'], body: ['#a8a29a', '#5a554f'], top: '#ffc21f' },
-  space:   { name: 'Asteroid field', grav: 0.7, song: 3, sky: ['#070312', '#26104a', '#7a1f6e', '#e8743f'], body: ['#7d6a86', '#2a2036'], top: '#b9a3c9' },
-  paper:   { name: 'Notebook', grav: 1, song: 4, sky: ['#fdf9ec', '#fdf9ec', '#fdf9ec', '#fdf9ec'], body: ['#fffdf5', '#e9dfc4'], top: '#79c96a' },
-  ember:   { name: 'Volcano', grav: 1, song: 2, sky: ['#14070f', '#4a1220', '#b8401c', '#ff9a3c'], body: ['#5a4650', '#241a22'], top: '#8a7078' },
-  candy:   { name: 'Candy land', grav: 1, song: 7, sky: ['#ff8fc0', '#ffb8d8', '#ffdcae', '#fff4d6'], body: ['#f7d3a0', '#c98a5a'], top: '#ff9cc4' },
-  blue:    { name: 'Blueprint', grav: 1, song: 3, sky: ['#14397c', '#1d4ea4', '#2a63c0', '#3a78d6'], body: ['#2459b0', '#123070'], top: '#dcecff' },
-  castle:  { name: 'Castle', grav: 1, song: 4, sky: ['#3a2a8a', '#7a4ab0', '#e8806a', '#ffce7a'], body: ['#7f72b8', '#473a80'], top: '#ffd24a' },
-  theater: { name: 'Theater', grav: 1, song: 5, sky: ['#0f0a28', '#2a1650', '#6a2878', '#c8507a'], body: ['#8a4a34', '#3a1a2e'], top: '#d99a5a' },
-  harbor:  { name: 'Harbor', grav: 1, song: 2, sky: ['#123240', '#23606a', '#6aa39a', '#e0d4a0'], body: ['#8a6444', '#3a2c2a'], top: '#d0b080' },
-  lake:    { name: 'Moonlit Lake', grav: 0.92, song: 4, sky: ['#10143c', '#2c3888', '#6878cc', '#c8b8ec'], body: ['#3a52b4', '#18245e'], top: '#dfe8ff' },
-  kitchen: { name: 'Giant kitchen', grav: 1, song: 2, sky: ['#2f6a72', '#5fa39a', '#f2c98a', '#ffe6b8'], body: ['#d8925a', '#8a4a34'], top: '#fff4e0' },
+  space:   { name: 'Asteroid field', grav: 0.7, song: 'edge', sky: ['#070312', '#26104a', '#7a1f6e', '#e8743f'], body: ['#7d6a86', '#2a2036'], top: '#b9a3c9' },
+  paper:   { name: 'Notebook', grav: 1, song: 'notebook', sky: ['#fdf9ec', '#fdf9ec', '#fdf9ec', '#fdf9ec'], body: ['#fffdf5', '#e9dfc4'], top: '#79c96a' },
+  ember:   { name: 'Volcano', grav: 1, song: 'ember', sky: ['#14070f', '#4a1220', '#b8401c', '#ff9a3c'], body: ['#5a4650', '#241a22'], top: '#8a7078' },
+  candy:   { name: 'Candy land', grav: 1, song: 'candy', sky: ['#ff8fc0', '#ffb8d8', '#ffdcae', '#fff4d6'], body: ['#f7d3a0', '#c98a5a'], top: '#ff9cc4' },
+  blue:    { name: 'Blueprint', grav: 1, song: 'robots', sky: ['#14397c', '#1d4ea4', '#2a63c0', '#3a78d6'], body: ['#2459b0', '#123070'], top: '#dcecff' },
+  castle:  { name: 'Castle', grav: 1, song: 'castle', sky: ['#3a2a8a', '#7a4ab0', '#e8806a', '#ffce7a'], body: ['#7f72b8', '#473a80'], top: '#ffd24a' },
+  theater: { name: 'Theater', grav: 1, song: 'theater', sky: ['#0f0a28', '#2a1650', '#6a2878', '#c8507a'], body: ['#8a4a34', '#3a1a2e'], top: '#d99a5a' },
+  harbor:  { name: 'Harbor', grav: 1, song: 'harbor', sky: ['#123240', '#23606a', '#6aa39a', '#e0d4a0'], body: ['#8a6444', '#3a2c2a'], top: '#d0b080' },
+  lake:    { name: 'Moonlit Lake', grav: 0.92, song: 'lake', sky: ['#10143c', '#2c3888', '#6878cc', '#c8b8ec'], body: ['#3a52b4', '#18245e'], top: '#dfe8ff' },
+  kitchen: { name: 'Giant kitchen', grav: 1, song: 'cook', sky: ['#2f6a72', '#5fa39a', '#f2c98a', '#ffe6b8'], body: ['#d8925a', '#8a4a34'], top: '#fff4e0' },
   rooftop: { name: 'City rooftops', grav: 1, song: 3 }, moon: { name: 'Moon', grav: 0.72, song: 5 }, scrapyard: { name: 'Scrapyard', grav: 1, song: 2 }
 };
 for (const k of ['rooftop', 'moon', 'scrapyard']) { const s = STAGES.find(q => q.id === k); Object.assign(THEMES[k], { sky: s.sky, body: s.body, top: s.top }); }

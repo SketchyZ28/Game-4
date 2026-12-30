@@ -4,7 +4,7 @@
 // =========================================================
 const TK = '#170b22', THEATER_LOOK = { id: 'theater', th: 'theater', sky: THEMES.theater.sky, body: THEMES.theater.body, top: THEMES.theater.top };
 const THEATER = {
-  id: 'theater', name: 'Clockwork Theater', end: 9300, song: 5, bossSong: 6, pet: 'tock', friend: 'powderkeg',
+  id: 'theater', name: 'Clockwork Theater', end: 9300, song: 'theater', bossSong: 'theater-boss', pet: 'tock', friend: 'powderkeg',
   boss: 'director', bossName: 'THE DIRECTOR', found: 'Playbills', foundPop: 'PLAYBILL', outPop: 'CURTAIN DOWN!', boom: 'BRAVO!!', winPop: "THAT'S A WRAP!!",
   intro: [['marionette', 'This is my house. It closes at midnight.'], [['thief', 'inkwell'], 'What happens at midnight?']],
   bossSay: ['marionette', 'When he yells POSE, do not move! He always winds down. Hit him then!'],

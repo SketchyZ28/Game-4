@@ -144,3 +144,9 @@ Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `sec
 - Every land has some now (v2.4), each with two hidden places: paperclips and erasers (Notebook), hot chains and fireballs (Ember Peak), licorice and lollipops (Sugarcoat), live cables and wrecking balls (Blueprint City), stage ropes and sandbags (Theater), rigging and anchors (Harbor), a willow and lanterns (Lake), a rope of stars and tiny moons (Edge) [x]
 - Rope looks are in `ROPE_BITS`, swinging things in `SWINGS` (js/routes.js). Covers and rooms are drawn by `cover()` and `room()` in js/paths.js
 - Idea: a reward for finding every secret in the game [ ]
+
+## The soundtrack (v2.5)
+- `js/songs.js`: one tune per land plus the map. Tunes are written as scale steps, so each boss plays its own land's tune in a darker scale, faster and heavier. `TUNES` has the notes, titles and jokes, `BEATS` the drums, `BAND` the extra instruments (the wah horn is the sassy one)
+- A level names its songs with `song:` and `bossSong:`, a map theme with `song:`. A new land needs one entry in `TUNES`
+- `Soundtrack.heat`: 0 while just walking, 1 when there is a fight. `Juke.heat()` sets it
+- `js/juke.js`: the music room and the music volume (`SAVE.vol`). Boss tunes open once you meet the boss (`SAVE.heard`)

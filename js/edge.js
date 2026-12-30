@@ -5,7 +5,7 @@
 // =========================================================
 const EK = '#140c2a', RIM_LOOK = { id: 'space', th: 'space', sky: THEMES.space.sky, body: THEMES.space.body, top: THEMES.space.top }, SHIP_PARTS = ['ENGINE', 'NOSE CONE', 'STAR MAP'];
 const RIM = {
-  id: 'edge', name: 'The Edge of the Page', end: 9300, song: 3, bossSong: 6, pet: 'orbit', friend: 'original',
+  id: 'edge', name: 'The Edge of the Page', end: 9300, song: 'edge', bossSong: 'edge-boss', pet: 'orbit', friend: 'original',
   boss: 'first', bossName: 'THE FIRST DRAFT', found: 'Old notes', foundPop: 'OLD NOTE', outPop: 'LOST IN SPACE!', boom: 'KABLAM!!', winPop: 'ENOUGH.',
   intro: [['patch', "That rocket needs three parts. They'll be floating around here somewhere!"], [['thief', 'truce'], 'Is that... every sock anybody ever lost?']],
   get bossSay() { return ['marionette', G.level ? "He's hiding behind the pages he took from us. He keeps throwing things. ...So throw them BACK." : "Those pages are his shield! When he throws a paper ball, HIT it and it flies back at him!"]; },

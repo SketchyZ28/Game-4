@@ -61,7 +61,9 @@ window.Game.Music = (function () {
     { song: 'drive' },  // JETPACK FLIGHT: MIDNIGHT DRIVE
     { song: 'boss' }    // CORTEX CORE level + the Cortex boss: BRAIN DRAIN
   ];
-  const NAMES = ['NEON NIGHTS', 'RUST & EMBERS', 'ARCADE FUNK', 'MIDNIGHT HIGHWAY', 'GAME OVER FOREVER', 'AURORA DRIFT', 'SCRAPYARD GROOVE', 'SPARE PARTS SMASH (TITLE)', 'MIDNIGHT DRIVE', 'BRAIN DRAIN (THE CORTEX)'];
+  // Random Smashers: everything in songs.js gets a number after these
+  const MORE = window.Soundtrack || []; for (const s of MORE) { s.no = TRACKS.length; TRACKS.push({ song: s.id }); }
+  const NAMES = ['NEON NIGHTS', 'RUST & EMBERS', 'ARCADE FUNK', 'MIDNIGHT HIGHWAY', 'GAME OVER FOREVER', 'AURORA DRIFT', 'SCRAPYARD GROOVE', 'SPARE PARTS SMASH (TITLE)', 'MIDNIGHT DRIVE', 'BRAIN DRAIN (THE CORTEX)', ...MORE.map(s => s.title)];
   const songOf = i => { const t = TRACKS[i]; return t && t.song && window.MusicSongs ? window.MusicSongs.SONGS.find(s => s.id === t.song) : null; };
   const bpmOf = i => { const s = songOf(i); return s ? s.bpm : (TRACKS[i].bpm || 110); };
 
@@ -270,7 +272,7 @@ window.Game.Music = (function () {
       if (hot && (songBar < song.hot || songBar >= song.hot + 8) && (songBar - song.loop[0]) % 4 === 0) songBar = song.hot;
       const bpm = song.bpm * tempoMult;
       try { song.play(songBar, window.MusicSongs.stepTimer(song, nextTime, bpm), songE); } catch (e) { console.error(e); }
-      nextTime += 60 / bpm * 4;
+      nextTime += 60 / bpm * (song.steps || 16) / 4;
       if (++songBar >= song.loop[1]) songBar = song.loop[0];
     }
   }

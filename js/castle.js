@@ -4,7 +4,7 @@
 // =========================================================
 const MOAT = 82, CK = '#1d1336', CASTLE_LOOK = { id: 'castle', th: 'castle', sky: THEMES.castle.sky, body: THEMES.castle.body, top: THEMES.castle.top };
 const CASTLE = {
-  id: 'castle', name: 'Goldgate Castle', end: 9300, song: 4, bossSong: 6, pet: 'hopkins', friend: 'ruckus',
+  id: 'castle', name: 'Goldgate Castle', end: 9300, song: 'castle', bossSong: 'castle-boss', pet: 'hopkins', friend: 'ruckus',
   boss: 'nobody', bossName: 'HIS MAJESTY, NOBODY', found: 'Decrees', foundPop: 'DECREE', outPop: 'CHECKMATE!', boom: 'CLANG!!', winPop: 'DETHRONED!!',
   intro: [['gilded', 'Halt! Who goes... oh. Sorry. Habit.'], [['cinderfist', 'inkwell'], 'You guard this place from YOURSELF?']],
   bossSay: ['gilded', 'When he yells KNEEL, press down! Or get up high! Hit him when he throws the crown!'],

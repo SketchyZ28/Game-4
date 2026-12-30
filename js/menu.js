@@ -18,7 +18,7 @@ const Menu = {
     $('toMenu').textContent = Editor.testing ? 'Back to the editor' : 'Change fighters'; show('res'); Sound.song(7); Sound.full(); padSel = 0;
   }
 };
-function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit', 'scene', 'plot', 'ctl', 'dress', 'make', 'mine', 'maker', 'wipe', 'choice', 'finish']) $(s).hidden = s !== id; if (id !== 'ctl') document.body.classList.remove('tedit'); document.body.classList.toggle('play', !id); }
+function show(id) { for (const s of ['menu', 'pause', 'res', 'show', 'map', 'end', 'net', 'guest', 'how2', 'stages', 'edit', 'scene', 'plot', 'ctl', 'dress', 'make', 'mine', 'maker', 'wipe', 'choice', 'finish', 'juke']) $(s).hidden = s !== id; if (id !== 'ctl') document.body.classList.remove('tedit'); document.body.classList.toggle('play', !id); }
 function demo() { const ids = Friends.open().map(f => f.id).sort(() => Math.random() - 0.5).slice(0, 4); startMatch(ids.map((id, slot) => ({ slot, id, cpu: true })), pick(STAGES), { stocks: 3, level: 1, random: true, demo: true, pets: true }); }
 function fight() {
   const on = slots.filter((s, i) => !s.off && i < 4); if (on.length < 2) { slots[1].off = false; return fight(); }

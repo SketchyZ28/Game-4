@@ -4,7 +4,7 @@
 // =========================================================
 const BLUE_LOOK = { id: 'blue', th: 'blue', sky: THEMES.blue.sky, body: THEMES.blue.body, top: THEMES.blue.top }, INKB = '#0b1a3a', WL = '#dcecff';
 const BLUE = {
-  id: 'robots', name: 'Blueprint City', end: 9250, song: 3, bossSong: 6, pet: 'widget', friend: 'patch',
+  id: 'robots', name: 'Blueprint City', end: 9250, song: 'robots', bossSong: 'robots-boss', pet: 'widget', friend: 'patch',
   boss: 'latest', bossName: 'VERSION 9', found: 'Blueprints', foundPop: 'BLUEPRINT', outPop: 'POWERED DOWN!', boom: 'BZZZT!!', winPop: 'OUT OF DATE!!',
   intro: [['tommy', 'Home sweet home. Watch your step, everything here is measured.'], [['truce', 'gilded'], 'You LIVE here? You have been in our fights for weeks!']],
   bossSay: ['cube', 'He overheats after a few moves. When that loading wheel spins, hit him!'],

@@ -5,7 +5,7 @@
 const LAVA = 78;   // how far below the ground the lava is
 const EMBER_LOOK = { id: 'ember', th: 'ember', sky: THEMES.ember.sky, body: THEMES.ember.body, top: THEMES.ember.top };
 const EMBER = {
-  id: 'ember', name: 'Ember Peak', end: 8800, song: 2, bossSong: 6, pet: 'toast',
+  id: 'ember', name: 'Ember Peak', end: 8800, song: 'ember', bossSong: 'ember-boss', pet: 'toast',
   boss: 'destroyer', bossName: 'THE DESTROYER', found: 'Burnt pages', foundPop: 'BURNT PAGE', outPop: 'BURNED OUT!', boom: 'SCORCHED!!', winPop: 'NOT THE END!!',
   intro: [['cinderfist', 'I grew up here. I remember the heat. I don\'t remember any people.'], [['truce', 'gilded'], 'Then who is that waving at you?']],
   bossSay: ['moonfeather', 'When the floor starts to glow, get up high! He turns to stone when the lava drains.'],

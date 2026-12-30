@@ -19,7 +19,7 @@ const Holes = {
   }
 };
 const LAKE = {
-  id: 'lake', name: 'Moonlit Lake', end: 9300, song: 4, bossSong: 6, pet: 'mochi', friend: 'ripple',
+  id: 'lake', name: 'Moonlit Lake', end: 9300, song: 'lake', bossSong: 'lake-boss', pet: 'mochi', friend: 'ripple',
   boss: 'hush', bossName: 'THE HUSH', found: 'Letters', foundPop: 'LETTER', outPop: 'BLANK!', boom: 'SPLOOSH!!', winPop: 'NOT SO QUIET NOW!!',
   intro: [['moonfeather', "This is where I'm from. It used to have a sky on BOTH sides."], [['truce', 'thief'], 'Something down there is walking along with us. Look at the ground.']],
   get bossSay() { return ['ripple', G.level ? "You can't hit it! There's nothing THERE to hit. It hasn't got any color. ...Those flowers have, though." : "It's blank, so hits go right through! Wait until it flies over a glowing flower, then HIT THE FLOWER!"]; },

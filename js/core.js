@@ -2,7 +2,7 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-30d  v2.4.1';
+const BUILD = '2026-12-30e  v2.5';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at
@@ -38,7 +38,9 @@ const Sound = (() => {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     playSong(song);
   }
-  function playSong(n) { song = n; if (AC && music()) { music().setVolume(muted ? 0 : 0.2); if (!muted) music().start(n); } }
+  // n is a number (the first ten songs, music.js) or a name from songs.js
+  const level = () => muted ? 0 : 0.2 * (typeof SAVE === 'undefined' || SAVE.vol === undefined ? 1 : SAVE.vol);
+  function playSong(n) { song = n; if (AC && music()) { const v = level(), s = typeof n === 'string' && window.Soundtrack.find(q => q.id === n); music().setVolume(v); if (v > 0) music().start(s ? s.no : typeof n === 'number' ? n : 7); } }
   function tone(f1, f2, dur, type = 'square', vol = 0.1) {
     if (!AC || muted) return;
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
@@ -53,7 +55,7 @@ const Sound = (() => {
     s.buffer = b; s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
   }
   return {
-    init, song: playSong,
+    init, song: playSong, get now() { return song; }, get muted() { return muted; },
     toggle() { muted = !muted; if (AC) playSong(song); return muted; },
     jump: () => tone(280, 560, 0.1, 'triangle', 0.09), swing: () => noise(0.09, 0.09, 2400), dodge: () => noise(0.13, 0.08, 1400),
     hit(d) { noise(0.06 + d * 0.008, 0.16 + d * 0.006, 500 + d * 60); tone(190 - d * 3, 50, 0.08 + d * 0.006, 'square', 0.07); },

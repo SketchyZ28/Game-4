@@ -114,7 +114,7 @@ const Plot = {
   // ---------------- looking back ----------------
   list() {
     const box = $('plList'); box.textContent = ''; const head = s => { const h = document.createElement('h3'); h.textContent = s; box.append(h); }, row = () => { const d = document.createElement('div'); d.className = 'row'; box.append(d); return d; }, btn = (d, s, on, fn) => { const b = document.createElement('button'); b.textContent = on ? s : '???'; b.disabled = !on; b.onclick = () => { Sound.select(); fn(); }; d.append(b); }, back = () => { demo(); Plot.list(); };
-    for (const l of LANDS) if (l.level) { head(l.name); let d = row(); for (const k in SCENES) if (k.startsWith(l.level + '_')) btn(d, SCENES[k].name, Plot.seen(k), () => Plot.play(k, back)); d = row(); const L = LEVELS[l.level]; L.pages.forEach((q, i) => btn(d, L.foundPop.toLowerCase().replace(/\b\w/g, z => z.toUpperCase()) + ' ' + (i + 1), record(l.level).pages.includes(i), () => Plot.read(l.level, i, back))); } show('plot'); Sound.song(7);
+    for (const l of LANDS) if (l.level) { head(l.name); let d = row(); for (const k in SCENES) if (k.startsWith(l.level + '_')) btn(d, SCENES[k].name, Plot.seen(k), () => Plot.play(k, back)); d = row(); const L = LEVELS[l.level]; L.pages.forEach((q, i) => btn(d, L.foundPop.toLowerCase().replace(/\b\w/g, z => z.toUpperCase()) + ' ' + (i + 1), record(l.level).pages.includes(i), () => Plot.read(l.level, i, back))); } show('plot'); Soundtrack.heat = 0; Sound.song('map');
   }
 };
 // ---- hooking the story into the levels ----
