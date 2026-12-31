@@ -3,7 +3,7 @@
 // Their heads are still drawn in art.js. Everything below the chin is here.
 // =========================================================
 const FURRY = {   // fur, dark, light, line, how thick, claws
-  amelia: { fur: '#7a6650', hi: '#957f64', dark: '#4a3a2b', light: '#cdb492', line: '#1c1712', dark2: '#66543f', w: 0.92 },
+  amelia: { fur: '#7a6650', hi: '#957f64', dark: '#4a3a2b', light: '#cdb492', paw: '#f8f5ee', line: '#1c1712', dark2: '#66543f', w: 0.92 },
   tommy: { fur: '#949ba3', hi: '#b2b9c0', dark: '#616970', light: '#e4e7ea', line: '#1d2024', dark2: '#747b84', w: 1.16 },
   buddy: { fur: '#90c3f2', hi: '#b4dafb', dark: '#4f8de0', light: '#e2f2ff', line: '#1b449e', dark2: '#6ba4e2', w: 1 }
 };
@@ -68,8 +68,8 @@ limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, le
     if (c.hero !== 'amelia') { buff(u, l, a2, wr, isLeg, F, fl, o); ctx.restore(); return; }
     if (isLeg && !B) { shape([[-6, -2], [-4, -7.4, 1, -7.2], [6.6, -7, 6.8, -1], [7.2, u * 0.55, W * 0.45, u], [-W * 0.45, u], [-7, u * 0.5, -6, -2]], C, hip.now ? 0 : 1.7, K); if (hip.now) { stroke([[6.3, -4], [7.8, u * 0.5, W * 0.45, u]], K, 1.7); stroke([[-W * 0.45, u], [-6.4, u * 0.7, -6.2, u * 0.34]], K, 1.7); } if (!fl) stroke([[3.6, -5.6], [5.4, 0, 3.6, u * 0.6]], F.hi, 1.6); } else bar([[0, 0], [0, u]], C, W, K); stripe(u * 0.32, 2); if (shorts) { shape([[-W * 0.86, -4], [W * 0.86, -4], [W * 0.95, u * 0.78], [-W * 0.95, u * 0.78]], fl || '#ff8a3c', 1.7, K); if (!fl) { stroke([[-W * 0.8, u * 0.62], [W * 0.8, u * 0.62]], '#fff', 2); dot(-1, u * 0.22, 2.2, '#ffe14d'); } }
     ctx.translate(0, u); ctx.rotate(a2); bar([[0, 0], [0, l - 1]], C, W * 0.84, K); stroke([[0, -2], [0, 2]], C, W * 0.84); stripe(l * 0.2, 2); ctx.translate(0, l); ctx.rotate(wr);
-    if (isLeg) { const n = B ? 21 : 13; shape([[-6, -4], [4, -5], [n, -3, n, 2.4], [n, 4.8, n - 3, 4.8], [-6, 4.8], [-9, 1, -6, -4]], fl || (B ? F.fur : F.light), 1.7, K); if (!fl) { for (const q of [n - 8, n - 4]) stroke([[q, 0.6], [q + 0.8, 4]], K, 1.1); if (B) dot(1, 1.6, 2.6, F.light); } }
-    else { const r = (o.hit ? 7.6 : 6.4) * (B ? 0.95 : F.w); dot(0, 2.4, r, fl || (B ? F.fur : F.light), 1.7); if (!fl) { for (const q of [-2.4, 1.4]) stroke([[q, r - 1.4], [q, r + 1.2]], K, 1); if (!B && o.front && (o.hit || c.id === 'amelia')) for (const q of [-3.6, 0, 3.6]) shape([[q - 1.3, r + 1], [q + 1.3, r + 1], [q + 0.3, r + (o.hit ? 9 : 5)]], '#fff', 0.9, K); } }
+    if (isLeg) { const n = B ? 21 : 13; shape([[-6, -4], [4, -5], [n, -3, n, 2.4], [n, 4.8, n - 3, 4.8], [-6, 4.8], [-9, 1, -6, -4]], fl || (B ? F.fur : F.paw), 1.7, K); if (!fl) { for (const q of [n - 8, n - 4]) stroke([[q, 0.6], [q + 0.8, 4]], K, 1.1); if (B) dot(1, 1.6, 2.6, F.light); } }
+    else { const r = (o.hit ? 7.6 : 6.4) * (B ? 0.95 : F.w); dot(0, 2.4, r, fl || (B ? F.fur : F.paw), 1.7); if (!fl) { for (const q of [-2.4, 1.4]) stroke([[q, r - 1.4], [q, r + 1.2]], K, 1); if (!B && o.front && (o.hit || c.id === 'amelia')) for (const q of [-3.6, 0, 3.6]) shape([[q - 1.3, r + 1], [q + 1.3, r + 1], [q + 0.3, r + (o.hit ? 9 : 5)]], '#fff', 0.9, K); } }
   } ctx.restore();
 };
 const heroBackB = heroBack, heroChestB = heroChest;
