@@ -3,7 +3,7 @@
 // Their heads are still drawn in art.js. Everything below the chin is here.
 // =========================================================
 const FURRY = {   // fur, dark, light, line, how thick, claws
-  amelia: { fur: '#7a6650', hi: '#957f64', dark: '#4a3a2b', light: '#cdb492', line: '#1c1712', w: 0.92 },
+  amelia: { fur: '#7a6650', hi: '#957f64', dark: '#4a3a2b', light: '#cdb492', line: '#1c1712', dark2: '#66543f', w: 0.92 },
   tommy: { fur: '#949ba3', hi: '#b2b9c0', dark: '#616970', light: '#e4e7ea', line: '#1d2024', dark2: '#747b84', w: 1.16 },
   buddy: { fur: '#90c3f2', hi: '#b4dafb', dark: '#4f8de0', light: '#e2f2ff', line: '#1d4fb8', w: 1 }
 };
@@ -26,11 +26,12 @@ function buff(u, l, a2, wr, leg, F, fl, o) {
   if (leg) { shape([[-6.6, -4], [4.6, -5], [14, -3, 14, 2.4], [14, 4.8, 11, 4.8], [-6.6, 4.8], [-9.6, 1, -6.6, -4]], fl || F.light, 1.8, K); if (!fl) { stroke([[-6, 3], [6, 3]], '#b4bac2', 2); for (const q of [6, 10]) stroke([[q, 0.4], [q + 0.8, 4]], K, 1.1); } }
   else { const r = o.hit ? 8.4 : 7; dot(0, 2.6, r, fl || '#b4bac2', 1.8); if (!fl) { dot(0.9, 1.9, r - 1.7, F.light); for (const q of [-2.8, 0.2, 3]) stroke([[q, r - 2.6], [q, r + 0.8]], K, 1.1); if (o.front && o.hit) for (const q of [-3.8, 0, 3.8]) shape([[q - 1.3, r + 1.4], [q + 1.3, r + 1.4], [q + 0.3, r + 9]], '#fff', 0.9, K); } }
 }
-const hip = { leg: null, tail: null, now: false, draw() { const q = hip.leg; if (!q || q[2] !== ctx) return; hip.leg = null; hip.now = true; ctx.save(); ctx.setTransform(q[1]); try { limb(...q[0]); } finally { ctx.restore(); hip.now = false; } } };
+const hip = { leg: null, tail: null, wag() { const q = hip.tail; hip.tail = null; if (q && q[1] === ctx) { ctx.save(); ctx.setTransform(q[2]); q[0](); ctx.restore(); } },   // the cats: far leg, body, tail, near leg
+  now: false, draw() { const q = hip.leg; if (!q || q[2] !== ctx) return; hip.leg = null; hip.now = true; ctx.save(); ctx.setTransform(q[1]); try { limb(...q[0]); } finally { ctx.restore(); hip.now = false; } } };
 const limbB = limb, bar = (pts, c, w, line, e = 3) => { stroke(pts, line, w + e); stroke(pts, c, w); };
 limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, legId, o = {}) {
   const F = FURRY[c.hero], fl = window.__metal.flat; if (!F) return limbB(c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, legId, o);
-  if (isLeg && x === 5 && hip.tail) { const q = hip.tail; hip.tail = null; if (q[1] === ctx) { ctx.save(); ctx.setTransform(q[2]); q[0](); ctx.restore(); } }   // far leg, tail, near leg
+  if (isLeg && x === 5 && c.hero === 'buddy') hip.wag();
   if (isLeg && x === 5 && !hip.now && (c.hero === 'tommy' || c.hero === 'amelia')) { hip.leg = [arguments, ctx.getTransform(), ctx]; return; }   // fur is not a shirt: the near leg goes in front of the tummy, so heroChest draws it
   ctx.save(); ctx.translate(x, y); ctx.rotate(a1);
   if (F) {   // soft arms and legs, stripes on the cats, and paws
@@ -46,7 +47,10 @@ const heroBackB = heroBack, heroChestB = heroChest;
 heroBack = function (c, f, v, t, lean) { if (FURRY[c.hero]) hip.tail = [() => tail9(c, f, v, t, lean), ctx, ctx.getTransform()]; else if (c.hero !== 'maniac') heroBackB(c, f, v, t, lean); };
 function tail9(c, f, v, t, lean) {
   const F = FURRY[c.hero], fl = window.__metal.flat, b = Math.min(1, v.speed / 8), C = fl || F.fur; if (c.hero === 'buddy') { dot(-15 - b * 2, -36 + Math.sin(t * 0.3) * 0.8, 7.4, fl || '#f4faff', 1.7); return; }
-  const big = c.hero === 'tommy', s = Math.sin(t * (c.hero === 'amelia' ? 0.11 : 0.06)), W = big ? 9.4 : 6.6, P = [[-9, -36], [-26 - b * 8, -32 - s * 3], [-31 - b * 14, -52 - s * 5 + b * 14], [-27 - b * 20 + s * 6, -74 + b * 34]], q = k => { const u = 1 - k; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * k * P[1][i] + 3 * u * k * k * P[2][i] + k * k * k * P[3][i]); }, pts = Array.from({ length: 13 }, (z, i) => q(i / 12)); bar(pts, C, W, F.line); if (!fl) { for (const k of [0.34, 0.5, 0.66, 0.82]) { const [x, y] = q(k), [x2, y2] = q(k + 0.05), d = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / d, ny = (x2 - x) / d; stroke([[x - nx * W * 0.42, y - ny * W * 0.42], [x + nx * W * 0.42, y + ny * W * 0.42]], F.dark, 2.6); } stroke(pts.slice(11), F.dark, W * 0.9); }
+  const big = c.hero === 'tommy', s = Math.sin(t * (c.hero === 'amelia' ? 0.11 : 0.06)), W = big ? 10 : 7.4, P = [[big ? -8.6 : -6.4, -36], [-25 - b * 8, -31 - s * 2.4], [-32 - b * 7, -50 - s * 5 + b * 21], [-27 - b * 30 + s * 6 * (1 - b), -75 + b * 41 + s * 5 * b]], q = k => { const u = 1 - k; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * k * P[1][i] + 3 * u * k * k * P[2][i] + k * k * k * P[3][i]); };
+  const N = 16, A = [], B2 = [], M = []; for (let i = 0; i <= N; i++) { const k = i / N, [x, y] = q(k), [x2, y2] = q(Math.min(1, k + 0.02)), [x1, y1] = q(Math.max(0, k - 0.02)), d = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / d, ny = (x2 - x1) / d, h = W * 0.5 * (1 + 0.42 * Math.max(0, 1 - k * 3.2)); A.push([x + nx * h, y + ny * h]); B2.push([x - nx * h, y - ny * h]); M.push([x, y, nx, ny, h]); }
+  const e = M[N], tip = [[e[0] + e[2] * e[4] - e[3] * -e[4] * 0.9, e[1] + e[3] * e[4] - e[2] * e[4] * 0.9], [e[0] - e[2] * e[4] - e[3] * -e[4] * 0.9, e[1] - e[3] * e[4] - e[2] * e[4] * 0.9]], round = [[tip[0][0], tip[0][1], (tip[0][0] + tip[1][0]) / 2, (tip[0][1] + tip[1][1]) / 2], [tip[1][0], tip[1][1], B2[N][0], B2[N][1]]];
+  hunk([...A, ...round, ...[...B2].reverse(), [M[0][0] + W * 0.62, M[0][1] + 1, A[0][0], A[0][1]]], F, fl, () => { for (const i of [5, 7, 9, 11, 13]) { const [x, y, nx, ny, h] = M[i]; stroke([[x + nx * h * 1.1, y + ny * h * 1.1], [x - nx * h * 1.1, y - ny * h * 1.1]], F.dark, 2.6); } stroke([[M[14][0], M[14][1]], [M[N][0], M[N][1]], [(tip[0][0] + tip[1][0]) / 2, (tip[0][1] + tip[1][1]) / 2]], F.dark, W * 1.3); }, [...A.slice(big ? 2 : 1), ...round, ...[...B2.slice(big ? 2 : 1)].reverse()]);   // no outline at the root, so the fur runs on into his back
 }
 const gauge = (c, f, t, x, y, r) => { const fl = window.__metal.flat, full = f.meter >= 100; dot(x, y, r + 1.4, '#14171d'); ctx.fillStyle = fl || (full && Math.floor(t / 6) % 2 ? '#fff' : c.color); ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -1.57, -1.57 + 6.28 * Math.max(0.06, f.meter / 100)); ctx.fill(); };
 heroChest = function (c, f, t) {
@@ -54,11 +58,11 @@ heroChest = function (c, f, t) {
   if (c.hero === 'tommy') {   // wide shoulders, narrow waist, a pale chest with the muscles drawn in
     const br = Math.sin(t * 0.06) * 0.5, P = [[-9.6, 0], [-10.4, -7], [-13, -15, -18 - br, -26], [-18, -34, -9, -36], [10, -36], [19, -34, 18 + br, -26], [14, -15, 10.8, -7], [11, 0, 6, 4], [0, 7.4, -6, 4], [-9.4, 3, -9.6, 0]];
     hunk(P, F, fl, () => { shape([[-3.6, 6], [-6, -6, -7.4, -18], [-10, -26, -5, -33], [3, -35, 10, -32], [15, -25, 11.6, -18], [9.4, -6, 6.6, 6]], F.light, 0); for (const [y, x] of [[-24, -9.4], [-17, -7.8], [-10, -6.4], [-3.4, -5.4]]) stroke([[-20, y - 1.4], [-13, y + 2, x, y]], F.dark, 2.3); const L = '#a4abb4'; stroke([[-8, -21], [-3, -15.4, 2, -18.4]], L, 1.8); stroke([[2.4, -18.4], [8, -15.4, 13.4, -21]], L, 1.8); stroke([[2, -29], [2.2, -18.6], [2, -1]], L, 1.5); for (const y of [-12.6, -8, -3.4]) { stroke([[-3.6, y], [-1, y + 1.5, 1.2, y]], L, 1.4); stroke([[3, y], [5.4, y + 1.5, 7.8, y]], L, 1.4); } stroke([[-6, -28], [-1, -30, 1, -27]], '#fff', 1.8); });
-    hip.draw(); shape([[-12, -36], [1, -30, 13, -36], [13, -31.6], [1, -25.6, -12, -31.6]], Q('#3a6ad0'), 1.4, F.line); gauge(c, f, t, -4.6, -25.4, 3.6);
+    hip.wag(); hip.draw(); shape([[-12, -36], [1, -30, 13, -36], [13, -31.6], [1, -25.6, -12, -31.6]], Q('#3a6ad0'), 1.4, F.line); gauge(c, f, t, -4.6, -25.4, 3.6);
   } else if (F && c.hero !== 'buddy') {   // cats: fluff, stripes, a paler tummy, a collar with a tag that fills up
     const T = c.hero === 'tommy', w = T ? 1.2 : 0.9, br = Math.sin(t * 0.06) * 0.6; shape([[-10 * w, 3], [-15 * w - (T ? br : 0), T ? -9 : -12, -11 * w, -28], [-7 * w, -36, 1, -36], [9 * w, -36, 12 * w, -28], [15 * w + (T ? br : 0), T ? -8 : -12, 10 * w, 3], [0, 6, -10 * w, 3]], fl || lit(-36, 4, F.hi, F.fur), 1.8, F.line);
     shape([[-2, 2], [-7 * w, -10, -4, -24], [3, -33, 8 * w, -23], [11 * w + (T ? br : 0), -10, 7 * w, 2]], Q(F.light), 0); if (!fl) { for (const y of [-24, -17, -10, -3]) stroke([[-12 * w - (y > -20 && T ? 1.6 : 0), y], [-8 * w, y + 2.4, -4.4 * w, y + 0.6]], F.dark, 2.2); for (const [x, y] of [[1, -20], [5, -22], [3, -15]]) stroke([[x - 1.6, y], [x, y + 3.4], [x + 1.8, y]], T ? '#fff' : '#ead8bc', 1.5); }
-    hip.draw(); shape([[-10 * w, -36], [1, -30, 11 * w, -36], [11 * w, -31.6], [1, -25.6, -10 * w, -31.6]], Q(T ? '#3a6ad0' : '#d8384a'), 1.4, F.line); gauge(c, f, t, 2, -24.5, 3.6);
+    hip.wag(); hip.draw(); shape([[-10 * w, -36], [1, -30, 11 * w, -36], [11 * w, -31.6], [1, -25.6, -10 * w, -31.6]], Q(T ? '#3a6ad0' : '#d8384a'), 1.4, F.line); gauge(c, f, t, 2, -24.5, 3.6);
   } else if (F) {   // Buddy: fluffy tummy, an open vest, a shell on a string
     shape([[-11, 2], [-14, -14, -11, -28], [-6, -36, 1, -36], [8, -36, 12, -28], [15, -14, 11, 2], [0, 5, -11, 2]], fl || lit(-36, 4, F.hi, F.fur), 1.8, F.line); shape([[-3, 0], [-6, -14, -2, -28], [3, -34, 7, -28], [10, -14, 7, 0]], Q(F.light), 0);
     for (const s of [-1, 1]) shape(s < 0 ? [[-7, -36], [-13, -30], [-15, -10, -12.6, 0], [-3.4, 0], [-5, -18, -2, -34]] : [[9, -36], [13.6, -30], [15.4, -10, 12.8, 0], [8.6, 0], [10.6, -18, 6.6, -34]], Q(s < 0 ? '#1e56c8' : '#2a66dc'), 1.6, F.line); if (!fl) { for (const [x, y] of [[-10, -20], [-9, -9], [12, -16]]) { for (let i = 0; i < 5; i++) dot(x + Math.cos(i * 1.257) * 2, y + Math.sin(i * 1.257) * 2, 1.3, '#fff'); dot(x, y, 1, '#ffe14d'); } } shape([[-12, -3], [12, -3], [12.4, 3], [-12.4, 3]], Q('#ff8a3c'), 1.5, F.line); if (!fl) { stroke([[-11, -0.6], [11, -0.6]], '#fff', 1.6); stroke([[-4, -35], [2, -24, 8, -35]], '#fff4d6', 1.7); } gauge(c, f, t, 2.4, -25, 3.6);
