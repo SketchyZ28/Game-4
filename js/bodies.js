@@ -33,12 +33,16 @@ function buff(u, l, a2, wr, leg, F, fl, o) {
   if (leg && B) {   // big rabbit feet: a heel, a long foot, round toes
     hunk([[-6, -5], [0, -7, 5, -4.6], [13, -4.6, 18, -2.6], [23.4, -1, 22.4, 2.6], [21.4, 5, 18, 5], [-5, 5], [-9.6, 4, -8.8, -0.6], [-8, -4, -6, -5]], { ...F, fur: F.fur, dark2: F.dark2 }, fl, () => { shape([[-9, 3], [7, 1.6, 24, 3], [24, 8], [-9, 8]], F.light, 0); }); if (!fl) for (const q of [14.4, 18.4]) stroke([[q, -1.4], [q - 1.2, 1.4, q, 4]], K, 1.4); return;
   }
-  if (leg) {   // a paw: ankle, then four toes with a claw each
-    shape([[-6.8, -4], [0, -7, 5, -4.4], [11, -3.6, 11, 1.4], [10, 5, 6, 5], [-6.4, 5], [-10, 1.6, -6.8, -4]], fl || F.light, 1.8, K); if (!fl) stroke([[-6.4, 3.2], [5, 3.2]], '#b4bac2', 2);
-    for (const [x, y, q] of [[14.6, 0.6, 3.5], [11.6, 1.8, 3.9], [7, 2.4, 3.7]]) { claw(x + q * 0.7, y - 0.4, 6.2, -1.3, K); ctx.beginPath(); ctx.ellipse(x, y, q, q * 0.82, 0.12, 0, 7); ctx.fillStyle = fl || F.light; ctx.fill(); ctx.strokeStyle = K; ctx.lineWidth = 1.5; ctx.stroke(); if (!fl) dot(x + 0.8, y - 1, 0.9, '#fff'); }
+  // one outline round the whole paw: every piece is drawn fat and dark first, then filled on top, so the lines inside vanish
+  const el = (x, y, rx, ry, a, c, g = 0) => { ctx.beginPath(); ctx.ellipse(x, y, rx + g, ry + g, a, 0, 7); ctx.fillStyle = c; ctx.fill(); }, SH = '#b4bac2';
+  if (leg) {   // back paw: ankle, long foot, toes, a claw on each
+    const toes = [[12.6, -1.9, 3.7, 2.5], [12.8, 2.9, 3.9, 2.3], [14.6, 0.5, 3.9, 2.4]], foot = [[-6.8, -4], [0, -7, 5, -4.6], [10, -4.6, 12.6, -2.4], [13, 5, 6, 5], [-6.4, 5], [-10, 1.6, -6.8, -4]]; for (const [x, y, a] of [[15, -2.4, -1.62], [15.4, 3, -1.36], [17, 0.6, -1.5]]) claw(x, y, 6.6, a, K);
+    shape(foot, K, 3, K); for (const [x, y, rx, ry] of toes) el(x, y, rx, ry, 0, K, 0.9); shape(foot, fl || F.light, 0); for (const [x, y, rx, ry] of toes) el(x, y, rx, ry, 0, fl || F.light);
+    if (!fl) { stroke([[-6.4, 3.4], [4, 3.4]], SH, 2); for (const y of [-0.8, 1.8]) stroke([[11, y + 0.1], [14.8, y]], K, 1.3); }
   } else if (B) { const r = o.hit ? 7 : 5.8; if (!fl) { ctx.save(); ctx.lineCap = 'butt'; shape([[-3.2, -3.4], [3.2, -3.4], [3.2, -0.2], [-3.2, -0.2]], '#ff5a6e', 1.2, K); ctx.restore(); } dot(0, 3, r, fl || F.dark2, 1.7); if (!fl) dot(0.8, 2.3, r - 1.5, F.fur); ctx.beginPath(); ctx.ellipse(-r * 0.62, 2.4, 2.1, 3.4, 0.5, 0, 7); ctx.fillStyle = fl || F.fur; ctx.fill(); ctx.strokeStyle = K; ctx.lineWidth = 1.4; ctx.stroke(); if (!fl) for (const q of [-0.6, 2.6]) stroke([[q, r - 0.4], [q + 0.2, r + 2.4]], K, 1.2); }
   else {   // front paw: a pad, a thumb claw, three toes
-    const r = o.hit ? 6.8 : 5.7, L = o.hit ? 11 : 6.4; claw(-r * 0.7, 1.4, L * 0.7, 0.75, K); dot(0, 2, r, fl || '#b4bac2', 1.7); if (!fl) dot(0.7, 1.4, r - 1.5, F.light); for (const q of [-1, 1, 0]) { const x = q * r * 0.72, y = r * 0.62 + 2 + (q ? 0 : 1.5), a = q * -0.24; claw(x, y + 1.6, L, a, K); ctx.beginPath(); ctx.ellipse(x, y, r * 0.42, r * 0.54, a, 0, 7); ctx.fillStyle = fl || F.light; ctx.fill(); ctx.strokeStyle = K; ctx.lineWidth = 1.5; ctx.stroke(); if (!fl) dot(x + 0.5, y - 0.8, 0.8, '#fff'); }
+    const r = o.hit ? 6.8 : 5.7, L = o.hit ? 11 : 6.4, toes = [-1, 1, 0].map(q => [q * r * 0.66, r * 0.6 + 2 + (q ? 0 : 1.4), q * -0.24]); claw(-r * 0.7, 1.4, L * 0.7, 0.75, K); for (const [x, y, a] of toes) claw(x, y + 1.6, L, a, K);
+    el(0, 2, r, r, 0, K, 0.9); for (const [x, y, a] of toes) el(x, y, r * 0.42, r * 0.56, a, K, 0.9); el(0, 2, r, r, 0, fl || SH); for (const [x, y, a] of toes) el(x, y, r * 0.42, r * 0.56, a, fl || F.light); if (!fl) { el(0.7, 1.6, r - 1.4, r - 1.2, 0, F.light); for (const q of [-1, 1]) stroke([[q * r * 0.32, r * 0.62 + 1.4], [q * r * 0.36, r * 1.02 + 2.2]], K, 1.3); }
   }
 }
 const hip = { leg: null, tail: null, wag() { const q = hip.tail; hip.tail = null; if (q && q[1] === ctx) { ctx.save(); ctx.setTransform(q[2]); q[0](); ctx.restore(); } },   // the cats: far leg, body, tail, near leg
