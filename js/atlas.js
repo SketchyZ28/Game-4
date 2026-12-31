@@ -50,12 +50,14 @@ const TRIP = {
       if (f.clm || f.stun > 0 || f.ledge) { f.tp = f.y; continue; } if (f.fd > 0) f.fd--; const top = f.tp === undefined ? f.y : f.tp;
       if (!f.fd) for (const F of FOLDS) { if (!TRIP.open(F, F.a) && !TRIP.open(F, F.b)) continue; let hit = false; for (const [m, o] of [[F.a, F.b], [F.b, F.a]]) { const dx = f.x - m[0]; let s = 0;
         if (Math.abs(dx) > 60 || !TRIP.open(F, m)) continue;
-        if (m[2] === 'u') { if (Math.abs(dx) < 44 && f.ground && Math.abs(f.y - m[1]) < 4) s = Math.max(9, Math.sqrt(2 * TUNE.gravity * G.st.grav * Math.max(0, m[1] - top))); }
-        else if (m[2] === 'd') { if (Math.abs(dx) < 44 && f.vy < -1 && f.y - 90 < m[1] + 12 && f.y > m[1]) s = -f.vy; }
-        else { const w = m[2] === 'r' ? 1 : -1; if (dx * w > -30 && dx * w < 24 && Math.abs(f.y - 46 - m[1]) < 84 && f.vx * w < -0.5) s = Math.max(9, Math.abs(f.vx)); }
+        s = TRIP.enter(f, m, top);
         if (s) { TRIP.jump(f, m, o, s, F); hit = true; break; } } if (hit) break; }
       f.tp = f.ground ? f.y : Math.min(f.tp === undefined ? f.y : f.tp, f.y);
     }
+  },
+  enter(f, m, top) {   // is this fighter going into this end? Returns the speed, or 0
+    const dx = f.x - m[0]; if (m[2] === 'u') return Math.abs(dx) < 44 && f.ground && Math.abs(f.y - m[1]) < 4 ? Math.max(9, Math.sqrt(2 * TUNE.gravity * G.st.grav * Math.max(0, m[1] - top))) : 0;
+    if (m[2] === 'd') return Math.abs(dx) < 44 && f.vy < -1 && f.y - 90 < m[1] + 12 && f.y > m[1] ? -f.vy : 0; const w = m[2] === 'r' ? 1 : -1; return dx * w > -30 && dx * w < 24 && Math.abs(f.y - 46 - m[1]) < 84 && f.vx * w < -0.5 ? Math.max(9, Math.abs(f.vx)) : 0;
   },
   jump(f, m, o, s, F) {
     TRIP.puff(m, F.c); const w = o[2]; f.ground = null; f.coy = 0; f.dsh = 0; f.dropT = 0; if (f.atk && !f.atk.d) f.atk = null; f.fall = 0;

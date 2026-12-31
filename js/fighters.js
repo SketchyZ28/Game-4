@@ -99,7 +99,7 @@ function drawFighter(f, t) {
   }
   // damage you can see: scratches, then sparks and smoke
   if (f.pct > 50 && !flash) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-11, -28); ctx.lineTo(-5, -22); ctx.moveTo(8, -13); ctx.lineTo(13, -18); ctx.stroke(); }
-  ctx.fillStyle = ({ marionette: '#dcb184', moonfeather: '#e0d0ea', truce: '#8a5433', ruckus: '#955a35', powderkeg: '#dfa274' })[c.hero] || '#1b1f26'; ctx.fillRect(-3.5, -40, 7, 6);
+  ctx.fillStyle = ({ marionette: '#dcb184', moonfeather: '#e0d0ea', truce: '#8a5433', ruckus: '#955a35', powderkeg: '#dfa274', amelia: '#7a6650', tommy: '#949ba3', buddy: '#90c3f2' })[c.hero] || '#1b1f26'; ctx.fillRect(-3.5, -40, 7, 6);
   ctx.save(); ctx.translate(1, -51); ctx.rotate(-lean * 0.7); ctx.scale(1.42, 1.42); drawHead(c, v, t); ctx.restore();
   limb(c, 5, -29, sF - lean * 0.6, eF, 0, 14, 13, 9.5, null, c.accent, false, null, t * 16, null, { front: true, hit: a && k >= a.d.st && k <= a.d.st + a.d.act + 4, lean });
   ctx.restore();

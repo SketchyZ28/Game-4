@@ -67,7 +67,7 @@ const Input = (() => {
       }
       for (const p of frame) if (p.slot === slot) {
         if (p.x || p.y) { o.x = p.x; o.y = p.y; }
-        for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) if (p.hit('_' + k)) o[k] = true; if (p.now._dodge) o.hold = true; if (p.now._block) o.blk = true; if (p.now._jump) o.jh = true;
+        for (const k of ['jump', 'atk', 'dodge', 'pow', 'kick']) if (p.hit('_' + k)) o[k] = true; if (p.now._dodge) o.hold = true; if (p.now._block) o.blk = true; if (p.now.lb) o.lb = true; if (p.now._jump) o.jh = true;
       }
       if (Net.host) Net.fill(slot, o);
       return o;

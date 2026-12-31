@@ -2,7 +2,7 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-30h  v2.7';
+const BUILD = '2026-12-31a  v2.8';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at

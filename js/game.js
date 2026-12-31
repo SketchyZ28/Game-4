@@ -189,7 +189,8 @@ function stepFighter(f) {
     if (f.dsh > 0) { if (f.atk) f.dsh = 0; else if (f.vy < vy0 - 5) { f.dsh = 0; f.vx = f.dshd * spd * 1.35; } }   // hit out of it, or turn it into a long jump
     const busy = f.atk && f.ground;
     if (f.ground) {
-      f.crouch = down && !side; const grip = ev.ice ? 0.022 : f.ground.ice ? 0.048 : 0.2; const tx = busy || f.crouch ? 0 : i.x * spd; f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
+      f.crouch = down && !side; const sl = f.ground.ice ? 1 : ev.ice ? 0.8 : 0, tx = busy || f.crouch ? 0 : i.x * spd * (sl ? 1.25 : 1), go = tx && Math.sign(tx) === Math.sign(f.vx || tx) && Math.abs(tx) > Math.abs(f.vx), grip = sl ? (go ? 0.045 : f.crouch ? 0.004 : tx ? 0.02 : 0.009) / sl : 0.2;   // on ice: easy to speed up, slow to turn, hardly stops. Crouching slides
+      f.vx = lerp(f.vx, tx, busy ? grip * 0.6 : grip);
       if (!busy && Math.abs(i.x) > 0.3) f.face = Math.sign(i.x);
       f.walk += Math.abs(f.vx) * 0.052;
       if (down && !f.ground.solid && !(G.story && f.ground.y > 60) && !f.atk) { if (++f.dropT > 7) { f.y += 3; f.ground = null; f.fall = 12; f.dropT = 0; } } else f.dropT = 0;

@@ -72,6 +72,16 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Slippery pages are `ice` in the land. The boss's page freezes at half health on Normal and Hard
    - Fight 1: turn signs into one road. Fight 2: use clues to pick the one right X (every set of clues has exactly one answer). Fight 3: swap panels to put the map back in order, some upside down on Hard
    - If you miss the first big jump a few times (1, 2 or 3 by level), Dot folds you a bridge
+13. The Photo Album (`js/album.js`), playable: the player makes the folds. SNAP puts a photo in the empty frame you aim at, and the last two photos are joined. Poppy Snaps took every picture, so she isn't in any: four plates, three people, and a thumb in every corner. The pets are always looking straight at the camera, which is how the crew works out somebody was there. The thumb is the only bit of her that got in. Somebody sets the timer and runs. Same family as the last three books; she is the little one who drew Sugarcoat. Boss: The Thumb (join two frames so his flash bulbs hit him from behind; he smudges the lens and your pet licks it clean). Pet: Cheese, a mouse with a camera. Unlocks Poppy Snaps (`js/poppy.js`). Birthday hat, Bright idea and 3D glasses to find
+   - SNAP is the block-only button in this land: B or Q, LB or LT, or the SNAP button on a phone. Frames are the `FR` list
+   - Pets have jobs here: tiny frames only a pet fits through. Your own pet opens the door and fetches the missing thing in fight 2. Without a pet, Cheese helps out
+   - Next for pets: give each one its own trick to use in later books (Kettle puts out fires, Bongo keeps the beat, Scamper pulls things), and a book that belongs to them [ ]
+
+## Real bodies (`js/bodies.js`)
+Amelia, Tommy, Buddy Dude and the Masked Maniac have their own bodies now instead of the robot one. Maniac is built like the Hooded Thief. Hound, Beanie, Cube and Visor are still robots on purpose: Blueprint City is about robots.
+
+## Ice
+Any ground with `ice` (js/game.js): quick to speed up, a quarter faster, slow to turn, hardly stops. Crouch to slide even further.
 
 ## Your own songs (`js/tape.js`)
 Sound screen, Add my songs. The files stay on that device (IndexedDB) and are never sent anywhere. Off, In fights or Everywhere. The Songbook always plays its own music because the land moves to the beat. Songs from streaming apps are locked and will not load.
