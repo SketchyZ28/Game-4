@@ -26,10 +26,11 @@ function buff(u, l, a2, wr, leg, F, fl, o) {
   if (leg) { shape([[-6.6, -4], [4.6, -5], [14, -3, 14, 2.4], [14, 4.8, 11, 4.8], [-6.6, 4.8], [-9.6, 1, -6.6, -4]], fl || F.light, 1.8, K); if (!fl) { stroke([[-6, 3], [6, 3]], '#b4bac2', 2); for (const q of [6, 10]) stroke([[q, 0.4], [q + 0.8, 4]], K, 1.1); } }
   else { const r = o.hit ? 8.4 : 7; dot(0, 2.6, r, fl || '#b4bac2', 1.8); if (!fl) { dot(0.9, 1.9, r - 1.7, F.light); for (const q of [-2.8, 0.2, 3]) stroke([[q, r - 2.6], [q, r + 0.8]], K, 1.1); if (o.front && o.hit) for (const q of [-3.8, 0, 3.8]) shape([[q - 1.3, r + 1.4], [q + 1.3, r + 1.4], [q + 0.3, r + 9]], '#fff', 0.9, K); } }
 }
-const hip = { leg: null, now: false, draw() { const q = hip.leg; if (!q || q[2] !== ctx) return; hip.leg = null; hip.now = true; ctx.save(); ctx.setTransform(q[1]); try { limb(...q[0]); } finally { ctx.restore(); hip.now = false; } } };
+const hip = { leg: null, tail: null, now: false, draw() { const q = hip.leg; if (!q || q[2] !== ctx) return; hip.leg = null; hip.now = true; ctx.save(); ctx.setTransform(q[1]); try { limb(...q[0]); } finally { ctx.restore(); hip.now = false; } } };
 const limbB = limb, bar = (pts, c, w, line, e = 3) => { stroke(pts, line, w + e); stroke(pts, c, w); };
 limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, legId, o = {}) {
   const F = FURRY[c.hero], fl = window.__metal.flat; if (!F) return limbB(c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, legId, o);
+  if (isLeg && x === 5 && hip.tail) { const q = hip.tail; hip.tail = null; if (q[1] === ctx) { ctx.save(); ctx.setTransform(q[2]); q[0](); ctx.restore(); } }   // far leg, tail, near leg
   if (isLeg && x === 5 && !hip.now && (c.hero === 'tommy' || c.hero === 'amelia')) { hip.leg = [arguments, ctx.getTransform(), ctx]; return; }   // fur is not a shirt: the near leg goes in front of the tummy, so heroChest draws it
   ctx.save(); ctx.translate(x, y); ctx.rotate(a1);
   if (F) {   // soft arms and legs, stripes on the cats, and paws
@@ -42,10 +43,11 @@ limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, le
   } ctx.restore();
 };
 const heroBackB = heroBack, heroChestB = heroChest;
-heroBack = function (c, f, v, t, lean) {   // tails
-  const F = FURRY[c.hero]; if (!F) return c.hero === 'maniac' ? undefined : heroBackB(c, f, v, t, lean); const fl = window.__metal.flat, b = Math.min(1, v.speed / 8), C = fl || F.fur; if (c.hero === 'buddy') { dot(-15 - b * 2, -36 + Math.sin(t * 0.3) * 0.8, 7.4, fl || '#f4faff', 1.7); return; }
+heroBack = function (c, f, v, t, lean) { if (FURRY[c.hero]) hip.tail = [() => tail9(c, f, v, t, lean), ctx, ctx.getTransform()]; else if (c.hero !== 'maniac') heroBackB(c, f, v, t, lean); };
+function tail9(c, f, v, t, lean) {
+  const F = FURRY[c.hero], fl = window.__metal.flat, b = Math.min(1, v.speed / 8), C = fl || F.fur; if (c.hero === 'buddy') { dot(-15 - b * 2, -36 + Math.sin(t * 0.3) * 0.8, 7.4, fl || '#f4faff', 1.7); return; }
   const big = c.hero === 'tommy', s = Math.sin(t * (c.hero === 'amelia' ? 0.11 : 0.06)), W = big ? 9.4 : 6.6, P = [[-9, -36], [-26 - b * 8, -32 - s * 3], [-31 - b * 14, -52 - s * 5 + b * 14], [-27 - b * 20 + s * 6, -74 + b * 34]], q = k => { const u = 1 - k; return [0, 1].map(i => u * u * u * P[0][i] + 3 * u * u * k * P[1][i] + 3 * u * k * k * P[2][i] + k * k * k * P[3][i]); }, pts = Array.from({ length: 13 }, (z, i) => q(i / 12)); bar(pts, C, W, F.line); if (!fl) { for (const k of [0.34, 0.5, 0.66, 0.82]) { const [x, y] = q(k), [x2, y2] = q(k + 0.05), d = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / d, ny = (x2 - x) / d; stroke([[x - nx * W * 0.42, y - ny * W * 0.42], [x + nx * W * 0.42, y + ny * W * 0.42]], F.dark, 2.6); } stroke(pts.slice(11), F.dark, W * 0.9); }
-};
+}
 const gauge = (c, f, t, x, y, r) => { const fl = window.__metal.flat, full = f.meter >= 100; dot(x, y, r + 1.4, '#14171d'); ctx.fillStyle = fl || (full && Math.floor(t / 6) % 2 ? '#fff' : c.color); ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -1.57, -1.57 + 6.28 * Math.max(0.06, f.meter / 100)); ctx.fill(); };
 heroChest = function (c, f, t) {
   const F = FURRY[c.hero], fl = window.__metal.flat, Q = q => fl || q;
