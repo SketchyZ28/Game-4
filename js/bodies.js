@@ -20,7 +20,7 @@ const surf = (x, y, r, a = 0, c1 = '#ff5a6e') => { ctx.save(); ctx.translate(x, 
 const TEAL = ['#17a398', '#0f7a78', '#4fd0c0'], SHORTS = ['#ff8a3c', '#d9641c', '#fff1d8'];
 const claw = (x, y, L, a, K) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); shape([[-1.5, 0], [-1.3, L * 0.55, 1.5, L], [1.9, L * 0.45, 1.6, 0]], '#fbfdff', 1, K); ctx.restore(); };   // hooked, like the real thing
 function buff(u, l, a2, wr, leg, F, fl, o) {
-  const B = F === FURRY.buddy, K = F.line, D = F.dark, H = F.hi, band = (y, x0, x1) => B ? 0 : stroke([[x0, y], [(x0 + x1) / 2, y + 2, x1, y]], D, 2.1);
+  const B = F === FURRY.buddy, K = F.line, D = F.dark, H = F.hi, band = (y, x0, x1) => B ? 0 : stroke([[x0, y - 1], [(x0 + x1) / 2 + 2, y + 2.4, x1 + 6.4, y - 0.4]], D, 2.1);
   const wide = (q, k) => q.map(p => p.map((v, i) => i % 2 ? v : v * k)), low = wide(leg ? [[-4.8, -3], [4.8, -3], [6.4, l * 0.35, 3.8, l + 1], [-3.8, l + 1], [-4.4, l * 0.75], [-10, l * 0.36, -4.8, -3]] : [[-4.6, -3], [4.6, -3], [8.6, l * 0.24, 3.7, l + 1], [-3.7, l + 1], [-7.6, l * 0.34, -4.6, -3]], leg ? (B ? 0.92 : 1.1) : B ? 0.74 : 0.8);
   const up = wide(leg ? [[-7.6, -2], [-5, -8.6, 1, -8.6], [8.4, -8.8, 9.4, -2], [10.6, u * 0.5, 5, u - 1], [0, u + 5.4, -4.8, u - 1], [-9.6, u * 0.5, -7.6, -2]] : [[-6.6, -1], [-6.6, -8.4, 0.4, -8.4], [7.6, -8, 6.6, 0.4], [10.6, u * 0.56, 4.6, u - 1], [0, u + 5, -4.6, u - 1], [-8.4, u * 0.52, -6.6, -1]], leg ? (B ? 0.96 : 1.17) : B ? 0.72 : 0.78);
   ctx.save(); ctx.translate(0, u); ctx.rotate(a2); hunk(low, F, fl, () => { band(l * 0.26, -9, -1.6); band(l * 0.58, -7, -1); stroke(leg ? [[-1.6, l * 0.1], [-4.6, l * 0.45, -1.4, l * 0.74]] : [[1.2, l * 0.02], [4.4, l * 0.32, 1.6, l * 0.72]], F.dark2, 1.5); stroke(leg ? [[2.6, l * 0.1], [3.6, l * 0.4, 2.2, l * 0.8]] : [[4.2, l * 0.08], [5.6, l * 0.24, 4, l * 0.5]], H, 1.6); }); ctx.restore();
@@ -62,7 +62,7 @@ limb = function (c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, le
   const F = FURRY[c.hero], fl = window.__metal.flat; if (!F) { limbB(c, x, y, a1, a2, wr, u, l, w, fill, col, isLeg, armId, time, legId, o); if (c.hero !== 'maniac') return; ctx.save(); ctx.translate(x, y); ctx.rotate(a1); MASK9.top(isLeg, u, fl, o); ctx.translate(0, u); ctx.rotate(a2); MASK9.low(isLeg, l, fl, time); ctx.translate(0, l); ctx.rotate(wr); if (isLeg) MASK9.boot(fl, time); ctx.restore(); return; }
 
   if (isLeg && x === 5 && !hip.now && F) { hip.leg = [arguments, ctx.getTransform(), ctx]; return; }   // fur is not a shirt: the near leg goes in front of the tummy, so heroChest draws it
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a1);
+  ctx.save(); ctx.translate(!isLeg && x === 5 && c.hero !== 'buddy' ? 1.5 : x, y); ctx.rotate(a1);   // (the cats stand side on, so the near arm hangs from the middle)
   if (F) {   // soft arms and legs, stripes on the cats, and paws
     const B = c.hero === 'buddy', C = fl || F.fur, D = fl || F.dark, W = (isLeg ? 10.4 : 8.6) * F.w, K = F.line, shorts = B && isLeg, stripe = (q, n) => { if (fl || B) return; for (let i = 0; i < n; i++) stroke([[-W * 0.46, q + i * 4.6], [0, q + 1.4 + i * 4.6, W * 0.3, q + i * 4.6]], D, 1.9); };
     if (c.hero !== 'amelia') { buff(u, l, a2, wr, isLeg, F, fl, o); ctx.restore(); return; }
@@ -84,14 +84,19 @@ function tail9(c, f, v, t, lean) {
 const gauge = (c, f, t, x, y, r) => { const fl = window.__metal.flat, full = f.meter >= 100; dot(x, y, r + 1.4, '#14171d'); ctx.fillStyle = fl || (full && Math.floor(t / 6) % 2 ? '#fff' : c.color); ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -1.57, -1.57 + 6.28 * Math.max(0.06, f.meter / 100)); ctx.fill(); };
 heroChest = function (c, f, t) {
   const F = FURRY[c.hero], fl = window.__metal.flat, Q = q => fl || q;
-  if (c.hero === 'tommy') {   // wide shoulders, narrow waist, a pale chest with the muscles drawn in
-    const br = Math.sin(t * 0.06) * 0.5, P = [[-9.6, 0], [-10.4, -7], [-11.4, -15, -13.6 - br, -25], [-14, -33, -7, -36], [8, -36], [15, -33, 14 + br, -25], [12.4, -15, 11.4, -7], [11.8, 0, 6, 4], [0, 7.4, -6, 4], [-9.4, 3, -9.6, 0]];
-    hunk(P, F, fl, () => { shape([[-3.6, 6], [-6, -6, -6.4, -18], [-8, -26, -4, -33], [3, -35, 8, -32], [12, -25, 10, -18], [9, -6, 6.6, 6]], F.light, 0); for (const [y, x] of [[-24, -9.4], [-17, -7.8], [-10, -6.4], [-3.4, -5.4]]) stroke([[-20, y - 1.4], [-13, y + 2, x, y]], F.dark, 2.3); const L = '#a4abb4'; stroke([[-6, -21], [-2.4, -16, 2, -18.4]], L, 1.7); stroke([[2.4, -18.4], [6.6, -16, 10.6, -21]], L, 1.7); stroke([[2, -29], [2.2, -18.6], [2, -1]], L, 1.5); for (const y of [-12.6, -8, -3.4]) { stroke([[-3.6, y], [-1, y + 1.5, 1.2, y]], L, 1.4); stroke([[3, y], [5.4, y + 1.5, 7.8, y]], L, 1.4); } stroke([[-6, -28], [-1, -30, 1, -27]], '#fff', 1.8); });
-    hip.wag(); hip.draw(); shape([[-10, -36], [1, -30, 11, -36], [11, -31.6], [1, -25.6, -10, -31.6]], Q('#3a6ad0'), 1.4, F.line); gauge(c, f, t, -3.4, -25, 3.5);
-  } else if (F && c.hero !== 'buddy') {   // cats: fluff, stripes, a paler tummy, a collar with a tag that fills up
-    const T = c.hero === 'tommy', w = T ? 1.2 : 0.9, br = Math.sin(t * 0.06) * 0.6; shape([[-10 * w, 3], [-15 * w - (T ? br : 0), T ? -9 : -12, -11 * w, -28], [-7 * w, -36, 1, -36], [9 * w, -36, 12 * w, -28], [15 * w + (T ? br : 0), T ? -8 : -12, 10 * w, 3], [0, 6, -10 * w, 3]], fl || lit(-36, 4, F.hi, F.fur), 1.8, F.line);
-    shape([[-2, 2], [-7 * w, -10, -4, -24], [3, -33, 8 * w, -23], [11 * w + (T ? br : 0), -10, 7 * w, 2]], Q(F.light), 0); if (!fl) { for (const y of [-24, -17, -10, -3]) stroke([[-12 * w - (y > -20 && T ? 1.6 : 0), y], [-8 * w, y + 2.4, -4.4 * w, y + 0.6]], F.dark, 2.2); for (const [x, y] of [[1, -20], [5, -22], [3, -15]]) stroke([[x - 1.6, y], [x, y + 3.4], [x + 1.8, y]], T ? '#fff' : '#ead8bc', 1.5); }
-    hip.wag(); hip.draw(); shape([[-10 * w, -36], [1, -30, 11 * w, -36], [11 * w, -31.6], [1, -25.6, -10 * w, -31.6]], Q(T ? '#3a6ad0' : '#d8384a'), 1.4, F.line); gauge(c, f, t, 2, -24.5, 3.6);
+  if (c.hero === 'tommy' || c.hero === 'amelia') {   // the cats face the way they fight, and only their heads look at you. So: pale fur down the front, stripes like a rainbow over the back, the collar under the chin (the same as in Throttle Bots)
+    const br = Math.sin(t * 0.06) * 0.5;
+    const T = c.hero === 'tommy', w = T ? 1 : 0.84, q = p => p.map(a => a.map((v, i) => i % 2 ? v : v * w)), L = T ? '#a4abb4' : '#b59a76';
+    const P = T ? [[-8.6, 1], [-12.4, -8, -12.6, -20], [-12.4, -31, -5, -35.6], [5, -36.4], [12.6, -33.6, 14 + br, -26], [14.8 + br, -18.6, 11, -14.4], [9.8, -6, 11, 1], [5, 6.4, -2, 5.6], [-7.8, 4.8, -8.6, 1]] : [[-8.6, 1], [-12.6, -9, -11.8, -20], [-11, -31, -5, -35.6], [5, -36.4], [11.6, -33, 12.4 + br, -25], [12, -14, 12.6 + br, -8], [12.6, -2, 10, 2], [5, 6.4, -2, 5.6], [-7.8, 4.8, -8.6, 1]];
+    hunk(q(P), F, null, () => {
+      shape(q([[4, -38], [18, -38], [18, 8], [3.4, 8], [6.6, 0, 4.6, -8], [3.4, -15, 5.6, -21], [7, -28, 4, -38]]), F.light, 0);   // the pale front
+      // stripes like a rainbow (Sketchy's drawing): arcs one inside the other, following the curve of the back, open toward the front
+      const Z = T ? '#474e56' : '#3b2d20'; stroke(q([[-3.2, -5], [-9.6, -8.6, -8.3, -16.2], [-6.8, -24, 1.8, -27]]), Z, 2.5); stroke(q([[1, -8.4], [-3.8, -11.2, -3, -16.2], [-2, -20.8, 4, -21.8]]), Z, 2.3);
+      if (T) { stroke(q([[4.6, -17.6], [8.6, -13.8, 14, -17]]), L, 1.7); for (const y of [-10.4, -6, -1.6]) stroke(q([[6, y], [8.4, y + 1.5, 12, y - 0.2]]), L, 1.4); stroke(q([[7, -30], [11, -29.4, 12.2, -25]]), '#ffffff', 1.6); }
+      else for (const [a, b] of [[8, -28], [10.6, -22], [8, -16], [10.4, -10], [8, -4]]) stroke(q([[a - 1.6, b], [a, b + 3], [a + 1.6, b - 0.2]]), '#ead8bc', 1.4);   // fluff
+    });
+    hip.wag(); hip.draw(); const v = T ? 1 : 0.9, C = T ? '#3a6ad0' : '#d8384a', C2 = T ? '#7fa4f2' : '#f27d88';
+    shape([[-9.4 * v, -38.4], [1, -33.4, 10.6 * v, -39], [11.6 * v, -34.4], [1.4, -28.4, -10 * v, -33.8]], Q(C), 1.4, F.line); if (!fl) stroke([[-7.6 * v, -36.8], [1, -32.4, 8.8 * v, -37.2]], C2, 1.2); gauge(c, f, t, 11 * v, -29.6, 3.7);
   } else if (F) {   // Buddy, from the skin out: fur, shorts, near leg, waistband, shirt
     const K = F.line, T0 = { ...F, fur: TEAL[0], dark2: TEAL[1] }, S0 = { ...F, fur: SHORTS[0], dark2: SHORTS[1] }, sw = Math.sin(t * 0.09) * 0.8 - Math.min(4, Math.abs(f.vx || 0) * 0.4);
     hunk([[-10, 0], [-11, -16, -10, -28], [-6, -36, 1, -36], [8, -36, 11.4, -28], [13, -16, 11, 0]], F, fl, () => { shape([[-2, 2], [-5.4, -14, -3, -28], [3, -35, 8, -28], [12, -14, 9, 2]], F.light, 0); stroke([[-1.6, -20], [2, -16.6, 3.6, -19]], '#b9d8f2', 1.6); stroke([[3.6, -19], [6, -16.6, 10, -20]], '#b9d8f2', 1.6); stroke([[3.4, -12], [3.6, -5]], '#b9d8f2', 1.4); });
