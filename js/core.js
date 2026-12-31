@@ -2,7 +2,7 @@
 // CORE.JS - canvas, screen size, small helpers, sound effects.
 // Load this first.
 // =========================================================
-const BUILD = '2026-12-30g  v2.6';
+const BUILD = '2026-12-30h  v2.7';
 window.Game = window.Game || { mode: 'battle' };
 const cv = document.getElementById('c');
 let ctx = cv.getContext('2d');           // the art functions draw to whatever ctx points at
@@ -42,7 +42,7 @@ const Sound = (() => {
   // the mixer: 1 is normal for each. vol = music, sfx = fights and buttons, back = the fight going on behind the menus
   const mix = (k, d) => typeof SAVE === 'undefined' || SAVE[k] === undefined ? d : SAVE[k], level = () => muted ? 0 : 0.32 * mix('vol', 1);
   const loud = ui => 0.72 * mix('sfx', 1) * (!ui && typeof G !== 'undefined' && G.demo ? mix('back', 0.15) : 1);
-  function playSong(n) { song = n; if (AC && music()) { const v = level(), s = typeof n === 'string' && window.Soundtrack.find(q => q.id === n); music().setVolume(v); if (v > 0) music().start(s ? s.no : typeof n === 'number' ? n : 7); } }
+  function playSong(n) { song = n; if (AC && music()) { if (typeof Tape !== 'undefined' && Tape.take(n, level())) { music().setVolume(0); Tape.draw(); return; } const v = level(), s = typeof n === 'string' && window.Soundtrack.find(q => q.id === n); music().setVolume(v); if (v > 0) music().start(s ? s.no : typeof n === 'number' ? n : 7); } }
   function tone(f1, f2, dur, type = 'square', vol = 0.1, ui) {
     vol *= loud(ui); if (!AC || muted || vol < 0.002) return;
     const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
@@ -57,7 +57,7 @@ const Sound = (() => {
     s.buffer = b; s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
   }
   return {
-    init, song: playSong, get now() { return song; }, get muted() { return muted; },
+    init, song: playSong, get now() { return song; }, get ac() { return AC; }, get muted() { return muted; },
     toggle() { muted = !muted; if (AC) playSong(song); return muted; },
     jump: () => tone(280, 560, 0.1, 'triangle', 0.09), swing: () => noise(0.09, 0.09, 2400), dodge: () => noise(0.13, 0.08, 1400),
     hit(d) { noise(0.06 + d * 0.008, 0.16 + d * 0.006, 500 + d * 60); tone(190 - d * 3, 50, 0.08 + d * 0.006, 'square', 0.07); },

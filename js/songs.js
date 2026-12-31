@@ -39,6 +39,9 @@ const TUNES = [
     a: ['1 6 3 7 1 6 4 5+', "5.6 3.2 5.4 1'.4|1'.6 6.2 3'.8|7.4 5.4 3'.8|2'.12 -.4|5.6 3.2 5.4 1'.4|3'.6 2'.2 1'.4 6.4|4.4 6.4 1'.8|7.8 2'.8"],
     b: ['6 7 1 3 6 7 1 1', "3'.4 3'.2 4'.2 3'.4 1'.4|2'.4 2'.2 3'.2 2'.4 7.4|1'.4 3'.4 5'.8|5'.4 3'.4 7.8|3'.4 3'.2 4'.2 3'.4 6'.4|4'.6 3'.2 2'.8|5'.4 3'.4 1'.8|1'.12 -.4"] },
   // ans / bns: the second singer. Only heard once the duet has its other half (Soundtrack.duet, or the land is cleared)
+  { id: 'atlas', name: 'The Scenic Route', say: 'Forty minutes longer. Every single time.', boss: 'Recalculating', bsay: 'Turn left. No, the OTHER left. No. Never mind.', key: 57, scale: 'mixo', bpm: 122, lead: 'whistle', alt: 'horns', comp: 'oom', drums: 'skip', sass: [3, 7], bbpm: 154, blead: 'saw',
+    a: ['1 1 4 1 5 4 1 5', "1.2 3.2 5.4 6.2 5.2 3.4|1'.6 6.2 5.8|6.2 1'.2 6.4 4.4 6.4|5.4 3.2 2.2 1.8|2.2 5.2 7.4 5.2 7.2 2'.4|1'.4 6.4 4.4 6.4|5.2 6.2 5.2 3.2 1.4 3.4|2.4 5.4 7.8"],
+    b: ['4 1 4 5 6 4 5 1', "6.6 1'.2 4'.8|3'.4 1'.4 5.8|6.4 1'.4 4'.4 3'.4|2'.12 -.4|1'.4 3'.4 6'.8|4'.4 1'.4 6.8|2'.4 7.4 5.4 2'.4|1'.12 -.4"] },
   { id: 'song', name: 'Solo (For Two)', say: 'There are gaps in this one. They are not mistakes.', boss: 'Stuck in Your Head', bsay: 'You will be humming this at 3 a.m. You are welcome.', key: 58, scale: 'major', bpm: 120, lead: 'horns', alt: 'toy', comp: 'bounce', drums: 'swing', sass: [1, 3], bbpm: 150, blead: 'saw',
     a: ['1 6 4 5 1 6 2 5', "5.2 5.2 6.2 5.2 1'.4 -.4|-.16|6.2 6.2 5.2 4.2 6.4 -.4|-.16|5.2 5.2 6.2 5.2 1'.4 3'.4|3'.4 2'.2 1'.2 6.8|2.2 4.2 6.2 1'.2 6.4 4.4|5.8 -.8"],
     b: ['4 5 3 6 4 5 1 1', "6.4 1'.4 4'.6 3'.2|2'.4 7.4 5.8|5.4 7.4 3'.6 2'.2|1'.8 6.8|6.4 1'.4 4'.6 5'.2|5'.4 4'.2 2'.2 7.8|1'.6 3'.2 2'.2 1'.2 5.4|1'.12 -.4"],
