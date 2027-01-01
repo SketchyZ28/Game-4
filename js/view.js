@@ -10,6 +10,7 @@ function render(t) {
   Sky.watch();
   if (G.mode === 'edit') { Editor.draw(t); return; } if (G.mode === 'scene') { Plot.draw(t); return; }
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (G.cut && !G.demo && !G.theater && !(G.count > 0)) { const v0 = H > W && isTouch() ? H * 0.66 : H; cam.sh = 0; banner(t, v0); cutIn(G.cut, t, v0); return; }   // a cutscene covers the whole screen, so nothing behind it gets drawn
   const vh = H > W && isTouch() && !G.demo ? H * 0.66 : H, m = G.plats[0]; if (!m) return;
   if (G.story) Story.camera(vh); else if (G.multi) Maps.camera(vh); else {
   // --- camera: keep everyone in view ---
