@@ -200,3 +200,10 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - Grass is one shader strip per kind, drawn every frame and cut to fit each piece of ground. `Grain.GRASS` holds the kinds: height, width, spacing, lean, noise (rolling, patches, tufts, wild), tip (plain, seeds, glowing, flowers, stripes), curl, wind and colors. `Grain.GROWS` says which land grows which. To make a new kind, add a line.
 - Blades part around the feet of anyone standing nearby. A short row goes in front of the feet. Ice has no grass.
 - On a slow phone: rougher first, then no grass, and only then no moving sky. The Moving sky and grass button stops the movement.
+
+## The view in The Field Guide (js/vista.js, v3.3)
+- After the family's photos from an overlook: ridges, a river with rocks, pink fog, a valley of fall trees lit from the left, and pine branches close up. Photo colors were too bland compared with being there, so they are pushed.
+- The colors are at the top of the file: `LEAF` (six tree colors), `SHADE`, `FOG`, `RIDGE`, `SKY`.
+- The valley, the leaf bunches and the fog are painted once. They slide past as pictures, and only the fog, the branches and the treetops move.
+- The closest treetops are mostly in shade on purpose, so fighters stand out.
+- Plantable trees and small trees use `Vista.leaves`. Without a graphics card the old trees come back.
