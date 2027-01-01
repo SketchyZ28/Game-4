@@ -81,7 +81,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
 Amelia, Tommy, Buddy Dude and the Masked Maniac have their own bodies now instead of the robot one. Maniac is built like the Hooded Thief. Hound, Beanie, Cube and Visor are still robots on purpose: Blueprint City is about robots.
 
 ## Chester Nutt (`js/nutt.js`)
-A squirrel, unlocked from the start, drawn by the maker's engine to match Captain Koon: giant tail, huge legs, green sweatband, acorn club. Winter Stash: three stomps shake acorns loose, then a giant one lands. The squirrel head, ears, face, tail, the acorn club and `haunch` (near leg and tail in front of the body) were added to `js/kit.js` by hand. Add them to the maker in Game-3 before running `tools/kit.py` again, or they will be lost.
+A squirrel, unlocked from the start, drawn by the maker's engine to match Captain Koon: giant curly tail (it springs straight when he is hit, `zing` in kit.js), huge legs, green sweatband, acorn club. Winter Stash: three stomps shake acorns loose, then a giant one lands. The squirrel head, ears, face, tail, the acorn club and `haunch` (near leg and tail in front of the body) were added to `js/kit.js` by hand. Add them to the maker in Game-3 before running `tools/kit.py` again, or they will be lost.
 
 ## Ice
 Any ground with `ice` (js/game.js): quick to speed up, a quarter faster, slow to turn, hardly stops. Crouch to slide even further.

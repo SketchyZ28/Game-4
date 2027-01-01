@@ -51,6 +51,7 @@ const Mine = {
     const c = f.c, s = SCALE * (f.size || 1), q = Mine.pose(f, c.mine, t), hop = f.win ? -Math.abs(Math.sin(t * 0.13)) * 5 : 0; ctx.save(); ctx.translate(f.x, f.y + hop - (f.ride ? 30 : 0)); ctx.scale((f.face || 1) * s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (f.inv > 0 && !f.dodge && !f.pow && Math.floor(t / 4) % 2) ctx.globalAlpha *= 0.5; if (q.spin) { ctx.translate(0, -44); ctx.rotate(q.spin); ctx.translate(0, 44); }
     if (f.meter >= 100 && !f.win && !f.scene && !(f.flash > 0)) glow(0, -40, 58 + Math.sin(t * 0.2) * 8, c.glow); ctx.scale(c.k, c.k); let a = q.a, p = q.p; const mood = MOOD === 'shout' ? 'shout' : MOOD === 'fierce' ? 'angry' : MOOD === 'wink' ? 'happy' : ''; if (mood) { p = { ...(p || Kit.poseAt(a, q.u)), f: mood }; } if (a.aura && !f.scene) a = { ...a, aura: false };
+    if (c.mine.tail === 'squirrel') c.mine.zing = c.white.zing = f.stun > 0 ? Math.min(1, f.stun / 9) * (1 + 0.07 * Math.sin(t * 1.9)) : 0;   // hit: the curl springs straight, then rolls up again
     const S = Kit.drawChar(ctx, f.flash > 0 ? c.white : c.mine, a, q.u, p || undefined, !(f.flash > 0)); if (Wear.now) { ctx.save(); ctx.translate(S.head[0], S.head[1]); ctx.rotate(S.H); const z = S.d.R / 11.4; ctx.scale(z, z); window.__metal = f.flash > 0 ? { flat: '#fff' } : null; Wear.draw(Wear.now, t); ctx.restore(); } ctx.restore();
   }
 };
