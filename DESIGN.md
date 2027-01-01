@@ -76,6 +76,12 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - SNAP is the block-only button in this land: B or Q, LB or LT, or the SNAP button on a phone. Frames are the `FR` list
    - Pets have jobs here: tiny frames only a pet fits through. Your own pet opens the door and fetches the missing thing in fight 2. Without a pet, Cheese helps out
    - Next for pets: give each one its own trick to use in later books (Kettle puts out fires, Bongo keeps the beat, Scamper pulls things), and a book that belongs to them [ ]
+14. The Field Guide (`js/wood.js`), playable: an autumn forest in an old nature notebook where everything has a label. Chester Nutt buried four hundred acorns and remembers nine. The labels were Grandpa's: near the end he forgot things, so he wrote them all down. He planted a tree for each person he loved, then forgot where. The forest is everything Chester lost ("You just never got to see what they turned into"). So forgetting isn't always an ending, which the First Draft needed to hear. Boss: Gusto, a leaf blower who wanted a tidy path. Pet: Memo, a hedgehog covered in sticky notes. Acorn cap, Leaf crown and Snack storage cheeks to find
+   - Stand on a mound and press DOWN to plant. The tree lifts you up. Hit the trunk and it falls the way you hit it, as a bridge, a hammer or a domino. Trees are `S.tr`, mounds are `MD`, tree length is `TL`
+   - Fight 1: land a tree on the locked stash. Fight 2: follow the pile with the acorn in it. Fight 3: a few acorns and one push have to ring every bluebell
+   - Gusto: a tree that falls on him stuns him. Falling into his wind, it gets blown back at you. He creeps toward you, so he can be lured. Ducking dodges the leaves and the wind
+   - Crumbling branches over the second gap, with pinecones coming down. After enough falls Chester nails them up
+   - Chester is unlocked from the start, so this land has no fighter to win
 
 ## Real bodies (`js/bodies.js`)
 Amelia, Tommy, Buddy Dude and the Masked Maniac have their own bodies now instead of the robot one. Maniac is built like the Hooded Thief. Hound, Beanie, Cube and Visor are still robots on purpose: Blueprint City is about robots.
@@ -176,3 +182,6 @@ Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `sec
 - `Soundtrack.heat`: 0 while just walking, 1 when there is a fight. `Juke.heat()` sets it
 - `js/juke.js`: the music room and the music volume (`SAVE.vol`). Boss tunes open once you meet the boss (`SAVE.heard`)
 - The mixer (`Mixer` in `js/juke.js`): Music, Sound effects and the fight behind the menu, on the Sound screen, the pause screen and Controls. Saved as `SAVE.vol`, `SAVE.sfx` and `SAVE.back`. Any `<div class="mix">` in index.html gets the sliders
+
+## Solo first (v3.0)
+Story mode starts with no bots. Tap an empty spot or the Bots button to add up to four; the number is remembered (`urs-bots`). Bots staying home don't hold on to a character.

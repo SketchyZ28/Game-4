@@ -19,6 +19,7 @@ const THEMES = {
   harbor:  { name: 'Harbor', grav: 1, song: 'harbor', sky: ['#123240', '#23606a', '#6aa39a', '#e0d4a0'], body: ['#8a6444', '#3a2c2a'], top: '#d0b080' },
   lake:    { name: 'Moonlit Lake', grav: 0.92, song: 'lake', sky: ['#10143c', '#2c3888', '#6878cc', '#c8b8ec'], body: ['#3a52b4', '#18245e'], top: '#dfe8ff' },
   music: { name: 'Concert night', grav: 1, song: 'song', sky: ['#120a3a', '#4a1f7a', '#d0508a', '#ffb87a'], body: ['#5a3a9a', '#241650'], top: '#ffffff' },
+  wood: { name: 'Autumn forest', grav: 1, song: 'wood', sky: ['#4a6a7a', '#9ab0a0', '#f4c878', '#ffe8b8'], body: ['#8a5630', '#4e2c18'], top: '#e8642a' },
   album: { name: 'Photo album', grav: 1, song: 'album', sky: ['#5a3a52', '#a8627a', '#f0a88a', '#ffe0b8'], body: ['#6a4a52', '#3a2632'], top: '#fff6ea' },
   atlas: { name: 'Road map', grav: 1, song: 'atlas', sky: ['#2f7fb8', '#7cc4d8', '#ffe2a8', '#fff3d2'], body: ['#f3e6c0', '#cdb488'], top: '#8cc46a' },
   kitchen: { name: 'Giant kitchen', grav: 1, song: 'cook', sky: ['#2f6a72', '#5fa39a', '#f2c98a', '#ffe6b8'], body: ['#d8925a', '#8a4a34'], top: '#fff4e0' },
@@ -167,7 +168,7 @@ const Maps = {
     for (const b of G.bits) if (b.k !== 'd' && see(b.x, 200)) Maps.bit(b, t);
   },
   chaser(t, vh) {   // what's behind you on a scrolling map
-    if (!G.scroll) return; const x = G.scroll.x - EDGE, l = cam.x - W / 2 / cam.z - 60, h = vh / cam.z + 200, y0 = cam.y - h / 2, c = { paper: ['#f49ab0', '#fff'], space: ['#ff7a3c', '#ffe08a'], ember: ['#d9400f', '#ffb545'], candy: ['#ff7db5', '#fff4f9'], blue: ['#0b1a3a', '#7fe3ff'], castle: ['#1d1336', '#ffd24a'], theater: ['#170b22', '#e0334f'], harbor: ['#1d6a78', '#a8f0e4'], lake: ['#fbfcff', '#8fa4e0'], kitchen: ['#ffb84a', '#fff0c0'], music: ['#ff5ca8', '#ffe14d'], atlas: ['#e0402f', '#fff3d2'], album: ['#ff9a8a', '#fff6ea'], site: ['#c9a477', '#efdcba'], ruins: ['#5f7d4a', '#a4c47c'], moon: ['#8d93a8', '#dfe5f5'], rooftop: ['#7a3565', '#ff9d6a'], scrapyard: ['#5a4030', '#e0a458'] }[G.st.th];
+    if (!G.scroll) return; const x = G.scroll.x - EDGE, l = cam.x - W / 2 / cam.z - 60, h = vh / cam.z + 200, y0 = cam.y - h / 2, c = { paper: ['#f49ab0', '#fff'], space: ['#ff7a3c', '#ffe08a'], ember: ['#d9400f', '#ffb545'], candy: ['#ff7db5', '#fff4f9'], blue: ['#0b1a3a', '#7fe3ff'], castle: ['#1d1336', '#ffd24a'], theater: ['#170b22', '#e0334f'], harbor: ['#1d6a78', '#a8f0e4'], lake: ['#fbfcff', '#8fa4e0'], kitchen: ['#ffb84a', '#fff0c0'], music: ['#ff5ca8', '#ffe14d'], atlas: ['#e0402f', '#fff3d2'], album: ['#ff9a8a', '#fff6ea'], wood: ['#c8602a', '#f4c43a'], site: ['#c9a477', '#efdcba'], ruins: ['#5f7d4a', '#a4c47c'], moon: ['#8d93a8', '#dfe5f5'], rooftop: ['#7a3565', '#ff9d6a'], scrapyard: ['#5a4030', '#e0a458'] }[G.st.th];
     for (const [q, k, a] of [[c[0], 1, 1], [c[1], 0.55, 0.8]]) { ctx.globalAlpha = a; ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(l, y0); for (let i = 0; i <= 16; i++) { const y = y0 + h * i / 16; ctx.quadraticCurveTo(x - 40 + k * 70 + Math.sin(i * 2.4 + t * 0.09) * 26, y - h / 32, x - 60 + k * 40 + Math.sin(i * 1.7 - t * 0.07) * 18, y); } ctx.lineTo(l, y0 + h); ctx.fill(); } ctx.globalAlpha = 1;
   },
   block(p, st, ice, t) {

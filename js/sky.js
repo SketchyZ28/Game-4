@@ -7,6 +7,7 @@ const Sky = {
   ok: true, gl: null, cv: null, slow: 0, res: 1, last: 0, extra: {},
   // mw: Milky Way, st: stars, cl: clouds, cv: how open the sky is, ch: how stretched the clouds are, sun: where the light is, ray: light shafts, glow: haze low down, sp: how fast it drifts, hz: how much haze goes over it
   LOOKS: {
+    wood: { mw: 0.8, st: 0.1, cl: 0.6, cv: 0.5, ch: 3, sun: [0.7, 0.28], ray: 0.7, sp: 0.8, hz: 0.14 },
     album: { mw: 0.6, st: 0.2, cl: 0.5, cv: 0.5, ch: 3, sun: [0.3, 0.3], ray: 0.4, sp: 0.8, hz: 0.12 },
     atlas: { mw: 0.7, st: 0, cl: 1, cv: 0.5, ch: 3.2, sun: [0.72, 0.24], ray: 0.4, sp: 0.8, hz: 0.12 },
     music: { mw: 0.7, st: 1, cl: 0.6, cv: 0.52, ch: 3.6, sun: [0.5, 0.2], ray: 0.3, sp: 0.9, hz: 0.1 },
