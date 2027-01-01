@@ -15,7 +15,7 @@ const Sky = {
     lake: { mw: 1, st: 1, cl: 0.3, cv: 0.56, ch: 4.6, sun: [0.69, 0.7], ray: 0.1, sp: 0.6, hz: 0.06 }, space: { mw: 1.15, st: 1, cl: 0.42, cv: 0.5, ch: 1.5, sun: [0.3, 0.1], ray: 0, sp: 0.3, hz: 0.06, neb: 1 }, moon: { mw: 1.2, st: 1, cl: 0, cv: 1, ch: 1, sun: [0.1, 0.9], ray: 0, sp: 0.3, hz: 0.1 },
     theater: { mw: 0.55, st: 0.9, cl: 0.45, cv: 0.55, ch: 3.4, sun: [0.7, 0.7], ray: 0.12, sp: 0.8, hz: 0.12 }, rooftop: { mw: 0.35, st: 0.6, cl: 0.85, cv: 0.5, ch: 4, sun: [0.5, 0.37], ray: 0.24, sp: 1, hz: 0.14 }, castle: { mw: 0.3, st: 0.5, cl: 0.9, cv: 0.49, ch: 3.4, sun: [0.28, 0.4], ray: 0.26, sp: 0.8, hz: 0.12 },
     harbor: { mw: 0, st: 0, cl: 0.75, cv: 0.4, ch: 3, sun: [0.7, 0.65], ray: 0.3, sp: 1.5, hz: 0.12 }, ember: { mw: 0, st: 0, cl: 0.95, cv: 0.42, ch: 2.2, sun: [0.5, 0.02], ray: 0.1, sp: 1.8, hz: 0.12, dark: 1 },
-    candy: { mw: 0, st: 0, cl: 1, cv: 0.47, ch: 2.4, sun: [0.75, 0.8], ray: 0.12, sp: 0.8, hz: 0.1 }, ruins: { mw: 0, st: 0, cl: 0.9, cv: 0.5, ch: 3, sun: [0.24, 0.54], ray: 0.34, sp: 0.8, hz: 0.12 }, site: { mw: 0, st: 0, cl: 1, cv: 0.49, ch: 2.6, sun: [0.24, 0.54], ray: 0.2, sp: 1.2, hz: 0.12 }, scrapyard: { mw: 0, st: 0, cl: 0.9, cv: 0.48, ch: 3, sun: [0.24, 0.54], ray: 0.3, sp: 1, hz: 0.14 }
+    candy: { mw: 0, st: 0, cl: 1, cv: 0.47, ch: 2.4, sun: [0.75, 0.8], ray: 0.12, sp: 0.8, hz: 0.1 }, ruins: { mw: 0, st: 0, cl: 0.6, cv: 0.5, ch: 3, sun: [0.24, 0.6], ray: 0.4, sp: 0.8, hz: 0 }, site: { mw: 0, st: 0, cl: 1, cv: 0.49, ch: 2.6, sun: [0.24, 0.54], ray: 0.2, sp: 1.2, hz: 0.12 }, scrapyard: { mw: 0, st: 0, cl: 0.9, cv: 0.48, ch: 3, sun: [0.24, 0.54], ray: 0.3, sp: 1, hz: 0.14 }
   },
   VS: 'attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }',
   FS: `

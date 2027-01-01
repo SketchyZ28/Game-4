@@ -4,7 +4,7 @@
 // If the phone can't do it, the old painted trees come back.
 // =========================================================
 const Vista = {
-  ok: true, made: null,
+  ok: true, made: {}, VIEWS: {},   // VIEWS: land -> how to paint it (js/views.js adds more)
   // change the season here. leaf = the tree colors, in sunlight. More of one color = list it twice
   SKY: ['#5f93dc', '#a9c8ee', '#ffdcb4', '#ffae84'],
   LEAF: ['#ffc60a', '#ff8c10', '#ff5416', '#e0203a', '#ffdc1e', '#a6b824'],
@@ -54,13 +54,13 @@ void main(){
   }
   gl_FragColor = vec4(o.rgb * o.a, o.a);
 }`,
-  FOGS: `void main(){ vec2 p = gl_FragCoord.xy / R; vec2 q = vec2(p.x * 6.0, p.y * 2.6); float w = fbm(q * 1.3 + 7.0, 999.0); w = fbm(vec2(p.x * 7.0, p.y * 3.0 + 4.0), 7.0); float d = fbm(vec2(p.x * 6.0, p.y * 2.6 + w * 0.9), 6.0), top = 0.5 + 0.4 * n(vec2(p.x * 9.0, 1.0), 9.0), a = smoothstep(0.3, 0.62, d + 0.16) * smoothstep(top + 0.1, top - 0.4, p.y) * smoothstep(0.0, 0.3, p.y); vec3 c = mix(fogc * 0.86, vec3(1.0, 0.93, 0.88), smoothstep(0.4, 0.75, d + p.y * 0.25)); a *= 0.9; gl_FragColor = vec4(c * a, a); }`,
-  make() {
-    if (Vista.made) return Vista.made; if (!Vista.ok) return null; const cv0 = document.createElement('canvas'), gl = cv0.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) { Vista.ok = false; return null; }
+  FOGS: `void main(){ vec2 p = gl_FragCoord.xy / R; vec2 q = vec2(p.x * 6.0, p.y * 2.6); float w = fbm(q * 1.3 + 7.0, 999.0); w = fbm(vec2(p.x * 7.0, p.y * 3.0 + 4.0), 7.0); float d = fbm(vec2(p.x * 6.0, p.y * 2.6 + w * 0.9), 6.0), top = 0.5 + 0.4 * n(vec2(p.x * 9.0, 1.0), 9.0), a = smoothstep(0.3, 0.62, d + 0.16) * smoothstep(top + 0.1, top - 0.4, p.y) * smoothstep(0.0, 0.3, p.y); vec3 c = mix(fogc * 0.95, vec3(1.0, 0.93, 0.88), smoothstep(0.4, 0.75, d + p.y * 0.25)); a *= 0.9; gl_FragColor = vec4(c * a, a); }`,
+  make(th = 'wood') {
+    if (Vista.made[th]) return Vista.made[th]; if (!Vista.ok) return null; const V = Vista.VIEWS[th]; const cv0 = document.createElement('canvas'), gl = cv0.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) { Vista.ok = false; return null; }
     const keep = Grain.gl, rgb = s => { const q = parseInt(s.slice(1), 16); return [(q >> 16) / 255, (q >> 8 & 255) / 255, (q & 255) / 255]; }; Grain.gl = gl; gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const shot = (fs, w, h, cut) => { const g = Grain.prog(Vista.COMMON + fs, ['C[0]', 'sh', 'fogc', 'r0', 'r1', 'r2', 'B', 'R']); if (!g) return null; const out = document.createElement('canvas'), o = out.getContext('2d'); out.width = w; out.height = h; const n = cut || 1, s = w / n; cv0.width = s; cv0.height = h; gl.viewport(0, 0, s, h); gl.useProgram(g.P); gl.uniform3fv(g.u['C[0]'], Vista.LEAF.flatMap(rgb)); gl.uniform3f(g.u.sh, ...rgb(Vista.SHADE)); gl.uniform3f(g.u.fogc, ...rgb(Vista.FOG)); Vista.RIDGE.forEach((c, i) => gl.uniform3f(g.u['r' + i], ...rgb(c))); gl.uniform2f(g.u.R, w, h); for (let i = 0; i < n; i++) { gl.uniform4f(g.u.B, i * s, 0, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); o.drawImage(cv0, i * s, 0); } return out; };   // cut: painted in slices, so a slow phone never gets one huge job
-    let M = null; try { const valley = shot(Vista.VALLEY, 2560, 640, 8), clump = shot(Vista.CLUMP, 2048, 256, 8), fog = shot(Vista.FOGS, 1024, 200); if (valley && clump && fog) M = { valley, clump, fog }; } finally { Grain.gl = keep; } const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); if (!M) { Vista.ok = false; return null; }
-    M.pineL = Vista.pines(0); M.pineR = Vista.pines(1); M.trunk = Vista.bark(); return Vista.made = M;
+    const shot = (fs, w, h, cut) => { const g = Grain.prog(Vista.COMMON + fs, ['C[0]', 'sh', 'fogc', 'r0', 'r1', 'r2', 'B', 'R']); if (!g) return null; const out = document.createElement('canvas'), o = out.getContext('2d'); out.width = w; out.height = h; const n = cut || 1, s = w / n; cv0.width = s; cv0.height = h; gl.viewport(0, 0, s, h); gl.useProgram(g.P); gl.uniform3fv(g.u['C[0]'], V.leaf.flatMap(rgb)); gl.uniform3f(g.u.sh, ...rgb(V.shade)); gl.uniform3f(g.u.fogc, ...rgb(V.fog)); V.ridge.forEach((c, i) => gl.uniform3f(g.u['r' + i], ...rgb(c))); gl.uniform2f(g.u.R, w, h); for (let i = 0; i < n; i++) { gl.uniform4f(g.u.B, i * s, 0, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); o.drawImage(cv0, i * s, 0); } return out; };   // cut: painted in slices, so a slow phone never gets one huge job
+    let M = null; try { const valley = shot(V.scene, 2560, 640, 8), clump = V.clump && shot(V.clump, 2048, 256, 8), fog = V.nofog ? null : shot(Vista.FOGS, 1024, 200); if (valley) M = { valley, clump, fog, ...(V.more ? V.more(shot) : {}) }; } finally { Grain.gl = keep; } const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); if (!M) { Vista.ok = false; return null; }
+    if (V.near) V.near(M); return Vista.made[th] = M;
   },
   // ---------------- pine branches, painted once with plain strokes ----------------
   pines(v) {
@@ -77,19 +77,20 @@ void main(){
     for (let i = 0; i < 260; i++) { const y = seeded(i) * 1000, x = 22 + seeded(i + 400) * 112, l = 18 + seeded(i + 800) * 46; g.strokeStyle = i % 3 ? 'rgba(20,9,8,.62)' : 'rgba(206,120,76,.4)'; g.lineWidth = 2 + seeded(i + 90) * 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (seeded(i + 50) - 0.5) * 16, y + l / 2, x + (seeded(i + 60) - 0.5) * 9, y + l); g.stroke(); } g.restore(); g.strokeStyle = '#120b0c'; g.lineWidth = 5; g.stroke(); return c;
   },
   // ---------------- the whole view ----------------
-  bg(vw, vh) {
-    const M = Vista.make(); if (!M) return false; const st = { ...WOOD_LOOK, sky: Vista.SKY }, T = SAVE.still ? 0 : performance.now() / 1000;
-    if (!Sky.draw(st, vw, vh, Maps.small)) { const g = ctx.createLinearGradient(0, 0, 0, vh); Vista.SKY.forEach((c, i) => g.addColorStop([0, 0.36, 0.62, 0.8][i], c)); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh); }
+  bg(vw, vh, th = 'wood', look = WOOD_LOOK) {
+    const V = Vista.VIEWS[th], M = Vista.make(th); if (!M) return false; const st = { ...look, sky: V.sky }, T = SAVE.still ? 0 : performance.now() / 1000;
+    if (!Sky.draw(st, vw, vh, Maps.small)) { const g = ctx.createLinearGradient(0, 0, 0, vh); V.sky.forEach((c, i) => g.addColorStop([0, 0.36, 0.62, 0.8][i], c)); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh); }
     const tile = (c, y, h, sp, off, a = 1) => { const q = DPR, w = Math.round(c.width * h / c.height * q) / q; let x = -Math.round((((cam.x * sp * cam.z + off) % w + w) % w) * q) / q; ctx.globalAlpha = a; for (; x < vw; x += w) ctx.drawImage(c, x, y, w, h); ctx.globalAlpha = 1; };
-    const dy = clamp(cam.y * 0.1, -70, 40), h = Math.round(Math.max(vh * 1.02, 320)), y0 = Math.round(vh * 0.49 - h * 0.425 - dy - 10); ctx.fillStyle = '#0d2028'; ctx.fillRect(0, y0 + h - 2, vw, Math.max(0, vh - y0 - h + 4)); tile(M.valley, y0, h, 0.13, h * 0.35);   // the river is in view when the level starts
-    const fh = Math.round(h * 0.2); tile(M.fog, y0 + h * 0.29, fh, 0.14, 300 + T * 6, 0.9); tile(M.fog, y0 + h * 0.37, fh * 0.7, 0.16, 900 - T * 4, 0.55);
-    const g = ctx.createLinearGradient(0, vh * 0.3, 0, vh); g.addColorStop(0, 'rgba(255,206,184,0)'); g.addColorStop(1, 'rgba(255,214,150,.1)'); ctx.fillStyle = g; ctx.fillRect(0, vh * 0.3, vw, vh * 0.7);   // morning haze, so the fighters stand out
-    if (Maps.small) return true; const ph = clamp(vh * 0.64, 250, 560), pw = ph * 1180 / 800, gap = Math.max(vw * 1.25, pw * 2.1), s = cam.x * 0.5 * cam.z, i0 = Math.floor((s - pw) / gap);   // the branches are close, so they go past faster
+    const dy = clamp(cam.y * 0.1, -70, 40), h = Math.round(Math.max(vh * 1.02, 320)), y0 = Math.round(vh * 0.49 - h * 0.425 - dy - 10); if (V.behind) V.behind(M, vw, vh, y0, h, T, tile); ctx.fillStyle = V.floor; ctx.fillRect(0, y0 + h - 2, vw, Math.max(0, vh - y0 - h + 4)); tile(M.valley, y0, h, 0.13, h * V.start); if (V.live) V.live(M, vw, vh, y0, h, T, -cam.x * 0.13 * cam.z - h * V.start);
+    const fh = Math.round(h * 0.2); if (M.fog) tile(M.fog, y0 + h * 0.29, fh, 0.14, 300 + T * 6, 0.9); if (M.fog) tile(M.fog, y0 + h * 0.37, fh * 0.7, 0.16, 900 - T * 4, 0.55);
+    const g = ctx.createLinearGradient(0, vh * 0.3, 0, vh); g.addColorStop(0, V.haze[0]); g.addColorStop(1, V.haze[1]); ctx.fillStyle = g; ctx.fillRect(0, vh * 0.3, vw, vh * 0.7);   // morning haze, so the fighters stand out
+    if (Maps.small || !M.pineL) return true; const ph = clamp(vh * 0.64, 250, 560), pw = ph * 1180 / 800, gap = Math.max(vw * 1.25, pw * 2.1), s = cam.x * 0.5 * cam.z, i0 = Math.floor((s - pw) / gap);   // the branches are close, so they go past faster
     for (let i = i0; i * gap - s - ph * 0.12 < vw; i++) { const x = i * gap - s, w = ph * 0.2; ctx.drawImage(M.trunk, x - w * 0.48, -4 - dy * 0.2, w, vh + 30); }
     for (let i = i0; i * gap - s < vw; i++) for (const [c, o, d] of [[M.pineL, 0, 1], [M.pineR, gap - pw, -1]]) { const x = i * gap - s + o; if (x > vw || x + pw < 0) continue; const k = Math.sin(T * 0.9 + i * 2 + d) * 0.008 + Math.sin(T * 0.37 + i) * 0.008 + clamp((typeof S !== 'undefined' && S && S.gw || 0) * 0.02, -0.04, 0.04) * d; ctx.save(); ctx.translate(d > 0 ? x : x + pw, -dy * 0.7 - 6); ctx.transform(1, k, 0, 1, 0, 0); ctx.drawImage(c, d > 0 ? 0 : -pw, 0, pw, ph); ctx.restore(); }
     return true;
   },
   // a treetop from bunches of leaves: [x, y, size] each. c = which color (0 to 5), 7 = mixed
-  leaves(list, c, t, sd = 0) { const M = Vista.make(); if (!M) return false; list.forEach(([x, y, r, k], i) => { const a = Math.sin((SAVE.still ? 0 : t) * 0.035 + i * 1.7 + sd) * 0.05; ctx.save(); ctx.translate(x, y); ctx.rotate(a + (i * 2.4 + sd) % 6.28 * 0.16); ctx.drawImage(M.clump, (k === undefined ? c : k) * 256, 0, 256, 256, -r * 1.24, -r * 1.24, r * 2.48, r * 2.48); ctx.restore(); }); return true; }
+  leaves(list, c, t, sd = 0) { const M = Vista.make('wood'); if (!M) return false; list.forEach(([x, y, r, k], i) => { const a = Math.sin((SAVE.still ? 0 : t) * 0.035 + i * 1.7 + sd) * 0.05; ctx.save(); ctx.translate(x, y); ctx.rotate(a + (i * 2.4 + sd) % 6.28 * 0.16); ctx.drawImage(M.clump, (k === undefined ? c : k) * 256, 0, 256, 256, -r * 1.24, -r * 1.24, r * 2.48, r * 2.48); ctx.restore(); }); return true; }
 };
-const bgVi = Maps.bg; Maps.bg = (st, vw, vh) => { if (st.th === 'wood' && Vista.bg(vw, vh)) return; bgVi.call(Maps, st, vw, vh); };
+Vista.VIEWS.wood = { sky: Vista.SKY, leaf: Vista.LEAF, shade: Vista.SHADE, fog: Vista.FOG, ridge: Vista.RIDGE, scene: Vista.VALLEY, clump: Vista.CLUMP, floor: '#0d2028', start: 0.35, haze: ['rgba(255,206,184,0)', 'rgba(255,214,150,.1)'], near(M) { M.pineL = Vista.pines(0); M.pineR = Vista.pines(1); M.trunk = Vista.bark(); } };
+const bgVi = Maps.bg; Maps.bg = (st, vw, vh) => { const th = st.th; if (Vista.VIEWS[th] && Vista.bg(vw, vh, th, st)) return; bgVi.call(Maps, st, vw, vh); };

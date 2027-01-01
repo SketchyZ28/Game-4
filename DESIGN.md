@@ -207,3 +207,9 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - The valley, the leaf bunches and the fog are painted once. They slide past as pictures, and only the fog, the branches and the treetops move.
 - The closest treetops are mostly in shade on purpose, so fighters stand out.
 - Plantable trees and small trees use `Vista.leaves`. Without a graphics card the old trees come back.
+
+## Going over every land (js/views.js, v3.3 on)
+- Goal: every land as good looking as The Field Guide. One at a time. For each: a painted view (`Vista.VIEWS.<land>`), something that moves, something big up close, better props, textured walls, its own light.
+- Done: The Field Guide (fall valley), The Lost Ruins (jungle, waterfalls, half-buried temples, hanging vines; inside: carved stone, torchlight, sunbeams, shining moss).
+- Next: Moonlit Lake, Ember Peak, Harbor, Castle, Edge of the Page, Candy land. Notebook, Blueprint, Road Map and Photo Album stay handmade, with better paper, ink and light.
+- Planned new land: The Seed Catalog. Everybody is the size of a bug in a giant summer garden. Zinnias to bounce on, butterflies to ride, a thistle full of bees, vineyard rows, a leaning birdhouse as the boss tower.
