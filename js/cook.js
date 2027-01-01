@@ -133,7 +133,7 @@ const COOK = {
         else if (G.level && ++S.kt[i] > [0, 1300, 900][G.level] - (B.mad ? 250 : 0)) { S.kn[i] = 1; Game.pop(x, -150, 'BACK ON!', '#ff5a4d', true); Sound.power(); } });
       if (S.kn.every(q => !q)) { Object.assign(B, { st: 'dizzy', n: 0, vx: 0 }); Game.pop(B.x, B.y - 250, 'OFF THE BOIL!', '#ffe14d', true); Sound.full(); Game.shake(14); shots = shots.filter(s => s.k !== 'glob' && s.k !== 'lid'); }
     }
-    for (const [x, y, part, k] of COOK.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && Math.abs(f.y - y) < 100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; if (!(Wear.of(f.c.id) || {})[part]) Wear.put(f.c.id, part, k); Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
+    for (const [x, y, part, k] of COOK.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && Math.abs(f.y - y) < 100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
   },
   heat: i => (G.t + i * 65) % 260,
   move() { for (const p of G.plats) if (!p.solid && !p.mx) { const i = COOK.bub.indexOf(p.x); if (i >= 0) { const y = -70 + Math.sin(G.t * 0.028 + i * 2) * 46; p.dy = y - p.y; p.y = y; } } },

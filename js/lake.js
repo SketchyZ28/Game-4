@@ -57,7 +57,7 @@ const LAKE = {
       S.ly[i] = 280; S.blob = { x, t: 0, c: i }; Sound.boom(); Game.shake(8); Game.spark(x, -40, ['#ff7ac8', '#ffd24a', '#5ff0e0'][i], 24, 11); const e = S.boss;
       if (e && e.stocks > 0 && e.st !== 'enter' && e.st !== 'dizzy') { if (Math.abs(e.x - x) < 240) { Object.assign(e, { st: 'dizzy', n: 0, vx: 0 }); Game.pop(e.x, e.y - 210, 'INKED!', '#ffe14d', true); Sound.full(); } else if (e.mad && Math.abs(2 * LAKE.mid - e.x - x) < 240) { Game.pop(x, -270, 'FAKE!', '#fff', true); hint('two', 'There are two of them now! Look at the floor. Only the REAL one has a reflection!'); } else hint('miss', 'Too early! Let it follow you to a flower first. THEN hit the flower.'); } break; } });
     // ---- things to wear ----
-    for (const [x, part, k] of LAKE.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && f.y > -100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; if (!(Wear.of(f.c.id) || {})[part]) Wear.put(f.c.id, part, k); Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
+    for (const [x, part, k] of LAKE.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && f.y > -100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
   },
   mid: 8490,
   pack: () => ({ fk: S.fk, bl: (S.bl || []).map(b => [b.x, b.w, b.t]), ly: S.ly, bb: S.blob ? [S.blob.x, S.blob.t, S.blob.c] : 0, wo: Object.keys(S.wore || {}) }),

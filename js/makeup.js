@@ -62,6 +62,9 @@ const Look = {   // drawing the stack
 Wear.key.m = Wear.key.m.filter(k => k !== 'curl');
 const tidyWear = w => { if (w && w.m === 'curl') { delete w.m; w.x = [...(w.x || []).filter(q => q[0] !== 'curl'), ['curl', 0, 0, 1, 0, 0]]; } return w; };   // the fancy moustache used to be a face paint
 for (const k in SAVE.wear || {}) tidyWear(SAVE.wear[k]);
+if (!SAVE.washed) {   // levels used to leave their makeup on people for good. Wash it off, once. It's still theirs: it's in the costume screen
+  for (const k in SAVE.wear || {}) { const w = SAVE.wear[k]; if (['clown', 'star', 'cheeks'].includes(w.m)) delete w.m; if (w.x) { w.x = w.x.filter(q => !(q[0] === 'curl' && !q[1] && !q[2] && q[3] === 1)); if (!w.x.length) delete w.x; } if (!w.h && !w.m && !w.x) delete SAVE.wear[k]; } SAVE.washed = 1; keep();
+}
 Wear.any = w => !!(w && (w.h || w.m || (w.x && w.x.length)));
 Wear.put = (id, part, k) => { SAVE.wear = SAVE.wear || {}; const w = { ...SAVE.wear[id] }; if (k && (part !== 'x' || k.length)) w[part] = k; else delete w[part]; tidyWear(w); if (Wear.any(w)) SAVE.wear[id] = w; else delete SAVE.wear[id]; keep(); return SAVE.wear[id] || null; };
 Wear.draw = (w, t) => { if (!w && !Look.hurt) return; w = w || {}; const m = window.__metal; if (m && m.flat) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (w.m && FACES[w.m]) FACES[w.m].draw(t); if (w.x && w.x.length) Look.draw(w.x, Look.who, t); if (Look.hurt) Look.draw(Look.hurt, Look.who, t); if (w.h && HATS[w.h]) { const up = Math.max(Look.lift(w.x), Look.lift(Look.hurt)); if (up) { ctx.translate(0, -up); ctx.rotate(0.1 + Math.sin(t * 0.62) * 0.12 * Look.run); } HATS[w.h].draw(t); } ctx.restore(); };   // a bump holds the hat up

@@ -45,7 +45,7 @@ const RIM = {
     const wv = S.lock ? S.L.waves.indexOf(S.lock) : -1; Holes.step(all, lead, wv === 3 && !!(S.boss && S.boss.mad), []);
     for (const f of all) if (!f.hole && f.y > 230 && !RIM.over(f.x)) { Game.pop(f.x, 150, 'WHOOPS', '#fff'); Story.fell(f); }
     for (const e of S.en) if (e.stocks > 0 && !FOES[e.kind].fly && e.y > 300) Story.kill(e, null);
-    for (const [x, part, k] of RIM.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && f.y > -100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; if (!(Wear.of(f.c.id) || {})[part]) Wear.put(f.c.id, part, k); Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
+    for (const [x, part, k] of RIM.hats) for (const f of all) if (!f.cpu && !S.wore[x] && Math.abs(f.x - x) < 40 && f.y > -100) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
   },
   pack: () => ({ sp: Math.round(S.ship * 10) / 10, fly: S.fly ? 1 : 0, pt: S.pt, sh: S.sh, fr: S.fr, bl: (S.bl || []).map(b => [b.x, b.w, b.t]), wo: Object.keys(S.wore || {}) }),
   unpack(s) { S.ship = s.sp; S.fly = s.fly; S.pt = s.pt; S.sh = s.sh; S.fr = s.fr; S.bl = (s.bl || []).map(([x, w, t]) => ({ x, w, t })); S.wore = {}; (s.wo || []).forEach(k => S.wore[k] = 1); for (const p of G.plats) if (p.raft) p.x = s.sp; },

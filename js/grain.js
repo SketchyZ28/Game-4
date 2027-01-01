@@ -7,7 +7,7 @@
 const Grain = {
   ok: true, gl: null, cv: null, tiles: {}, live: false, mown: false, list: [], key: '', T: 0,
   // land: [texture, how strong, how far down it starts, size]
-  LANDS: { ruins: [0, 0.62, 0, 1], castle: [0, 0.5, 38, 1], space: [8, 0.6, 0, 1], moon: [8, 0.5, 0, 1.2], ember: [8, 0.75, 0, 1], wood: [1, 0.7, 14, 1], site: [4, 0.6, 0, 1], rooftop: [4, 0.5, 0, 1], scrapyard: [3, 0.75, 0, 1], harbor: [2, 0.6, 0, 1], kitchen: [2, 0.42, 26, 1], theater: [5, 0.55, 44, 1], music: [5, 0.5, 32, 1], candy: [7, 0.5, 30, 0.9], lake: [9, 0.5, 30, 1.3], atlas: [6, 0.5, 20, 1.2], album: [6, 0.32, 24, 1.2], flight: [6, 0.4, 24, 1.2], blue: [6, 0.35, 0, 1.3], paper: [6, 0.28, 16, 1.3] },
+  LANDS: { ruins: [0, 0.62, 0, 1], castle: [0, 0.5, 38, 1], space: [8, 0.6, 0, 1], moon: [8, 0.5, 0, 1.2], ember: [8, 0.75, 0, 1], wood: [1, 0.7, 31, 1], site: [4, 0.6, 0, 1], rooftop: [4, 0.5, 0, 1], scrapyard: [3, 0.75, 0, 1], harbor: [2, 0.6, 0, 1], kitchen: [2, 0.42, 26, 1], theater: [5, 0.55, 44, 1], music: [5, 0.5, 32, 1], candy: [7, 0.5, 30, 0.9], lake: [9, 0.5, 30, 1.3], atlas: [6, 0.5, 20, 1.2], album: [6, 0.32, 24, 1.2], flight: [6, 0.4, 24, 1.2], blue: [6, 0.35, 0, 1.3], paper: [6, 0.28, 16, 1.3] },
   // grass: h height, w width, s space between, lean, n noise (0 rolling, 1 patches, 2 tufts, 3 wild), c how much the noise matters, tip (0 plain, 1 seeds, 2 glowing, 3 flowers, 4 stripes), curl, wind, colors: root, blade, tip, ink
   GRASS: {
     jungle: { h: 84, w: 5, s: 13, lean: 0.42, n: 3, c: 0.8, tip: 3, curl: 1, wind: 0.6, col: ['#2c5a34', '#5f9c46', '#b4dc6a', '#1c2e1c'] },

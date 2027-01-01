@@ -118,7 +118,7 @@ const FLY = {
     if (!S.lock && w === 3 && !S.flown) { if (hum.some(f => f.x > 7330 && f.x < 7560 && f.y > UPF - 80 && f.ground)) { FLY.board(); return; } if (lead.x > 7000) FLY.say('pl', "There she is. She flies great! Landing is YOUR problem."); }
     for (const e of S.en) if (e.stocks > 0 && !FOES[e.kind].fly && !FOES[e.kind].boss && e.x > 4040 && e.x < 5900 && e.y > UPF + 130) Story.kill(e, null);
     if (lead.x > 3800 && lead.x < 4000 && !S.lock) FLY.say('g1', 'Industrial blowers. They throw you. I find it undignified, and you will find it fun.', 'moonfeather'); if (lead.x > 4620 && lead.x < 4860) FLY.say('g2', 'This one is FURTHER. Hold BLOCK in the wind: more of you for it to push. Physics!', 'moonfeather');
-    for (const [x, y, part, k] of FLY.hats) for (const f of hum) if (!S.wore[x] && Math.abs(f.x - x) < 40 && Math.abs(f.y - y) < 60) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; if (!(Wear.of(f.c.id) || {})[part]) Wear.put(f.c.id, part, k); Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
+    for (const [x, y, part, k] of FLY.hats) for (const f of hum) if (!S.wore[x] && Math.abs(f.x - x) < 40 && Math.abs(f.y - y) < 60) { S.wore[x] = 1; Wear.give(k); f.wear = { ...f.wear, [part]: k }; Game.pop(x, f.y - 140, part === 'h' ? 'NEW HAT!' : 'NEW FACE!', '#ffd24a', true); Sound.full(); keep(); }
   },
   pack: () => ({ pz: S.pz || 0, fy: S.fy || 0, fl: S.flown, pg: S.plug, wo: Object.keys(S.wore || {}), am: AIR.pack() }),
   unpack(s) { S.pz = s.pz || null; S.fy = s.fy || null; S.flown = s.fl; S.plug = s.pg; S.wore = {}; (s.wo || []).forEach(k => S.wore[k] = 1); S.hints = S.hints || {}; S.told = S.told || {}; AIR.unpack(s.am); },
