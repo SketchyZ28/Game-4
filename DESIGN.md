@@ -220,3 +220,4 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - Gems and spikes always have a little light of their own, so the dark is never unfair.
 - Slow phones lose the light on fighters first. The dark and the lamps stay.
 - The family loves the torches: use this in Castle, Ember Peak, Moonlit Lake and Harbor.
+- Done: Moonlit Lake (js/view-lake.js). Snowy mountains, pines and a lit village mirrored in the water, the moon's path, floating paper lanterns, lily pads, willows made of hanging strands. Lanterns, mushrooms and the big flowers light the fighters. Inside the reflection the whole view hangs upside down.
