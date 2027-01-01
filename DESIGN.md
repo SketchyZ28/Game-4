@@ -224,3 +224,9 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 
 - The temple walls in The Lost Ruins are engineering plans, not magic (`Plans` in js/views.js): block and tackle, gear train, four-stroke engine, battery-switch-lamp, a counting chip, the planets, the plan for Old Rumblestone (ball, wall, crystal: how to beat him), the crystal as his battery, and a rocket to the moon. All of them move correctly. Keep it that way: no mystic symbols.
 - Costumes picked up in a level last for that level, and go in the costume screen. Never save them onto a character.
+
+## Level one is the hook (js/page1.js, js/realm.js, v3.6)
+- It may be the only level some people ever play. It starts as the plainest doodle on purpose, and then shows what it's hiding.
+- Page1: hits and footsteps leave wet paint, and through the paint you see a real painted valley in the same place as the doodles. Nothing happens until the first doodle is knocked out. More paint the further you go. The whole page floods when the king is beaten. Only for the eyes.
+- Realm: just before the lift there is a hole in the page (after the third fight). Under it are five small planets with real gravity (1 / distance squared): meadow, fall, jungle, moonlit lake, and the page itself. Each is a taste of a later level. Three stars on the far sides, then a hole home. Walk all the way round, jump across, a second jump and a punch or kick (ZOOM) to steer. No falling off, no dying, and after 100 seconds you get home whatever you do.
+- Later: the same planets could be a whole level.
