@@ -73,6 +73,9 @@ function drawFighter(f, t) {
   if (f.ride && !stun) { h1 = -1.25; k1 = 1.35; h2 = -1; k2 = 1.2; bob = Math.abs(f.vx) > 1 ? Math.sin(t * 0.45) * 2 : 0; if (!a) { lean = 0.12; sB = -0.9; eB = -0.6; } }
   let hop = 0; if (f.win) { sF = -2.05 + Math.sin(t * 0.25) * 0.25; sB = 2.35 + Math.sin(t * 0.25) * 0.25; eF = -0.5; eB = 0.5; bob = 0; hop = -Math.abs(Math.sin(t * 0.13)) * 8; }
 
+  const q9 = typeof AIR !== 'undefined' ? AIR.pose(f, t) : null; if (q9) {   // flying and falling: see air.js
+    const w = q9.w, D = 0.01745, z = (v, d) => lerp(v, d * D, w); lean = z(lean, q9.t); sF = z(sF, -q9.a1); eF = z(eF, -q9.a2); sB = z(sB, -q9.b1); eB = z(eB, -q9.b2); h1 = z(h1, -q9.l1); k1 = z(k1, q9.k1); h2 = z(h2, -q9.m1); k2 = z(k2, q9.k2); spin = lerp(spin, q9.r, Math.min(1, w * 1.2)); bob *= 1 - w; drop *= 1 - w;
+  }
   ctx.save(); ctx.translate(f.x, f.y + hop - (f.ride ? 30 : 0)); ctx.scale(f.face * s, s); ctx.lineJoin = 'round';
   if (f.inv > 0 && !f.dodge && !f.pow && Math.floor(t / 4) % 2) ctx.globalAlpha = 0.5;
   if (spin) { ctx.translate(0, -46); ctx.rotate(spin); ctx.translate(0, 46); }

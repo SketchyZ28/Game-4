@@ -84,6 +84,10 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Works from a pet's back, and a tree can be chopped while standing on top. `step3` is the line at the top, `signs` the big arrows: straight away on Easy, after a while or some misses on Normal and Hard
    - The windy stretch before Gusto has three gaps: wind against you, wind behind you, then both in turn (`blows`, `windy`). Whirls of leaves (`whirl`) carry you up, rope planks (`hang`) swing with the gusts, windsocks and a GUST arrow warn you. After enough falls the wind eases
    - Chester is unlocked from the start, so this land has no fighter to win
+15. The Flight Log (`js/flight.js`), playable, first land on map page 3: a pilot's log that only talks about going up. The pilot is Poppy's mum, who was away a lot ("She kept leaving." "She kept landing."). Find the propeller, battery and plug, start the giant fan, tumble up the shaft, learn to fly in the wind tunnel, cross two gaps on blowers, get in Koon's plane, jump out, time the parachute, steer to the target. Boss: Heft, a brass paperweight who won't let pages leave. Pet: Crease, a paper crane (hold jump on his back to glide in any land). Flying cap, Propeller hat and Flying goggles to find
+   - `S.fy` is the plane ride: climb, door, fall, chute, land. In `fall` the players stay in one patch of sky and everything rises past them; `off` slides the real ground up under the parachutes
+   - Green on the dial is 1900 to 3200 ft. Early drifts, late splats. Chester doesn't need a parachute: his tail and low weight keep his falling speed safe (true of real squirrels)
+   - Heft can't be dented. He squashes whoever he jumps at, so float on a floor fan until he sits on it: it blows him upside down
 
 ## Real bodies (`js/bodies.js`)
 Amelia, Tommy, Buddy Dude and the Masked Maniac have their own bodies now instead of the robot one. Maniac is built like the Hooded Thief. Hound, Beanie, Cube and Visor are still robots on purpose: Blueprint City is about robots.
@@ -187,3 +191,6 @@ Things any land can use: `climb` (towels, vines, chains, ladders, noodles), `sec
 
 ## Solo first (v3.0)
 Story mode starts with no bots. Tap an empty spot or the Bots button to add up to four; the number is remembered (`urs-bots`). Bots staying home don't hold on to a character.
+
+## Flying and falling (`js/air.js`, v3.2)
+One set of air physics and poses for any land. Drag grows with frontal area and the square of air speed, so spreading out (UP) slows you, diving (DOWN) speeds you up, and a forcefield (hold BLOCK) is a sail. PUNCH rockets forward, KICK flips you up. `AIR.fly(f, wx, wy)` does a frame of flight, `AIR.set(f, pose)` picks a pose, `AIR.P` lists them. Poses are joint angles round the middle of the body, not positions, so they fit every body type in both drawing systems. Long falls anywhere use them too. Leaf whirls in The Field Guide lift you higher with a forcefield.

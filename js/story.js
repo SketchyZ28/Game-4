@@ -7,7 +7,8 @@ const LANDS = [   // seven lands, one per starter. Only lands with a level can b
   { name: 'The Notebook', home: 'inkwell', level: 'notebook', x: 90, y: 250 }, { name: 'The Lost Ruins', home: 'thief', level: 'ruins', x: 215, y: 130 }, { name: 'Ember Peak', home: 'cinderfist', level: 'ember', x: 350, y: 235 }, { name: 'Sugarcoat', home: 'brittle', level: 'candy', portal: true, x: 470, y: 256 }, { name: 'Blueprint City', home: 'patch', level: 'robots', portal: true, x: 884, y: 56 }, { name: 'Goldgate Castle', level: 'castle', home: 'gilded', x: 475, y: 110 },
   { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', level: 'lake', home: 'moonfeather', x: 880, y: 200 },
   // pg: 1 is the second page of the map. Any number of pages can follow, with up to about nine lands on each. Leave out level and a land shows as still being drawn
-  { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', level: 'song', home: 'viva', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', level: 'cook', home: 'pepper', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', level: 'atlas', home: 'dot', pg: 1, x: 820, y: 105 }, { name: 'The Photo Album', level: 'album', home: 'poppy', pg: 1, x: 850, y: 262 }, { name: 'The Field Guide', level: 'wood', home: 'nutt', pg: 1, x: 605, y: 84 }
+  { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', level: 'song', home: 'viva', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', level: 'cook', home: 'pepper', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', level: 'atlas', home: 'dot', pg: 1, x: 820, y: 105 }, { name: 'The Photo Album', level: 'album', home: 'poppy', pg: 1, x: 850, y: 262 }, { name: 'The Field Guide', level: 'wood', home: 'nutt', pg: 1, x: 605, y: 84 },
+  { name: 'The Flight Log', level: 'flight', home: 'moonfeather', pg: 2, x: 190, y: 150 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 'notebook', bossSong: 'notebook-boss', pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',
@@ -181,7 +182,7 @@ const Story = {
 
   // ---------------- drawing ----------------
   camera(vh) {
-    const H = Story.humans().filter(f => !(f.dead > 0)), z = Math.min(W / 960, vh / 590), vw = W / z / 2; let x = H.length ? H.reduce((s, f) => s + f.x, 0) / H.length + (H.length === 1 ? H[0].face * 70 : 0) : cam.x, y = H.length ? H.reduce((s, f) => s + f.y, 0) / H.length : 0;
+    const H = Story.humans().filter(f => !(f.dead > 0)), z = Math.min(W / 960, vh / 590) * (S.L.zoom ? S.L.zoom() : 1), vw = W / z / 2; let x = H.length ? H.reduce((s, f) => s + f.x, 0) / H.length + (H.length === 1 ? H[0].face * 70 : 0) : cam.x, y = H.length ? H.reduce((s, f) => s + f.y, 0) / H.length : 0;
     const a = S.lock ? S.lock.l : -330, b = S.lock ? S.lock.r : S.L.end; x = b - a < vw * 2 ? (a + b) / 2 : clamp(x, a + vw, b - vw); cam.z = lerp(cam.z, z, 0.2); cam.x = lerp(cam.x, x, 0.07); cam.y = lerp(cam.y, Routes.camY(y) - vh / z * 0.27, 0.07);
   },
   bg(vh) {   // a sheet of lined paper with pencil drawings on it
