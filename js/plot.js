@@ -21,7 +21,7 @@ const SCENES = {
 };
 const TALK = {   // [walk past here, who, line]
   notebook: [[330, 'thief', "They're not even looking at us. They're looking behind them."], [1790, 'inkwell', 'There used to be a bridge here. I drew a map of it. I think.'], [2990, 'cinderfist', 'Why do they call it the Scribble KING? Who gave him a crown?'], [5290, 'marionette', 'Does anyone else hear that? ...Never mind.'], [5700, 'truce', "KEEP OUT. That's not a threat. That's a warning."]],
-  ruins: [[330, 'thief', 'Hear that? No birds. Somebody forgot them.'], [1540, 'moonfeather', 'These carvings are all the same person. Over and over.'], [2740, 'gilded', 'Every face has been scratched out. By hand.'], [3345, 'thief', 'I stole from here twice. I never once looked at the walls.'], [7170, 'marionette', 'I know this place. ...From a book. I read about it in a book.']]
+  ruins: [[330, 'thief', 'Hear that? No birds. Somebody forgot them.'], [1540, 'moonfeather', 'These carvings are all the same person. Over and over.'], [2740, 'gilded', 'Every face has been scratched out. By hand.'], [3345, 'thief', 'I stole from here twice. I never once looked at the walls.'], [6480, 'koon', "These aren't spells. They're PLANS! Whoever lived here built things. That one can COUNT."], [7170, 'marionette', 'I know this place. ...From a book. I read about it in a book.']]
 };
 const MAD = { notebook: ['king', "GO BACK! You'll lead him right to us!"], ruins: ['golem', 'NOT... THIEVES. DID... HE... SEND YOU?'] };   // what the boss says at half health
 const FOUND = {   // what you can read on the things you find

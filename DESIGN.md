@@ -221,3 +221,6 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - Slow phones lose the light on fighters first. The dark and the lamps stay.
 - The family loves the torches: use this in Castle, Ember Peak, Moonlit Lake and Harbor.
 - Done: Moonlit Lake (js/view-lake.js). Snowy mountains, pines and a lit village mirrored in the water, the moon's path, floating paper lanterns, lily pads, willows made of hanging strands. Lanterns, mushrooms and the big flowers light the fighters. Inside the reflection the whole view hangs upside down.
+
+- The temple walls in The Lost Ruins are engineering plans, not magic (`Plans` in js/views.js): block and tackle, gear train, four-stroke engine, battery-switch-lamp, a counting chip, the planets, the plan for Old Rumblestone (ball, wall, crystal: how to beat him), the crystal as his battery, and a rocket to the moon. All of them move correctly. Keep it that way: no mystic symbols.
+- Costumes picked up in a level last for that level, and go in the costume screen. Never save them onto a character.

@@ -36,4 +36,4 @@ const Light = {
     ctx.drawImage(Light.a, 0, 0, n, n, f.x - big, cy - big, big * 2, big * 2);
   }
 };
-Light.LANDS.ruins = { color: '12,6,20', dark: x => clamp((x - 4560) / 260, 0, 1) * 0.6, lamps: (l, r) => RUINS.deco.filter(([x, k]) => k === 2 && x > l && x < r).map(([x, , y]) => [x, (y || 0) - 112, 430, '255,160,66', 1, 1]).concat(Array.from({ length: 10 }, (_, i) => [RUINS.inside[0] + 240 + i * 460, -60, 210, '255,226,160', 0.34]).filter(q => q[0] > l && q[0] < r)) };   // torches, and the spots where the sunbeams land
+Light.LANDS.ruins = { color: '12,6,20', dark: x => clamp((x - 4560) / 260, 0, 1) * 0.6, lamps: (l, r) => RUINS.deco.filter(([x, k]) => k === 2 && x > l && x < r).map(([x, , y]) => [x, (y || 0) - 112, 430, '255,160,66', 1, 1]).concat(Array.from({ length: 10 }, (_, i) => [RUINS.inside[0] + 240 + i * 460, -60, 210, '255,226,160', 0.34]), Array.from({ length: 9 }, (_, i) => [RUINS.inside[0] + 410 + i * 460, -250, 175, i % 2 ? '127,255,208' : '255,200,110', 0.8])).filter(q => q[0] > l && q[0] < r) };   // torches, and the spots where the sunbeams land
