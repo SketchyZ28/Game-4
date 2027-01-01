@@ -213,3 +213,10 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - Done: The Field Guide (fall valley), The Lost Ruins (jungle, waterfalls, half-buried temples, hanging vines; inside: carved stone, torchlight, sunbeams, shining moss).
 - Next: Moonlit Lake, Ember Peak, Harbor, Castle, Edge of the Page, Candy land. Notebook, Blueprint, Road Map and Photo Album stay handmade, with better paper, ink and light.
 - Planned new land: The Seed Catalog. Everybody is the size of a bug in a giant summer garden. Zinnias to bounce on, butterflies to ride, a thistle full of bees, vineyard rows, a leaning birdhouse as the boss tower.
+
+## Light (js/light.js, v3.4)
+- Dark places with real lamps. `Light.LANDS.<level>` says how dark it is, the color of the dark, and where the lamps are. Torches throw sparks.
+- Fighters and monsters get a lit edge on the side that faces a lamp. Power moves, full meters, shots and blasts are lamps too.
+- Gems and spikes always have a little light of their own, so the dark is never unfair.
+- Slow phones lose the light on fighters first. The dark and the lamps stay.
+- The family loves the torches: use this in Castle, Ember Peak, Moonlit Lake and Harbor.

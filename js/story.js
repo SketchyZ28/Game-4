@@ -206,7 +206,8 @@ const Story = {
       else if (i.k === 'heart') { ctx.scale(1.5, 1.5); heartAt(0, 0, 13, '#2d2a26'); heartAt(0, -0.6, 10.5, '#ff5c7d'); }
       else if (i.k === 'page') { ctx.rotate(Math.sin(t * 0.04) * 0.14); ctx.fillStyle = 'rgba(255,225,77,.45)'; ctx.beginPath(); ctx.arc(0, 0, 40 + Math.sin(t * 0.1) * 4, 0, 7); ctx.fill(); if (L.page) L.page(t); else { shape([[-17, -22], [11, -22], [18, -14], [18, 22], [-17, 22]], '#fff', 3, '#2d2a26'); pencil('#5aa0e8', 2); ctx.beginPath(); for (let q = -10; q < 18; q += 7) { ctx.moveTo(-11, q); ctx.lineTo(12, q); } ctx.stroke(); } }
       else { const h = i.hatch || 0, s = 1 + h * 0.004; ctx.rotate(h ? Math.sin(t * 0.9) * (0.05 + h * 0.003) : 0); ctx.scale(s, s); ctx.beginPath(); ctx.ellipse(0, -14, 25, 32, 0, 0, 7); ctx.fillStyle = PETS[L.pet].egg[0]; ctx.fill(); ctx.strokeStyle = '#1b2440'; ctx.lineWidth = 4; ctx.stroke(); for (const [a, b, r] of [[-9, -26, 6], [9, -10, 7], [-7, 2, 4]]) dot(a, b, r, PETS[L.pet].egg[1]); if (h > 20) stroke([[-20, -16], [-10, -10], [-2, -19], [7, -9], [20, -17]], '#1b2440', 3); } ctx.restore(); }
-    for (const e of S.en) if (e.stocks > 0 && Math.abs(e.x - cam.x) < W / cam.z) Story.art(e, t);
+    Light.world(t, Light.vh || H);
+    for (const e of S.en) if (e.stocks > 0 && Math.abs(e.x - cam.x) < W / cam.z) Light.lit(e, () => Story.art(e, t), e.kind && FOES[e.kind].boss ? 170 : 130);
   },
   art(e, t) {
     const s = e.size, b = boil(t + e.seed * 9), fl = e.flash > (FOES[e.kind].boss ? 3 : 0); if (!FOES[e.kind].fly) { const g = Story.floorAt(e.x); ctx.fillStyle = 'rgba(40,40,70,.22)'; ctx.beginPath(); ctx.ellipse(e.x, g.y + 4, 44 * s, 7 * s, 0, 0, 7); ctx.fill(); }
