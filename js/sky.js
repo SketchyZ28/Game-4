@@ -70,6 +70,6 @@ void main() {
       Sky.last = now; Sky.id = id; gl.viewport(0, 0, ww, hh); const U = Sky.U; gl.uniform1f(U.t, (now / 1000) % 3000); gl.uniform1f(U.asp, vw / vh); gl.uniform1f(U.cam, cam.x * 0.00016); st.sky.forEach((c, i) => { const q = parseInt(c.slice(1), 16); gl.uniform3f(U['c' + i], (q >> 16) / 255, (q >> 8 & 255) / 255, (q & 255) / 255); }); gl.uniform4f(U.A, K.mw, K.st, K.cl, K.cv); gl.uniform4f(U.B, K.ch, K.ray, K.sp, K.dark || 0); gl.uniform4f(U.L, K.sun[0], K.sun[1], K.neb || 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     ctx.drawImage(Sky.cv, 0, 0, vw, vh); const E = Sky.extra[id] || (Sky.extra[id] = paintBg(st, true)), k = Math.max(vw / 1280, vh / 720); ctx.drawImage(E, (vw - 1280 * k) / 2, (vh - 720 * k) / 2, 1280 * k, 720 * k); return true;
   },
-  // every frame in a fight: if frames keep coming late, make the sky smaller, and then stop
-  watch() { const now = performance.now(), d = now - (Sky.f || now); Sky.f = now; if (!Sky.on() || !Sky.gl || d > 180 || document.hidden) return; Sky.slow = lerp(Sky.slow || 16, d, 0.02); if (Sky.slow > 27 && now - (Sky.cut || 0) > 4000) { Sky.cut = now; Sky.slow = 16; if (Sky.res > 0.6) Sky.res = 0.55; else Sky.ok = false; } }
+  // every frame in a fight: if frames keep coming late, make the sky and the grass rougher, then mow the grass, and then stop the sky
+  watch() { const now = performance.now(), d = now - (Sky.f || now); Sky.f = now; if (!Sky.on() || !Sky.gl || d > 180 || document.hidden) return; Sky.slow = lerp(Sky.slow || 16, d, 0.02); if (Sky.slow > 27 && now - (Sky.cut || 0) > 4000) { Sky.cut = now; Sky.slow = 16; if (Sky.res > 0.6) Sky.res = 0.55; else if (!Grain.mown) Grain.mown = true; else Sky.ok = false; } }
 };

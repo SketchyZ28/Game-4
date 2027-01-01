@@ -57,7 +57,7 @@ function drawPlat(p, st, ice, t) {
   const x = p.x - p.w / 2, y = p.y;
   if (p.solid) {
     const d = 190, g = ctx.createLinearGradient(0, y, 0, y + d); g.addColorStop(0, st.body[0]); g.addColorStop(1, st.body[1]);
-    ctx.fillStyle = g; ctx.strokeStyle = '#120a14'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + p.w, y); ctx.lineTo(x + p.w - 14, y + 58); ctx.lineTo(x + p.w - 120, y + 120); ctx.lineTo(x + p.w - 210, y + d); ctx.lineTo(x + 210, y + d); ctx.lineTo(x + 120, y + 120); ctx.lineTo(x + 14, y + 58); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = g; ctx.strokeStyle = '#120a14'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + p.w, y); ctx.lineTo(x + p.w - 14, y + 58); ctx.lineTo(x + p.w - 120, y + 120); ctx.lineTo(x + p.w - 210, y + d); ctx.lineTo(x + 210, y + d); ctx.lineTo(x + 120, y + 120); ctx.lineTo(x + 14, y + 58); ctx.closePath(); ctx.fill(); ctx.save(); ctx.clip(); Grain.lay(p, st, d); ctx.restore(); ctx.stroke();
     ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 3; for (let q = x + 90; q < x + p.w - 60; q += 90) { ctx.beginPath(); ctx.moveTo(q, y + 20); ctx.lineTo(q, y + 56); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x + 14, y + 58); ctx.lineTo(x + p.w - 14, y + 58); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let q = x + 26; q < x + p.w; q += 90) { ctx.beginPath(); ctx.arc(q, y + 38, 3.4, 0, 7); ctx.fill(); }
     if (st.id === 'moon') { ctx.fillStyle = 'rgba(0,0,0,.16)'; [[-300, 84, 34], [60, 92, 50], [280, 80, 28]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.ellipse(a, y + b, r, r * 0.4, 0, 0, 7); ctx.fill(); }); }

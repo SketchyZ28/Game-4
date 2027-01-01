@@ -194,3 +194,9 @@ Story mode starts with no bots. Tap an empty spot or the Bots button to add up t
 
 ## Flying and falling (`js/air.js`, v3.2)
 One set of air physics and poses for any land. Drag grows with frontal area and the square of air speed, so spreading out (UP) slows you, diving (DOWN) speeds you up, and a forcefield (hold BLOCK) is a sail. PUNCH rockets forward, KICK flips you up. `AIR.fly(f, wx, wy)` does a frame of flight, `AIR.set(f, pose)` picks a pose, `AIR.P` lists them. Poses are joint angles round the middle of the body, not positions, so they fit every body type in both drawing systems. Long falls anywhere use them too. Leaf whirls in The Field Guide lift you higher with a forcefield.
+
+## Ground texture and grass (js/grain.js, v3.3)
+- No picture files. The graphics card makes ten repeating tiles (stone, earth, wood, metal, concrete, cloth, paper, sponge cake, cracked rock, water), each once, the first time a land needs it. `Grain.LANDS` says which land gets which, and how strong.
+- Grass is one shader strip per kind, drawn every frame and cut to fit each piece of ground. `Grain.GRASS` holds the kinds: height, width, spacing, lean, noise (rolling, patches, tufts, wild), tip (plain, seeds, glowing, flowers, stripes), curl, wind and colors. `Grain.GROWS` says which land grows which. To make a new kind, add a line.
+- Blades part around the feet of anyone standing nearby. A short row goes in front of the feet. Ice has no grass.
+- On a slow phone: rougher first, then no grass, and only then no moving sky. The Moving sky and grass button stops the movement.

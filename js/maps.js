@@ -218,7 +218,7 @@ const Maps = {
     } else if (th === 'rooftop') {
       ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x, y + 22, w, 8); const n = Math.max(1, Math.floor((w - 30) / 62)), m = (w - n * 62) / 2; for (let r = 46; r < d - 34; r += 58) for (let i = 0; i < n; i++) { ctx.fillStyle = seeded(sd + r + i * 7) > 0.45 ? '#ffcf70' : '#3a2142'; ctx.fillRect(x + m + i * 62 + 14, y + r, 34, 36); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + m + i * 62 + 29, y + r, 4, 36); }
     } else { for (let q = 0; q < w; q += 110) { ctx.fillStyle = ['rgba(90,140,130,.35)', 'rgba(200,110,50,.28)', 'rgba(60,40,30,.3)'][Math.floor(seeded(sd + q) * 3)]; ctx.fillRect(x + q, y + 20, 110, d); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 3; ctx.strokeRect(x + q, y + 20, 110, d); ctx.fillStyle = 'rgba(255,255,255,.4)'; for (const s of [12, 98]) { ctx.beginPath(); ctx.arc(x + q + s, y + 34, 3.4, 0, 7); ctx.fill(); } } }
-    ctx.restore(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(o);
+    Grain.lay(p, st, d); ctx.restore(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke(o);
     ctx.fillStyle = ice ? '#d8f6ff' : st.top; rr(x - 3, y - 2, w + 6, 13, 5); ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
     if (th === 'ruins' && !ice) { ctx.fillStyle = st.top; for (let q = 4; q < w - 8; q += 17) { ctx.beginPath(); ctx.moveTo(x + q, y); ctx.lineTo(x + q + 5, y - 8 - seeded(q + sd) * 7); ctx.lineTo(x + q + 10, y); ctx.fill(); } }
     ctx.restore();
