@@ -81,6 +81,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Fight 1: land a tree on the locked stash. Fight 2: follow the pile with the acorn in it. Fight 3: a few acorns and one push have to ring every bluebell
    - Gusto: a tree that falls on him stuns him. Falling into his wind, it gets blown back at you. He creeps toward you, so he can be lured. Ducking dodges the leaves and the wind
    - Crumbling branches over the second gap, with pinecones coming down. After enough falls Chester nails them up
+   - Works from a pet's back, and a tree can be chopped while standing on top. `step3` is the line at the top, `signs` the big arrows: straight away on Easy, after a while or some misses on Normal and Hard
    - Chester is unlocked from the start, so this land has no fighter to win
 
 ## Real bodies (`js/bodies.js`)
