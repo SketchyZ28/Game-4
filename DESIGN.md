@@ -82,6 +82,7 @@ All the words are in `js/plot.js`. Villain's name can still change.
    - Gusto: a tree that falls on him stuns him. Falling into his wind, it gets blown back at you. He creeps toward you, so he can be lured. Ducking dodges the leaves and the wind
    - Crumbling branches over the second gap, with pinecones coming down. After enough falls Chester nails them up
    - Works from a pet's back, and a tree can be chopped while standing on top. `step3` is the line at the top, `signs` the big arrows: straight away on Easy, after a while or some misses on Normal and Hard
+   - The windy stretch before Gusto has three gaps: wind against you, wind behind you, then both in turn (`blows`, `windy`). Whirls of leaves (`whirl`) carry you up, rope planks (`hang`) swing with the gusts, windsocks and a GUST arrow warn you. After enough falls the wind eases
    - Chester is unlocked from the start, so this land has no fighter to win
 
 ## Real bodies (`js/bodies.js`)
