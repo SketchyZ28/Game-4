@@ -3,7 +3,8 @@
 // =========================================================
 const $ = id => document.getElementById(id);
 const slots = [{ slot: 0, id: 'marionette', cpu: false }, { slot: 1, id: 'inkwell', cpu: true }, { slot: 2, id: 'moonfeather', cpu: true }, { slot: 3, id: 'cinderfist', cpu: true, off: true }, { slot: 4, id: 'truce', cpu: true, off: true }];
-const opts = { stage: -1, stocks: 3, level: 0, random: true, pets: true, style: 4, friends: 4 };
+const opts = { stage: -1, stocks: 3, level: 0, random: true, pets: true, style: 4, friends: 0 };   // friends: how many bots come along in story mode. Solo until you ask for some
+try { const n = JSON.parse(localStorage.getItem('urs-bots')); if (n >= 0 && n <= 4) opts.friends = n | 0; } catch (e) {}
 let lastStage = 0, padSel = 0;
 
 const Menu = {
