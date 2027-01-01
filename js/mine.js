@@ -103,6 +103,6 @@ $('myOn').onclick = () => { const c = MineUI.cur(), on = (Mine.cfg[c.id] || {}).
 for (const [id, key, d] of [['myK0', 'kind', -1], ['myK1', 'kind', 1], ['myP0', 'power', -1], ['myP1', 'power', 1]]) $(id).onclick = () => MineUI.turn(key, key === 'kind' ? Object.keys(KINDS) : Mine.powers().map(c => c.id), d);
 
 // fighters in the roster that were drawn in the maker (Captain Koon) get their measurements here
-for (const c of FIGHTERS) if (c.raw) { const F = Mine.fighter(Kit.norm(c.raw), {}); Object.assign(c, { mine: F.mine, white: F.white, tall: F.tall, k: F.k, glow: 'rgba(199,155,255,.5)' }); }
+for (const c of FIGHTERS) if (c.raw) { const F = Mine.fighter(Kit.norm(c.raw), {}); if (c.raw.haunch) F.mine.haunch = F.white.haunch = true; Object.assign(c, { mine: F.mine, white: F.white, tall: F.tall, k: F.k, glow: 'rgba(199,155,255,.5)' }); }
 for (const k of ['drawChar', 'headOnly']) { const f = Kit[k]; Kit[k] = (...a) => { THIN.skip++; try { return f(...a); } finally { THIN.skip--; } }; }   // their own line thickness
 Mine.load(); addEventListener('load', () => { Mine.read(); drawMenu(); });
