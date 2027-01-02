@@ -250,4 +250,5 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - True things in here: waggle dances, sunflower seeds 137.5 degrees apart, falling raindrops being flat underneath, and a 2,000 year old date seed that grew.
 - Done: the fine-toothed comb through Throttle Bots (painted ground and views, longer tracks).
 - Done: four battle maps with a trick each (js/arenas.js, v5.1). The Flower Bed: flowers sink under you and throw you when you jump, and a sprinkler blows everybody sideways. Harbor Wheel: you fight in the cars of a turning ferris wheel that changes direction. Treasure Scale: the heavy pan sinks, and a falling chest sends the other pan flying. Fall Forever: the hole in the lake is the hole in the sky, the two side doors are one door, and shots go through too. On the planets, Inkwell's wave goes round up to three times, until it hits somebody.
+- Done: the tube puzzle explains itself (v5.2). Drops show which tubes a hit fills, and after a few tries an arrow shows which one to hit and how often. Its hint used to show only on Easy.
 - Next: more battle maps, or the next land.
