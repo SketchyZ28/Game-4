@@ -8,7 +8,7 @@ const LANDS = [   // seven lands, one per starter. Only lands with a level can b
   { name: 'Clockwork Theater', level: 'theater', home: 'marionette', x: 610, y: 225 }, { name: 'Truce Harbor', level: 'harbor', home: 'truce', x: 745, y: 120 }, { name: 'Moonlit Lake', level: 'lake', home: 'moonfeather', x: 880, y: 200 },
   // pg: 1 is the second page of the map. Any number of pages can follow, with up to about nine lands on each. Leave out level and a land shows as still being drawn
   { name: 'The Edge of the Page', level: 'edge', home: 'original', pg: 1, x: 150, y: 140 }, { name: 'The Songbook', level: 'song', home: 'viva', pg: 1, x: 385, y: 120 }, { name: 'The Cookbook', level: 'cook', home: 'pepper', pg: 1, x: 610, y: 225 }, { name: 'The Atlas', level: 'atlas', home: 'dot', pg: 1, x: 820, y: 105 }, { name: 'The Photo Album', level: 'album', home: 'poppy', pg: 1, x: 850, y: 262 }, { name: 'The Field Guide', level: 'wood', home: 'nutt', pg: 1, x: 605, y: 84 },
-  { name: 'The Flight Log', level: 'flight', home: 'moonfeather', pg: 2, x: 190, y: 150 }
+  { name: 'The Flight Log', level: 'flight', home: 'moonfeather', pg: 2, x: 190, y: 150 }, { name: 'The Seed Catalog', level: 'garden', home: 'pepper', pg: 2, x: 430, y: 130 }
 ];
 const NOTEBOOK = {
   id: 'notebook', name: 'The Notebook', end: 7000, song: 'notebook', bossSong: 'notebook-boss', pet: 'blot', boss: 'king', bossName: 'THE SCRIBBLE KING', found: 'Lost pages', foundPop: 'LOST PAGE', outPop: 'ERASED!', boom: 'SCRAWL!!', winPop: 'SCRIBBLED OUT!!',

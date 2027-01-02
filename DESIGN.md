@@ -244,3 +244,8 @@ One set of air physics and poses for any land. Drag grows with frontal area and 
 - Done: The Photo Album (js/view-album.js). You walk past giant family photos with a thumb in every corner, and the two cats always look straight at the camera. Poppy is in none of them. Finish her story and come back, and she is in every one, in the ground and on the strings too.
 - Only the last three painted views stay in memory (js/vista.js), so phones don't run out of room.
 - Next: The Seed Catalog, a new land.
+- Done: The Seed Catalog (js/garden.js, js/view-garden.js, v5.0). Everybody is bug-sized in Gran's garden, and every page says "next year". Fight 1: a bee gives directions by dancing, the way real bees do. Fight 2: blue vineyard tubes, where filling one fills its neighbors. Fight 3: a sundial, where the shadow goes the other way from the sun. Between them: zinnias to bounce on, and swallowtails to ride through raindrops as big as you are.
+- The boss is the Landlady, a hungry wren. Hit a sunflower so its seeds land on a wooden board, and her beak gets stuck. She charges rent because nobody filled the feeder.
+- New pet: Munch, a caterpillar who is a swallowtail by the time you can ride him. Three hats to find: flower pot, bug feelers, zinnia.
+- True things in here: waggle dances, sunflower seeds 137.5 degrees apart, falling raindrops being flat underneath, and a 2,000 year old date seed that grew.
+- Next: the fine-toothed comb through Throttle Bots.
