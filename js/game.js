@@ -143,7 +143,7 @@ function stepFighter(f) {
     use('pow'); f.meter = 0; f.powT = G.t; f.powers++; f.atk = null; f.ledge = 0; const o = Game.nearest(f); if (o) f.face = o.x >= f.x ? 1 : -1; Sound.power();
     f.ride = false; if (G.demo || (G.story && f.cpu)) f.pow = { t: 0 }; else G.cut = { f, t: 0 }; if (G.cut) return;
   }
-  if (f.pow) { f.inv = Math.max(f.inv, 3); if (POWERS[c.move].step(f, ++f.pow.t)) { f.pow = null; f.powT = G.t; f.strs = null; f.beam = 0; f.fallThru = false; f.inv = 20; fx.aim = null; } }
+  if (f.pow) { f.inv = Math.max(f.inv, 3); if (POWERS[c.move].step(f, ++f.pow.t)) { f.pow = null; f.lift = null; f.powT = G.t; f.strs = null; f.beam = 0; f.fallThru = false; f.inv = 20; fx.aim = null; } }
   else if (f.stun > 0) {
     f.stun--; if (!f.launch && f.pct < 60 && Math.abs(f.x + f.vx - m.x) > m.w / 2 - 14 && Math.abs(f.x - m.x) < m.w / 2 && f.y > m.y - 90) f.vx = 0;   // light hits never carry you over the edge
     if (f.launch) { if (G.t % 2 === 0) fx.push({ k: 'smoke', x: f.x, y: f.y - 45, r: rand(9, 16), t: 0, life: 24 }); } f.vx += i.x * 0.12; if (!f.stun) f.launch = false;
@@ -219,7 +219,7 @@ function stepFighter(f) {
     if ((f.launch && f.vy > 6) || (ev.bounce && f.vy > 5 && !f.pow && !(i.y > 0.5))) { f.y = p.y; f.vy *= ev.bounce ? -0.86 : -0.6; f.vx *= 0.85; dust(f); Sound.tick(); f.jumps = 1; f.rise = 1; f.airDodge = 1; break; }
     f.y = p.y; if (f.vy > 7) dust(f); f.vy = 0; f.ground = p; f.jumps = 1; f.rise = 1; f.airDodge = 1; f.launch = false; if (f.atk && 'nair fair dair rise spin fly stomp'.includes(f.atk.k)) f.atk = null; break;
   }
-  if (G.multi) { if (!f.ledge) Maps.walls(f, ox); Maps.ledge(f, i.x); Maps.touch(f); if (Maps.out(f)) knockOut(f); return; }
+  if (G.multi) { if (!f.ledge && !f.lift) Maps.walls(f, ox); Maps.ledge(f, i.x); Maps.touch(f); if (Maps.out(f)) knockOut(f); return; }
   // sides and underside of the main floor
   const free = G.story && Routes.free(f);
   if (!free && !f.ground && f.y > m.y + 6 && f.y - 80 * f.size < m.y + 120 && Math.abs(f.x - m.x) < m.w / 2 + 14) {
@@ -237,7 +237,7 @@ function dust(f) { for (const s of [-1, 1]) fx.push({ k: 'smoke', x: f.x + s * 1
 function knockOut(f) {
   if (G.theater) { Object.assign(f, { x: f.home, y: -200, vx: 0, vy: 0, stun: 0, launch: false, ground: null }); return; }
   if (f.dead || G.over) { f.y = Math.min(f.y, 520); if (G.over) { f.vx = f.vy = 0; } return; }
-  f.stocks--; f.dead = 75; f.pow = null; f.strs = null; f.atk = null; f.meter = Math.min(100, f.meter * 0.6 + 20); f.beam = 0; fx.aim = null; f.stun = 0; f.launch = false; f.ledge = 0; f.dodge = 0;
+  f.stocks--; f.dead = 75; f.pow = null; f.lift = null; f.strs = null; f.atk = null; f.meter = Math.min(100, f.meter * 0.6 + 20); f.beam = 0; fx.aim = null; f.stun = 0; f.launch = false; f.ledge = 0; f.dodge = 0;
   const m = G.multi ? { x: cam.x, y: cam.y, w: W / cam.z - 860 } : G.plats[0], by = f.last && G.t - f.lastT < 420 ? f.last : null; if (by) by.kos++;
   const x = clamp(f.x, m.x - m.w / 2 - 430, m.x + m.w / 2 + 430), y = G.multi ? clamp(f.y, cam.y - H / cam.z / 2 + 40, cam.y + H / cam.z / 2 - 60) : clamp(f.y, -760, 420);
   fx.push({ k: 'ko', x, y, a: Math.atan2(-160 - y, m.x - x), c: f.c.color, t: 0, life: 46 }); Game.spark(x, y, f.c.color, 40, 18); Game.shake(26); Sound.ko(); Game.pop(clamp(x, m.x - 500, m.x + 500), G.multi ? clamp(y, m.y - 280, m.y + 220) : clamp(y, -520, 200) - 30, f.stocks ? 'SMASHED!' : 'OUT!', '#ff5a4d', true); if (!f.cpu) Input.rumble(f.slot, 350, 1);
