@@ -12,7 +12,7 @@ function render(t) {
   ctx = mainCtx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (G.cut && !G.demo && !G.theater && !(G.count > 0)) { const v0 = H > W && isTouch() ? H * 0.66 : H; cam.sh = 0; banner(t, v0); cutIn(G.cut, t, v0); return; }   // a cutscene covers the whole screen, so nothing behind it gets drawn
   const vh = H > W && isTouch() && !G.demo ? H * 0.66 : H, m = G.plats[0]; if (!m) return;
-  if (G.story) Story.camera(vh); else if (G.multi) Maps.camera(vh); else {
+  if (G.story) Story.camera(vh); else if (Orb.on()) Orb.camera(vh); else if (G.multi) Maps.camera(vh); else {
   // --- camera: keep everyone in view ---
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const f of G.f) { if (f.stocks <= 0 || f.dead > 0) continue; const px = clamp(f.x, m.x - m.w / 2 - 330, m.x + m.w / 2 + 330), py = clamp(f.y, -560, 260); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py - 110); y1 = Math.max(y1, py + 20); }
@@ -21,17 +21,17 @@ function render(t) {
   cam.z = lerp(cam.z, zt, 0.06); cam.x = lerp(cam.x, (x0 + x1) / 2, 0.08); cam.y = lerp(cam.y, (y0 + y1) / 2 - 10, 0.08);
   }
   const hud = isTouch() || G.story ? 0 : 20, sh = cam.sh; cam.sh = sh > 0.4 ? sh * 0.88 : 0; const jx = sh ? rand(-sh, sh) : 0, jy = sh ? rand(-sh, sh) : 0;
-  if (G.story) Story.bg(vh); else if (G.multi) Maps.bg(G.st, W, H); else drawBg(G.st, cam, W, H);
+  if (G.story) Story.bg(vh); else if (Orb.on()) Realm.bg(H); else if (G.multi) Maps.bg(G.st, W, H); else drawBg(G.st, cam, W, H);
   ctx.save(); ctx.translate(W / 2 + jx, vh / 2 + 14 - hud + jy); FLIP = G.story && S && S.fk !== undefined ? (Math.abs(S.fk) < 0.06 ? 0.06 : S.fk) : 1; ctx.scale(cam.z, cam.z * FLIP); ctx.translate(-cam.x, -cam.y);
-  Light.vh = vh; Grain.begin(); const ice = !!G.ev.ice; if (G.story) { Story.world(t); Routes.under(t); } else if (G.multi) Maps.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
+  Light.vh = vh; Grain.begin(); const ice = !!G.ev.ice; if (G.story) { Story.world(t); Routes.under(t); } else if (Orb.on()) Orb.world(t); else if (G.multi) Maps.world(t); else for (const p of G.plats) drawPlat(p, G.st, ice, t);
   drawShots(t, true);
-  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) { shadow(f); if (!f.en) Pets.draw(f, t); }
-  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) {
+  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) Orb.face(f, () => { shadow(f); if (!f.en) Pets.draw(f, t); });
+  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0)) Orb.face(f, () => {
     if (f.meter >= 100) { ctx.save(); ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.25); const s = f.size, g = ctx.createRadialGradient(f.x, f.y - 50 * s, 10, f.x, f.y - 50 * s, 90 * s); g.addColorStop(0, f.c.color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y - 50 * s, 90 * s, 0, 7); ctx.fill(); ctx.restore(); }
     Light.lit(f, () => drawFighter(f, t)); drawGuard(f, t); if (f.beam) beam(f, t); drawStrings(f, t); swoosh(f);
-  }
+  });
   Grain.front(); if (G.story && S) Routes.over(t); drawShots(t, false); drawFx(); if (G.multi) Maps.chaser(t, vh);
-  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 32 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); if (FLIP < 0) { ctx.save(); ctx.translate(f.x, y - 12); ctx.scale(1, -1); text(tag, 0, 0, z, f.cpu ? '#e9e0ea' : f.c.color); ctx.restore(); } else text(tag, f.x, y, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(f.x - 7, y + 6); ctx.lineTo(f.x + 7, y + 6); ctx.lineTo(f.x, y + 15); ctx.fill(); } }
+  for (const f of G.f) if (f.stocks > 0 && !(f.dead > 0) && !G.demo && !(G.story && f.cpu)) { const y = f.y - (f.ride ? 36 : 0) - 142 * f.size - (f.c.head === 'maniac' ? 32 : 0), tag = f.cpu ? 'CPU' : 'P' + (f.slot + 1), z = Math.max(15, 13 / cam.z); if (FLIP < 0) { ctx.save(); ctx.translate(f.x, y - 12); ctx.scale(1, -1); text(tag, 0, 0, z, f.cpu ? '#e9e0ea' : f.c.color); ctx.restore(); } else { const [tx, ty] = Orb.tag(f, y); text(tag, tx, ty, z, f.cpu ? '#e9e0ea' : f.c.color); if (!f.cpu) { ctx.fillStyle = f.c.color; ctx.beginPath(); ctx.moveTo(tx - 7, ty + 6); ctx.lineTo(tx + 7, ty + 6); ctx.lineTo(tx, ty + 15); ctx.fill(); } } }
   pops = pops.filter(p => { p.t++; const k = p.t < 7 ? p.t / 7 * 1.25 : p.t < 11 ? 1.25 - (p.t - 7) * 0.06 : 1; ctx.save(); ctx.translate(p.x, p.y - p.t * 0.5); if (FLIP < 0) ctx.scale(1, -1); ctx.rotate(p.r); ctx.scale(k, k); ctx.globalAlpha = clamp((54 - p.t) / 12, 0, 1); if (p.big) burst(0, -12, 74, 50, '#fff', p.x); text(p.s, 0, 0, p.big ? 42 : 24, p.big ? '#ff4a3d' : p.c); ctx.restore(); return p.t < 54; });
   ctx.restore();
   if (G.demo) return;
@@ -67,7 +67,7 @@ function drawShots(t, behind) {
 function drawFx() {
   const aim = fx.aim;
   fx = fx.filter(p => {
-    p.t++; const k = p.t / p.life; if (k >= 1) return false; ctx.save();
+    p.t++; const k = p.t / p.life; if (k >= 1) return false; ctx.save(); if (p.ra) { ctx.translate(p.x, p.y); ctx.rotate(p.ra); ctx.translate(-p.x, -p.y); }
     if (p.k === 'spark') { p.x += p.vx; p.y += p.vy; p.vx *= 0.94; p.vy = p.vy * 0.94 + 0.25; ctx.strokeStyle = p.c; ctx.lineWidth = p.r * (1 - k); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); ctx.stroke(); }
     else if (p.k === 'smoke') { p.x += p.vx || 0; ctx.globalAlpha = (1 - k) * 0.6; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y - k * 9, p.r * (0.6 + k), 0, 7); ctx.fill(); }
     else if (p.k === 'star') { ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ffb300'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i < 12; i++) { const r = p.r * (0.7 + k * 0.6) * (i % 2 ? 0.42 : 1.1); ctx.lineTo(Math.cos(i * 0.5236) * r, Math.sin(i * 0.5236) * r); } ctx.closePath(); ctx.fill(); ctx.stroke(); }

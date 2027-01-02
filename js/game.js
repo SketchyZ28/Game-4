@@ -106,8 +106,8 @@ function step() {
   G.t++; if (G.theater) theaterStep();
   if (G.multi) Maps.step(); else for (const p of G.plats) if (p.mx) { const nx = p.bx + Math.sin(G.t * p.sp) * p.mx; p.dx = nx - p.x; p.x = nx; }
   randomizer();
-  for (const f of G.f) { G.cur = f; stepFighter(f); if (f.stocks > 0 && !f.dead) Pets.step(f); }
-  stepShots(); if (G.story) { Story.step(); return; }
+  if (Orb.on()) Orb.tick(); for (const f of G.f) { G.cur = f; stepFighter(f); if (f.stocks > 0 && !f.dead) Pets.step(f); }
+  stepShots(); if (G.story) { Story.step(); return; } if (Orb.on()) { Orb.push(); return; }
   // gentle push so nobody stands inside anybody
   for (let i = 0; i < G.f.length; i++) for (let j = i + 1; j < G.f.length; j++) { const a = G.f[i], b = G.f[j]; if (a.dead || b.dead || !a.ground || !b.ground || a.dodge || b.dodge) continue; const d = b.x - a.x; if (Math.abs(d) < 34 && Math.abs(a.y - b.y) < 30) { const s = (d >= 0 ? 1 : -1) * 0.9; a.x -= s; b.x += s; } }
 }
