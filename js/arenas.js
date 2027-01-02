@@ -6,7 +6,7 @@
 //   hole    FALL FOREVER      the hole in the lake is the hole in the sky, and the doors at the two ends are one door
 // A piece is known by its place in the list below (p.sd, counting from 1). Everything is worked out from the clock and from where the fighters are, so a phone that joined sees the same.
 // =========================================================
-const ARK = '#1c1420';
+const ARK = '#1c1420', MORE = {};   // MORE: the maps in js/arenas2.js
 const Arena = {
   st: {}, at: -1, on: () => !G.story && G.st && G.st.arena || '',
   live: () => G.f.filter(f => f.stocks > 0 && !(f.dead > 0)),
@@ -19,6 +19,7 @@ const Arena = {
     for (const p of G.plats) { const q = Arena.spot(k, A, p); if (!q) { p.ox = undefined; continue; } const x0 = p.ox === undefined ? q[0] : p.ox, y0 = p.ox === undefined ? q[1] : p.oy; if (n || p.ox === undefined) { p.dx = q[0] - x0; p.dy = q[1] - y0; p.ox = q[0]; p.oy = q[1]; } p.x = q[0]; p.y = q[1]; }
   },
   spot(k, A, p) {
+    if (MORE[k]) return MORE[k].spot ? MORE[k].spot(p, p.sd - 1, A) : null;
     const i = p.sd - 1; if (k === 'bed') return i < 5 ? [p.bx + Math.sin(G.t * 0.013 + i * 2) * 14, p.by + A.sag[i]] : null;
     if (k === 'wheel') { if (i >= 8) return null; const a = Arena.turn(G.t) + i * 0.7854; return [Math.sin(a) * 400, WHEEL.y + Math.cos(a) * 340 + 34]; }
     if (k === 'scale') return i < 2 ? [p.bx, p.by + (i ? A.d : -A.d)] : null;
@@ -26,6 +27,7 @@ const Arena = {
   },
   turn: t => Math.sin(t * 0.0022) * 2.9 + t * 0.0016,
   tick(k, A) {
+    if (MORE[k]) return MORE[k].tick && MORE[k].tick(A);
     const L = Arena.live(); if (k === 'bed') for (const p of G.plats) { const i = p.sd - 1; if (i > 4) continue; let w = 0; for (const f of L) if (Arena.rides(f, p)) w += 62 * (f.size || 1); A.sag[i] = lerp(A.sag[i], Math.min(150, w), w > A.sag[i] ? 0.045 : 0.13); }
     if (k === 'scale') { let w = 0; for (const p of G.plats) { if (p.sd > 2) continue; for (const f of L) if (Arena.rides(f, p)) w += (p.sd === 2 ? 1 : -1) * (f.size || 1); } const c = Arena.chest(); if (c && c.h <= 0) w += c.s * 2.2; A.v += (clamp(w * 88, -190, 190) - A.d) * 0.0024; A.v *= 0.955; A.d = clamp(A.d + A.v, -200, 200); }
   },
@@ -34,7 +36,7 @@ const Arena = {
   chest() { const c = G.t % 1020, n = Math.floor(G.t / 1020), s = seeded(n * 7 + 3) < 0.5 ? -1 : 1; if (c < 540) return null; const q = c - 540; return { s, n, t: q, h: q < 100 ? 760 : Math.max(0, 760 - 0.5 * 0.72 * (q - 100) ** 2), gone: q > 440 ? (q - 440) / 40 : 0 }; },   // h: how high above its pan
   // ---------------- what it does to you ----------------
   each(f) {
-    const k = Arena.on(); if (!k || G.over) return; const A = Arena.st;
+    const k = Arena.on(); if (!k || G.over) return; const A = Arena.st; if (MORE[k]) return MORE[k].each && MORE[k].each(f, A);
     if (k === 'bed') {
       const p = f.ground; if (p && p.sd < 6) { f.bed = p.sd; } else if (f.bed) { const s = A.sag[f.bed - 1]; f.bed = 0; if (f.vy < -6 && s > 24 && !(f.stun > 0)) { f.vy *= 1 + Math.min(0.5, s / 190); dust(f); if (s > 45) { Game.pop(f.x, f.y - 30, 'BOING!', '#ff9ac8'); Sound.jump(); } } }
       const r = Arena.rain(); if (r && !f.ledge && !f.blk) f.vx += r.s * r.k * (f.ground ? 0.16 : 0.3);
@@ -52,13 +54,13 @@ const Arena = {
   },
   shots() { if (Arena.on() === 'hole') for (const s of shots) if (isFinite(s.vx) && isFinite(s.y) && s.k !== 'meteor' && (s.hops || 0) < 3 && Arena.through({ get x() { return s.x; }, set x(v) { s.x = v; }, get y() { return s.y; }, set y(v) { s.y = v; }, vx: s.vx || 0, vy: s.vy || 0 })) s.hops = (s.hops || 0) + 1; if (!G.demo && !G.over) Arena.news(); },
   news() {   // say what is about to happen
-    const k = Arena.on(), say = (x, y, s, c) => { Game.pop(x, y, s, c, true); Sound.tick(); }; if (k === 'bed' && G.t % 1500 === 1030) say(cam.x, cam.y - 150, 'SPRINKLER!', '#7fe3ff'); if (k === 'scale') { const c = Arena.chest(); if (c && c.t === 1) say(c.s * 430, -330, 'LOOK UP!', '#ffe14d'); if (c && c.h <= 0 && c.t === 146) { cam.sh = Math.max(cam.sh, 12); Sound.boom(); } }
+    const k = Arena.on(), say = (x, y, s, c) => { Game.pop(x, y, s, c, true); Sound.tick(); }; if (MORE[k]) return MORE[k].news && MORE[k].news(say); if (k === 'bed' && G.t % 1500 === 1030) say(cam.x, cam.y - 150, 'SPRINKLER!', '#7fe3ff'); if (k === 'scale') { const c = Arena.chest(); if (c && c.t === 1) say(c.s * 430, -330, 'LOOK UP!', '#ffe14d'); if (c && c.h <= 0 && c.t === 146) { cam.sh = Math.max(cam.sh, 12); Sound.boom(); } }
     if (k === 'wheel' && G.t > 60) { const a = Arena.turn(G.t) - Arena.turn(G.t - 1), b = Arena.turn(G.t - 1) - Arena.turn(G.t - 2); if (a * b < 0) say(0, WHEEL.y - 60, 'ALL CHANGE!', '#ffe14d'); }
   },
   // ---------------- drawing ----------------
-  behind(t) { const k = Arena.on(); if (k) Arena.art[k](SAVE.still ? 0 : t); },
-  plat(p, t) { const k = Arena.on(), i = p.sd - 1; if (k === 'bed' && i < 5) return Arena.flower(p, i, t), true; if (k === 'wheel' && i < 8) return Arena.car(p, i, t), true; if (k === 'scale' && i < 2) return Arena.pan(p, i, t), true; return false; },
-  over(t) { const k = Arena.on(); if (k === 'bed') Arena.water(t); if (k === 'scale') Arena.gold(t); if (k === 'hole') Arena.rims(t); },
+  behind(t) { const k = Arena.on(); const T = SAVE.still ? 0 : t; if (MORE[k]) MORE[k].behind && MORE[k].behind(T); else if (k) Arena.art[k](T); },
+  plat(p, t) { const k = Arena.on(), i = p.sd - 1; if (MORE[k]) return !!(MORE[k].plat && MORE[k].plat(p, i, t)); if (k === 'bed' && i < 5) return Arena.flower(p, i, t), true; if (k === 'wheel' && i < 8) return Arena.car(p, i, t), true; if (k === 'scale' && i < 2) return Arena.pan(p, i, t), true; return false; },
+  over(t) { const k = Arena.on(); if (MORE[k]) return MORE[k].over && MORE[k].over(SAVE.still ? 0 : t); if (k === 'bed') Arena.water(t); if (k === 'scale') Arena.gold(t); if (k === 'hole') Arena.rims(t); },
   art: {
     bed(t) { for (const p of G.plats) if (p.sd < 6) { const i = p.sd - 1, s = Arena.st.sag ? Arena.st.sag[i] : 0, gy = Math.abs(p.bx) < 600 ? 60 : 300; GDN.stalk(p.bx, gy + 20, p.y + 20, 20, t); GDN.leaf(p.bx + 4, lerp(gy, p.y, 0.4), 96, -0.45 + s * 0.003); ctx.save(); ctx.translate(p.bx - 4, lerp(gy, p.y, 0.62)); ctx.scale(-1, 1); GDN.leaf(0, 0, 84, -0.35 + s * 0.003); ctx.restore(); } GDN.bee(Math.sin(t * 0.011) * 620, -470 + Math.sin(t * 0.031) * 60, 1, t, Math.cos(t * 0.011) > 0 ? 1 : -1); GDN.swal(Math.sin(t * 0.006 + 2) * 760, -300 + Math.sin(t * 0.02) * 90, 0.6, t, Math.cos(t * 0.006 + 2) > 0 ? 1 : -1); },
     wheel(t) {
@@ -110,7 +112,7 @@ Maps.back = f => { const q = baAr.call(Maps, f); if (Arena.on() === 'scale') { c
 const ouAr = Maps.out; Maps.out = f => ouAr.call(Maps, f) || (Arena.on() === 'scale' && (Math.abs(f.x) > 1160 || f.y < -760 || f.y > 480));   // the scale hangs in the open: not far to fly
 // up on a flower, in a car or in a pan, the floor that matters is the thing you are standing on. A shot remembers the one it started on
 const flAr = Maps.floor; Maps.floor = o => {
-  const k = Arena.on(); if (!k || k === 'hole' || !o) return flAr.call(Maps, o); if (o.ground) return o.ground;
+  const k = Arena.on(); if (k === 'keys' && o) { const g = o.ground || o.by && o.by.ground, p = g && g.sd < 13 ? g : G.plats.find(q => q.sd < 13 && Math.abs(q.x - (isFinite(o.x) ? o.x : 0)) <= 50) || G.plats[0]; return { ...p, x: 0, w: 1200, bx: 0 }; } if (!k || k === 'hole' || !o) return flAr.call(Maps, o); if (o.ground) return o.ground;
   if (o.gp) { const p = G.plats.find(q => q.sd === o.gp); if (p) return p; } const near = (x, y) => { let b = null, d = 1e9; for (const p of G.plats) { const q = Math.max(0, Math.abs(x - p.x) - p.w / 2) + (p.y < y - 40 ? (y - p.y) * 1.5 : Math.abs(p.y - y) * 0.4); if (q < d) { d = q; b = p; } } return b; };
   if (o.by && o.k) { const p = o.by.ground || near(o.x, isFinite(o.y) ? o.y : o.by.y); o.gp = p.sd; return p; } return isFinite(o.x) && isFinite(o.y) ? near(o.x, o.y) : flAr.call(Maps, o);
 };

@@ -1,0 +1,53 @@
+// =========================================================
+// MAYBE.JS - Maybe Hayes, the twelfth fighter to unlock. The scarecrow from the Seed Catalog.
+// Every spring she said "maybe this year", and looked at him when she said it. So he thought it was his name.
+// =========================================================
+FIGHTERS.push({ id: 'maybe', name: 'MAYBE HAYES', hero: 'maybe', head: 'maybe', color: '#e0bc50', accent: '#e84a4a', weight: 1.02, speed: 1.07, pow: 1.09, jump: 1.16, metal: ['#6a5a34', '#42381e', '#1e180c'], needs: 'garden', where: 'The Seed Catalog',
+  move: 'thisyear', l1: 'THIS', l2: 'YEAR!!', bg: ['#2f5a34', '#ffe08a'], boom: 'BLOOM!!', say: 'I have been standing here a while. I would like to try something else.', tip: 'A scarecrow stuffed with paper. A row of zinnias comes up on both sides of him, and then the one he has been saving.' });
+LOOK.maybe = 0;
+LIMB.maybe = ['#c8403a', '#c8403a', '#e8c860', '#4a6a94', '#4a6a94', '#6a4a2e'];
+const YK = '#24180e';
+const straw = (x, y, a, n, l, c = '#e8c452') => { for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.3, L = l * (0.75 + seeded(i * 3 + n) * 0.5); stroke([[x, y], [x + Math.cos(q) * L, y + Math.sin(q) * L]], YK, 2.7); stroke([[x, y], [x + Math.cos(q) * L, y + Math.sin(q) * L]], i % 2 ? c : '#fbe08a', 1.5); } };
+function crowArt(s, t, up) {   // Tuesday. She is a crow. She is not scared of him at all, and he has never told anybody
+  ctx.save(); ctx.scale(s, s); const b = Math.sin(t * 0.13) * 0.6, lk = t % 150 < 40 ? -1 : 1; shape([[-5, -2], [-15, -3 + b], [-14, 2 + b], [-4, 3]], '#1c2030', 1.2, YK); shape([[-6, 0], [-6, -8, 1, -8], [8, -7, 7, 1], [4, 6, -1, 5], [-6, 4, -6, 0]], '#2c3348', 1.4, YK); const w = up ? -1.2 - Math.sin(t * 0.9) * 0.7 : 0.1; ctx.save(); ctx.translate(-1, -3); ctx.rotate(w); shape([[2, -2], [-6, -4, -13, 2], [-5, 5, 3, 3]], '#1c2030', 1.2, YK); stroke([[-1, 0], [-8, 1]], '#55608a', 1); ctx.restore();
+  ctx.save(); ctx.translate(4.6, -9 + b * 0.5); ctx.scale(lk, 1); dot(0, 0, 4.6, '#2c3348', 1.3); shape([[3, -1.6], [10.6, 0.8], [3, 2.6]], '#f0b030', 1, YK); dot(1.4, -1, 1.5, '#fff'); dot(1.9, -1, 0.8, YK); stroke([[-2, -4], [-3.6, -7]], '#2c3348', 1.5); ctx.restore(); stroke([[-1, 5], [-1, 8.4]], '#f0b030', 1.2); stroke([[2, 5], [2, 8.4]], '#f0b030', 1.2); ctx.restore();
+}
+HEADS.maybe = function (t, v) {   // a flour sack, two buttons that do not match, a stitched smile, and a hat with a zinnia in it
+  const sw = Math.sin(t * 0.09) * 1.1 - Math.min(5, (v.speed || 0) * 0.6), hot = MOOD === 'shout' || MOOD === 'fierce';
+  straw(-7, -1, 2.7 + sw * 0.05, 5, 11); straw(-5, 7, 2.2 + sw * 0.05, 4, 9); straw(10, -4, -0.1, 2, 5);
+  shape([[-9.4, 2], [-10.6, -9, 1, -11], [12, -10.6, 11.6, 0], [11.4, 7, 5, 10.6], [0, 12, -5, 10], [-9, 8, -9.4, 2]], lit(-11, 11, '#f2dcae', '#c49a62'), 1.7, YK); shape([[-8, 3], [-3, 2.4], [-3.4, 8], [-7, 7]], '#7aa0c8', 1, YK); for (const [a, b] of [[-8.6, 4.6], [-5.6, 1.6], [-2.4, 5]]) stroke([[a - 1, b], [a + 1.4, b + 0.6]], '#fff6dc', 0.9);
+  shape([[-5, 9.4], [1, 12.6, 7, 9.6], [6, 13], [-4, 13]], '#c8403a', 1.2, YK);
+  if (MOOD === 'wink') stroke([[-1.8, 0.4], [1, 2.2, 3.6, 0.2]], YK, 1.6); else { dot(1, 0, 3.3, '#3f7fc8', 1.3); dot(1, 0, 2.1, '#5a9ae0'); for (const [a, b] of [[0.2, -0.8], [1.8, -0.8], [0.2, 0.8], [1.8, 0.8]]) dot(a, b, 0.5, YK); }
+  dot(7.8, 0, 2.7, '#7a4a2a', 1.2); dot(7.8, 0, 1.7, '#a8683a'); dot(7.2, 0, 0.45, YK); dot(8.5, 0, 0.45, YK); stroke([[-2, hot ? -5 : -4.4], [3.2, hot ? -3.2 : -5]], '#8a6a3a', 1.5); stroke([[10.6, hot ? -4.8 : -3.8], [6, hot ? -3.2 : -4.6]], '#8a6a3a', 1.5); shape([[4, 2.4], [6.8, 2.4], [5.4, 4.6]], '#e0802a', 0.9, YK);
+  if (hot) { ctx.beginPath(); ctx.ellipse(4.8, 7.4, 4, 2.4, 0, 0, 7); ctx.fillStyle = '#4a2a14'; ctx.fill(); ctx.strokeStyle = YK; ctx.lineWidth = 1.2; ctx.stroke(); for (const x of [2.4, 4.8, 7.2]) stroke([[x, 4.8], [x, 10]], '#fff6dc', 0.8); } else { stroke([[0, 6], [5, 9.2, 10, 5.4]], YK, 1.3); for (const [x, y] of [[1.2, 6.6], [3.6, 7.5], [6.2, 7.5], [8.6, 6.4]]) stroke([[x, y - 1.3], [x, y + 1.5]], YK, 1); }
+  ctx.save(); ctx.translate(sw * 0.2, 0); shape([[-16, -6], [-8, -10.4, 1, -10], [12, -10, 18, -5], [10, -3.4, 1, -5.6], [-8, -4.4, -16, -6]], lit(-11, -4, '#e8c452', '#a87c26'), 1.6, YK); shape([[-8, -8], [-9, -17, -5, -21], [0, -18.4, 6, -22], [11, -17, 10, -8], [1, -6.4, -8, -8]], lit(-22, -7, '#f2d468', '#b88a2c'), 1.6, YK); for (const q of [-5, -1, 3, 7]) stroke([[q, -18], [q + 0.6, -12]], 'rgba(120,80,20,.5)', 0.9); shape([[-8.4, -10.6], [1, -8.8, 10.4, -10.6], [10.2, -7.6], [1, -5.8, -8.2, -7.6]], '#c8403a', 1.1, YK); straw(-15, -6, 3.2, 3, 5); ctx.restore();
+  ctx.save(); ctx.translate(9, -11); for (let i = 0; i < 9; i++) { ctx.rotate(0.698); shape([[-1.5, 0], [-2.3, -5, 0, -6.4], [2.3, -5, 1.5, 0]], i % 2 ? '#ff5a8a' : '#ff8ab0', 0.8, YK); } dot(0, 0, 2.3, '#ffd23a', 0.9); ctx.restore();
+};
+WEAPON.maybe = function (tot, t, o) {   // a garden rake. He has stepped on it. More than once
+  ctx.save(); ctx.translate(0, 2); if (!o.hit) ctx.rotate(-0.35); stroke([[0, -18], [0, 34]], YK, 5); stroke([[0, -18], [0, 34]], '#c89a5a', 2.9); stroke([[-11, 37], [11, 37]], YK, 6); stroke([[-11, 37], [11, 37]], '#d8452f', 3.6); for (let i = 0; i < 5; i++) { stroke([[-10 + i * 5, 38], [-10 + i * 5, 45]], YK, 3.4); stroke([[-10 + i * 5, 38], [-10 + i * 5, 45]], '#dfe5ec', 1.7); } stroke([[-5, 36], [0, 28], [5, 36]], '#9aa4ae', 1.8); ctx.restore();
+};
+const heroBackMa = heroBack, heroChestMa = heroChest;
+heroBack = function (c, f, v, t, lean) {   // the pole he used to hang on, still down the back of his shirt, and Tuesday sitting on the end of it
+  if (c.hero !== 'maybe') return heroBackMa(c, f, v, t, lean); const m = window.__metal.flat, up = v.speed > 4 || !f.ground; ctx.save(); ctx.translate(0, -50); ctx.rotate(Math.sin(t * 0.08) * 0.03); stroke([[-34, -6], [24, -3]], m || YK, 6.6); stroke([[-34, -6], [24, -3]], m || '#a8784a', 4); ctx.save(); ctx.translate(-30, -16); ctx.scale(-1, 1); if (m) { dot(0, 0, 7, m); dot(5, -8, 5, m); } else crowArt(1.05, t, up); ctx.restore(); ctx.restore();
+};
+heroChest = function (c, f, t) {
+  if (c.hero !== 'maybe') return heroChestMa(c, f, t); const fl = window.__metal.flat, F = q => fl || q;
+  if (!fl) { straw(-9, 0, 2.3, 4, 8); straw(10, 0, 0.8, 4, 8); } shape([[-10, 1], [-12.6, -28], [-8, -35], [9, -35], [12.6, -28], [10, 1]], fl || lit(-35, 0, '#dc5048', '#9a2c2c'), 1.7, YK);
+  if (!fl) { ctx.save(); ctx.beginPath(); ctx.rect(-10.6, -34, 21.4, 34); ctx.clip(); for (const x of [-7, 0, 7]) stroke([[x, -36], [x, 2]], 'rgba(60,10,20,.35)', 2); for (const y of [-30, -23, -16]) stroke([[-13, y], [13, y]], 'rgba(255,220,160,.5)', 1.6); ctx.restore(); }
+  shape([[-10, 1], [-9.6, -17], [9.8, -17], [10, 1]], fl || lit(-17, 2, '#6a92c4', '#3a5a88'), 1.6, YK); for (const x of [-7, 8]) { stroke([[x, -35], [x * 0.9, -16]], F('#3a5a88'), 4.6); stroke([[x, -35], [x * 0.9, -16]], F('#6a92c4'), 2.8); dot(x * 0.9, -15, 1.9, F('#ffd24a'), 0.9); }
+  if (!fl) { ctx.save(); ctx.translate(-2, -19); ctx.rotate(-0.25); shape([[-4, -6], [4, -6], [4, 5], [-4, 5]], '#fff6dc', 1, YK); stroke([[-2.4, -3], [2.4, -3]], '#c8302a', 0.8); stroke([[-2.4, -0.6], [1.4, -0.6]], '#8a7a5a', 0.7); ctx.restore(); shape([[-9, 0], [-3.4, 0], [-3.4, -5], [-9, -5]], '#e0bc50', 0.9, YK); }   // an order form, sticking out of his pocket
+  shape([[-9, -36], [0, -30, 10, -36], [10, -31], [1, -25, -9, -31]], F('#e0bc50'), 1.3, YK); const full = f.meter >= 100, gy = -8; dot(2, gy, 4.5, '#14171d'); ctx.fillStyle = fl || (full && Math.floor(t / 6) % 2 ? '#fff' : c.color); ctx.beginPath(); ctx.moveTo(2, gy); ctx.arc(2, gy, 3.3, -1.57, -1.57 + 6.28 * Math.max(0.06, f.meter / 100)); ctx.fill();
+};
+// ---- his power move: a row comes up on both sides, and it opens three times. Then the big one he has been saving ----
+POWERS.thisyear = { step(f, t) {
+  f.vx *= 0.8; if (!f.ground) f.vy = Math.min(f.vy, 1); const row = (x, i) => { const P = !Orb.on() && !(G.story && !G.multi) ? G.plats.filter(p => Math.abs(x - p.x) < p.w / 2 && p.y > f.y - 90 && p.y < f.y + 260).sort((a, b) => a.y - b.y)[0] : null, y = Orb.on() ? 0 : G.story ? Story.floorAt(x).y : P ? P.y : null; if (y !== null && Math.abs(y - f.y) < 320) shots.push({ k: 'sprout', by: f, x, y, c: i % 6, d: x < f.x ? -1 : 1, t: 0, hit: new Set() }); };
+  if (t === 1) Sound.power(); if (t >= 8 && t <= 32 && t % 4 === 0) { const i = t / 4 - 1; for (const s of [-1, 1]) row(f.x + s * i * 62, i); Sound.note(60 + i * 2, 0.1); }
+  if (t === 84) { Game.pop(f.x, f.y - 160, 'THIS YEAR!', '#ffe14d', true); Game.foes(f).filter(o => !(o.dead > 0) && Math.hypot(o.x - f.x, o.y - f.y) < 900).slice(0, 5).forEach((o, i) => shots.push({ k: 'sprout', by: f, x: clamp(o.x + o.vx * 6, f.x - 900, f.x + 900), y: o.y + (o.ground ? 0 : 50), c: i, big: true, d: o.x < f.x ? -1 : 1, t: 0, hit: new Set() })); } return t > 122; } };
+SHOT.sprout = s => {
+  if (s.big) { if (s.t === 20) { Sound.boom(); Game.shake(18); for (let i = 0; i < 3; i++) Game.spark(s.x, s.y - 120, ZIN[(s.c + i) % 6], 14, 12); } if (s.t >= 20 && s.t < 27) for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(o.x - s.x) < 92 + 14 * (o.size || 1) && o.y > s.y - 250 && o.y < s.y + 90) { s.hit.add(o); Game.hit(s.by, o, 17, 10.5, 0.1, 62, s.d); } return s.t < 50; }
+  const p = [14, 34, 54].indexOf(s.t); if (p >= 0) { s.hit = new Set(); if (p === 0) Sound.tick(); } if (s.t >= 14 && s.t % 20 >= 14 && s.t % 20 < 18) for (const o of Game.foes(s.by)) if (!s.hit.has(o) && !(o.inv > 0) && !(o.zn > s.by.pow?.t) && Math.abs(o.x - s.x) < 40 + 10 * (o.size || 1) && o.y > s.y - 120 && o.y < s.y + 40) { s.hit.add(o); o.zn = (s.by.pow ? s.by.pow.t : 0) + 9; Game.hit(s.by, o, 5, 2.6, 0, 86, s.d); } return s.t < 68;
+};
+SHOTART.sprout = (s, t) => {
+  const L = s.big ? 50 : 68, a = clamp((L - s.t) / 9, 0, 1), g = clamp(s.t / (s.big ? 20 : 14), 0, 1), e = g < 1 ? 1 - (1 - g) ** 2 : 1, h = (s.big ? 210 : 74 + (s.c % 3) * 15) * e * (0.4 + 0.6 * a); ctx.save(); ctx.globalAlpha = a; ctx.translate(s.x, s.y); ctx.beginPath(); ctx.ellipse(0, 0, (s.big ? 54 : 22) * e, s.big ? 11 : 6, 0, 0, 7); ctx.fillStyle = '#6a4026'; ctx.fill(); ctx.strokeStyle = YK; ctx.lineWidth = 3; ctx.stroke(); GDN.stalk(0, 2, -h, s.big ? 22 : 10, 0);
+  GDN.leaf(3, -h * 0.4, (s.big ? 84 : 34) * e, -0.5); ctx.save(); ctx.scale(-1, 1); GDN.leaf(3, -h * 0.55, (s.big ? 76 : 30) * e, -0.4); ctx.restore(); const p = s.big ? Math.sin(clamp((s.t - 16) / 10, 0, 1) * 3.14) * 0.25 : s.t > 12 ? Math.max(0, Math.sin(((s.t - 14) % 20) / 9 * 3.14)) * 0.22 * (((s.t - 14) % 20) < 9 ? 1 : 0) : 0; GDN.bloom(0, -h, (s.big ? 1.12 : 0.36) * e * (1 + p), s.c % 6, 0.9, t * 0.02, g < 0.8); ctx.restore(); ctx.globalAlpha = 1;
+};
