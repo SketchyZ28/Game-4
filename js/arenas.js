@@ -108,3 +108,9 @@ Maps.touch = f => { tuAr.call(Maps, f); if (Arena.on()) Arena.each(f); };
 stepShots = () => { ssAr(); if (Arena.on()) Arena.shots(); };
 Maps.back = f => { const q = baAr.call(Maps, f); if (Arena.on() === 'scale') { const p = G.plats.find(p => p.sd === (q.x < 0 ? 1 : 2)); q.y = p.y - 430; } if (Arena.on() === 'wheel') { q.x = (f.slot % 2 ? 1 : -1) * (660 + (f.slot > 1 ? 50 : 0)); q.y = -390; } return q; };
 const ouAr = Maps.out; Maps.out = f => ouAr.call(Maps, f) || (Arena.on() === 'scale' && (Math.abs(f.x) > 1160 || f.y < -760 || f.y > 480));   // the scale hangs in the open: not far to fly
+// up on a flower, in a car or in a pan, the floor that matters is the thing you are standing on. A shot remembers the one it started on
+const flAr = Maps.floor; Maps.floor = o => {
+  const k = Arena.on(); if (!k || k === 'hole' || !o) return flAr.call(Maps, o); if (o.ground) return o.ground;
+  if (o.gp) { const p = G.plats.find(q => q.sd === o.gp); if (p) return p; } const near = (x, y) => { let b = null, d = 1e9; for (const p of G.plats) { const q = Math.max(0, Math.abs(x - p.x) - p.w / 2) + (p.y < y - 40 ? (y - p.y) * 1.5 : Math.abs(p.y - y) * 0.4); if (q < d) { d = q; b = p; } } return b; };
+  if (o.by && o.k) { const p = o.by.ground || near(o.x, isFinite(o.y) ? o.y : o.by.y); o.gp = p.sd; return p; } return isFinite(o.x) && isFinite(o.y) ? near(o.x, o.y) : flAr.call(Maps, o);
+};

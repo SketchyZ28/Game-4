@@ -200,8 +200,9 @@ Object.assign(POWERS, {
     f.vx *= 0.9; f.vy = t < 14 ? -4 : Math.sin(t * 0.2) * 0.6; f.ground = null; if (t >= 14 && t % 10 === 4 && t < 66) { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + t * 0.21; shots.push({ k: 'plume', by: f, x: f.x + Math.cos(a) * 34, y: f.y - 55 + Math.sin(a) * 34, vx: Math.cos(a) * 11, vy: Math.sin(a) * 11, t: 0, last: t > 56 }); } Sound.swing(); } return t > 74; } }
 });
 const near = (s, o, r) => Math.hypot(o.x - s.x, o.y - 46 * o.size - s.y) < r + 26 * o.size;
+const lapOf = s => 3 * G.st.orb[G.st.orb[s.ok] ? s.ok : 0].r * 6.2832 / 15;   // how long the ink wave takes to go three times round a planet
 const SHOT = {   // moving pieces of the attacks. return false = finished
-  inkwave(s) { s.x += s.d * 15; const m = Game.floor(); for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(o.x - s.x) < 75 && o.y > m.y - 175 && o.y < m.y + 60) { s.hit.add(o); Game.hit(s.by, o, 24, 9, 0.088, 48, s.d); } return Math.abs(s.x - m.x) < m.w / 2 + 160; },
+  inkwave(s) { s.x += s.d * 15; const m = Game.floor(); for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(o.x - s.x) < 75 && o.y > m.y - 175 && o.y < m.y + 60) { s.hit.add(o); const inv0 = o.inv || o.dodge; Game.hit(s.by, o, 24, 9, 0.088, 48, s.d); if (Orb.on() && !(inv0 > 0)) s.t = Math.max(s.t, Math.ceil(lapOf(s)) - 17); } return Orb.on() ? s.t < lapOf(s) : Math.abs(s.x - m.x) < m.w / 2 + 160; },   // a planet has no edge to run off: it goes round three times, or until it hits somebody
   geyser(s) { if (s.t === 16) { Sound.boom(); Game.shake(9); } if (s.t >= 16 && s.t < 30) for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(o.x - s.x) < 58 && o.y < s.y + 20 && o.y > s.y - 330) { s.hit.add(o); Game.hit(s.by, o, 13, 7.5, 0.075, 80, Math.sign(o.x - s.x) || 1); } return s.t < 40; },
   knife(s) { s.x += s.vx; s.y += s.vy; for (const o of Game.foes(s.by)) if (near(s, o, 14)) { Game.hit(s.by, o, 9, s.last ? 8 : 4, s.last ? 0.085 : 0.03, 40, Math.sign(s.vx)); return false; } return s.t < 60; },
   bigspear(s) { s.x += s.d * 27; for (const o of Game.foes(s.by)) if (!s.hit.has(o) && Math.abs(o.x - s.x) < 150 && Math.abs(o.y - 46 * o.size - s.y) < 78) { s.hit.add(o); Game.hit(s.by, o, 25, 9.5, 0.09, 34, s.d); } return s.t < 62; },
@@ -210,8 +211,8 @@ const SHOT = {   // moving pieces of the attacks. return false = finished
 };
 const SHOTART = {
   inkwave(s, t) {
-    const m = Game.floor(), y = m.y + 6, d = s.d, h = Math.min(1, s.t / 9) * 165; ctx.translate(s.x, y); ctx.scale(d, 1);
-    ctx.globalAlpha = 0.85; ctx.fillStyle = '#0e0f15'; ctx.fillRect(-Math.min(700, s.t * 15), -10, Math.min(700, s.t * 15), 12); ctx.globalAlpha = 1;
+    const m = Game.floor(), y = m.y + 6, d = s.d, end = Orb.on() ? clamp((lapOf(s) - s.t) / 16, 0, 1) : 1, h = Math.min(1, s.t / 9) * 165 * end; ctx.translate(s.x, y); ctx.scale(d, 1);
+    ctx.globalAlpha = 0.85; ctx.fillStyle = '#0e0f15'; ctx.fillRect(-Math.min(700, s.t * 15) * end, -10, Math.min(700, s.t * 15) * end, 12); ctx.globalAlpha = 1;
     shape([[-150, 0], [-60, -h * 0.35, -30, -h * 0.9], [0, -h * 1.25, 62, -h * 0.98], [92, -h * 0.72, 62, -h * 0.56], [66, -h * 0.76, 38, -h * 0.76], [6, -h * 0.6, 28, -h * 0.2], [40, 0, 74, 0]], '#0e0f15', 5, '#f4f1e8');
     for (let i = 0; i < 9; i++) dot(-20 + seeded(i) * 110, -h * (0.7 + seeded(i + 4) * 0.6) + Math.sin(t * 0.4 + i) * 10, 3 + seeded(i + 8) * 7, '#0e0f15');
     if (h > 120) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(12, -h * 0.82, 9, 6, 0.3, 0, 7); ctx.ellipse(38, -h * 0.86, 8, 5, 0.3, 0, 7); ctx.fill(); dot(16, -h * 0.82, 3, '#0e0f15'); dot(41, -h * 0.86, 3, '#0e0f15'); }   // the wave has eyes
